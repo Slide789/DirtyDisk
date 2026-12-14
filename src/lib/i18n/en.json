@@ -1,0 +1,709 @@
+{
+  "app": {
+    "rescan": "RESCAN",
+    "scanning": "SCANNING …",
+    "settings": "Settings",
+    "drives": "DRIVES",
+    "lastScan": "Last scan: {n} min ago",
+    "lastScanNow": "Last scan: just now",
+    "lastScanNever": "No scan yet",
+    "demo": "DEMO",
+    "skip": "Skip to content"
+  },
+  "status": {
+    "good": "GOOD",
+    "caution": "CAUTION",
+    "bad": "BAD",
+    "unknown": "NO DATA"
+  },
+  "media": {
+    "hdd": "HDD",
+    "ssd": "SSD",
+    "unknown": "Unknown"
+  },
+  "bus": {
+    "nvme": "NVMe",
+    "sata": "SATA",
+    "ata": "ATA",
+    "usb": "USB",
+    "scsi": "SCSI",
+    "sas": "SAS",
+    "raid": "RAID",
+    "virtual": "Virtual",
+    "spaces": "Storage Spaces",
+    "sd": "SD",
+    "mmc": "MMC",
+    "other": "Other"
+  },
+  "drive": {
+    "firmware": "FIRMWARE",
+    "serial": "SERIAL NUMBER",
+    "capacity": "CAPACITY",
+    "showSerial": "Show serial number",
+    "hideSerial": "Hide serial number",
+    "noLetter": "no letter",
+    "rpm": "{n} rpm"
+  },
+  "health": {
+    "title": "HEALTH",
+    "life": "Remaining life",
+    "lifeHint": "Estimated from the wear the drive reports itself.",
+    "noPercent": "Spinning hard drives get a status only, no percentage.",
+    "noPercentSsd": "The drive does not report a wear value.",
+    "tempNotice": "Temperature {t}: from {limit} this drive runs too hot. The health status stays the same, but check the cooling.",
+    "wearSource": {
+      "nvme": "Source: NVMe \"Percentage Used\"",
+      "devstats": "Source: ATA device statistics",
+      "attr177": "Source: attribute 177",
+      "attr202": "Source: attribute 202",
+      "attr231": "Source: attribute 231",
+      "attr233": "Source: attribute 233",
+      "wmi": "Source: Windows reliability counters"
+    }
+  },
+  "tiles": {
+    "temperature": "TEMPERATURE",
+    "maxToday": "Max today {v}",
+    "maxDrive": "Drive-reported max {v}",
+    "powerOnHours": "POWER-ON HOURS",
+    "approxDays": "≈ {n} days",
+    "powerCycles": "POWER CYCLES",
+    "unsafe": "unsafe: {n}",
+    "written": "WRITTEN",
+    "writtenRaw": "Raw value, vendor unit unknown",
+    "read": "read: {v}",
+    "na": "n/a"
+  },
+  "info": {
+    "title": "DRIVE",
+    "interface": "Interface",
+    "transfer": "Transfer",
+    "standards": "Standard",
+    "features": "Features",
+    "letters": "Volumes",
+    "sectors": "Sector size",
+    "formFactor": "Form factor",
+    "media": "Type",
+    "access": "Access",
+    "sataSpeed": "SATA {cur} Gb/s (max {max} Gb/s)",
+    "pcie": "PCIe {gen}.0 x{width}",
+    "sectorSizes": "{logical} B logical / {physical} B physical"
+  },
+  "features": {
+    "smart": "SMART",
+    "trim": "TRIM",
+    "ncq": "NCQ",
+    "lba48": "48-bit LBA",
+    "apm": "APM",
+    "devslp": "DevSleep",
+    "security": "Security",
+    "writeCache": "Write cache",
+    "selfTest": "Self-test",
+    "gpl": "GPL logs",
+    "apst": "APST"
+  },
+  "transport": {
+    "storage_query": "Windows NVMe query",
+    "ata_pass_through": "ATA pass-through",
+    "smart_ioctl": "SMART IOCTL",
+    "sat16": "SAT (16)",
+    "sat12": "SAT (12)",
+    "asmedia": "ASMedia bridge",
+    "realtek": "Realtek bridge",
+    "wmi": "Windows reliability counters"
+  },
+  "table": {
+    "title": "SMART VALUES",
+    "attribute": "ATTRIBUTE",
+    "value": "VALUE",
+    "status": "STATUS",
+    "meaning": "WHAT DOES IT MEAN?",
+    "details": "Details",
+    "hideDetails": "Hide details",
+    "id": "ID",
+    "current": "CURRENT",
+    "worst": "WORST",
+    "threshold": "THRESHOLD",
+    "raw": "RAW",
+    "sensor": "Temperature sensor {n}"
+  },
+  "rowStatus": {
+    "ok": "OK",
+    "info": "NOTE",
+    "caution": "CAUTION",
+    "bad": "BAD"
+  },
+  "units": {
+    "hours": "{n} h",
+    "minutes": "{n} min",
+    "percent": "{n} %",
+    "flags": "0x{hex}"
+  },
+  "reason": {
+    "all_ok": "No warning signs. The drive reports no errors and every value is in the normal range.",
+    "limited_data": "No warning signs, but only a few values are available: Windows provides its own counters here instead of SMART data.",
+    "ata_status_failing": "The drive itself reports that it is failing (SMART status \"failing\"). Back up your data now.",
+    "attr_failing": "Attribute {id} ({attr}) is at {current}, at or below the vendor threshold of {threshold}. Back up your data and replace the drive.",
+    "nvme_spare_below": "Spare blocks are down to {spare} %, below the threshold of {threshold} %. Back up your data and replace the drive.",
+    "nvme_cw_spare": "The drive warns that it is running out of spare blocks.",
+    "nvme_cw_reliability": "The drive warns that its reliability has dropped because of media or internal errors.",
+    "nvme_cw_read_only": "The drive has switched itself to read-only mode. Copy your data now.",
+    "nvme_cw_backup": "The drive reports a fault in the backup memory that protects against power loss.",
+    "nvme_cw_pmr": "The persistent memory region (PMR) has become read-only.",
+    "reallocated": "{count} reallocated sectors: the drive swapped bad spots for spares. If the number grows, it becomes serious.",
+    "pending": "{count} pending sectors: these spots could not be read reliably and are waiting to be checked. Back up your data and keep an eye on it.",
+    "uncorrectable": "{count} uncorrectable sectors: data in these places was lost and could not be recovered.",
+    "reported_uncorrectable": "{count} reported read errors that the drive could not correct.",
+    "nvme_media_errors": "{count} media errors: the drive could not read or write data without errors.",
+    "worn": "Wear at {used} %: the drive is close to the end of its rated endurance.",
+    "no_smart": "This drive does not provide SMART data."
+  },
+  "noSmart": {
+    "raid": "No SMART data: the drive sits behind a RAID controller that does not pass the values through.",
+    "virtual": "No SMART data: this is a virtual drive or a storage pool.",
+    "usbNoPassthrough": "No SMART data: the USB adapter or stick does not pass the query through.",
+    "smartDisabled": "No SMART data: SMART is switched off on the drive (usually a BIOS setting).",
+    "accessDenied": "No SMART data: Windows denied access. Is DirtyDisk running with administrator rights?",
+    "notSupported": "No SMART data: the drive does not support SMART.",
+    "noData": "No SMART data: neither the drive nor its driver answered the query."
+  },
+  "screens": {
+    "loading": "Reading drives …",
+    "noDrivesTitle": "NO DRIVES FOUND",
+    "noDrives": "Windows reports no physical drives. This happens in some virtual machines, for example.",
+    "notElevatedTitle": "ADMINISTRATOR RIGHTS MISSING",
+    "notElevated": "Without administrator rights DirtyDisk may not read SMART values. Start it with right-click → \"Run as administrator\".",
+    "errorTitle": "SCAN FAILED",
+    "error": "Reading the drives failed: {detail}",
+    "retry": "Try again",
+    "partial": "Without administrator rights only basic data is visible."
+  },
+  "settings": {
+    "title": "SETTINGS",
+    "close": "Close",
+    "language": "Language",
+    "languageAuto": "Automatic (Windows)",
+    "temperature": "Temperature",
+    "celsius": "°C",
+    "fahrenheit": "°F",
+    "refresh": "Refresh automatically",
+    "refreshOff": "Off",
+    "refreshEvery": "every {n} s",
+    "refreshHint": "Only while the window is visible.",
+    "usb": "USB",
+    "usbBridges": "Query NVMe USB adapters (experimental)",
+    "usbBridgesHint": "Sends known ASMedia and Realtek chips their read command for NVMe data. Only switch it on if an NVMe enclosure shows no values otherwise.",
+    "diagnostics": "Diagnostics",
+    "export": "Export raw data",
+    "exportMask": "Mask serial numbers",
+    "exportHint": "Saves every answer from the drives as JSON, so problems can be reproduced.",
+    "exported": "Saved: {path}",
+    "about": "About DirtyDisk",
+    "save": "Save"
+  },
+  "about": {
+    "title": "ABOUT DIRTYDISK",
+    "version": "Version {v}",
+    "text": "DirtyDisk reads the health of hard drives and SSDs. It works fully offline, sends no data and does not check for updates.",
+    "license": "License",
+    "fonts": "Fonts",
+    "icons": "Icons",
+    "fontLicense": "Chakra Petch and JetBrains Mono, SIL Open Font License 1.1",
+    "iconLicense": "Lucide, ISC license",
+    "showLicense": "Show license text"
+  },
+  "smart": {
+    "ata.1": {
+      "name": "Read Error Rate",
+      "desc": "How often reads needed a retry. The raw value is vendor-specific; only the normalised value matters."
+    },
+    "ata.2": {
+      "name": "Throughput Performance",
+      "desc": "General performance of the drive as rated by the vendor."
+    },
+    "ata.3": {
+      "name": "Spin-Up Time",
+      "desc": "Time the platters need to reach full speed. Rising values can point to motor or bearing problems."
+    },
+    "ata.4": {
+      "name": "Start/Stop Count",
+      "desc": "How often the spindle motor started and stopped."
+    },
+    "ata.5": {
+      "name": "Reallocated Sectors",
+      "desc": "Sectors the drive retired and replaced with spares. Any value above zero deserves attention."
+    },
+    "ata.7": {
+      "name": "Seek Error Rate",
+      "desc": "Errors while positioning the heads. The raw value is vendor-specific."
+    },
+    "ata.8": {
+      "name": "Seek Time Performance",
+      "desc": "Average performance of head positioning."
+    },
+    "ata.9": {
+      "name": "Power-On Hours",
+      "desc": "Total hours the drive has been powered on."
+    },
+    "ata.10": {
+      "name": "Spin Retry Count",
+      "desc": "How often the motor needed more than one try to spin up. Values above zero suggest a mechanical problem."
+    },
+    "ata.11": {
+      "name": "Calibration Retry Count",
+      "desc": "Repeated attempts to calibrate the heads."
+    },
+    "ata.12": {
+      "name": "Power Cycle Count",
+      "desc": "How often the drive was switched on."
+    },
+    "ata.13": {
+      "name": "Soft Read Error Rate",
+      "desc": "Read errors that were corrected without retries visible to the system."
+    },
+    "ata.22": {
+      "name": "Helium Level",
+      "desc": "Helium fill level of sealed drives. Falling values mean the seal leaks."
+    },
+    "ata.160": {
+      "name": "Uncorrectable Sector Count",
+      "desc": "Sectors with errors that could not be corrected (vendor-specific)."
+    },
+    "ata.161": {
+      "name": "Valid Spare Blocks",
+      "desc": "Spare blocks that are still available."
+    },
+    "ata.163": {
+      "name": "Initial Bad Blocks",
+      "desc": "Bad blocks already present when the drive was made."
+    },
+    "ata.164": {
+      "name": "Total Erase Count",
+      "desc": "Sum of all erase cycles of the flash memory."
+    },
+    "ata.165": {
+      "name": "Maximum Erase Count",
+      "desc": "Highest erase count of a single flash block."
+    },
+    "ata.166": {
+      "name": "Minimum Erase Count",
+      "desc": "Lowest erase count of a single flash block."
+    },
+    "ata.167": {
+      "name": "Average Erase Count",
+      "desc": "Average erase cycles per flash block."
+    },
+    "ata.168": {
+      "name": "SATA PHY Error Count",
+      "desc": "Errors on the SATA link. Often a cable or connector issue."
+    },
+    "ata.169": {
+      "name": "Remaining Life / Bad Block Rate",
+      "desc": "Vendor-specific; on several SSDs this is the remaining life in percent."
+    },
+    "ata.170": {
+      "name": "Available Reserved Space",
+      "desc": "Share of reserve blocks still available for replacing worn ones."
+    },
+    "ata.171": {
+      "name": "Program Fail Count",
+      "desc": "Failed write operations on the flash memory."
+    },
+    "ata.172": {
+      "name": "Erase Fail Count",
+      "desc": "Failed erase operations on the flash memory."
+    },
+    "ata.173": {
+      "name": "Wear Leveling Count",
+      "desc": "How evenly and how often flash blocks were erased."
+    },
+    "ata.173.crucial": {
+      "name": "Average Block Erase Count",
+      "desc": "Average erase cycles per flash block."
+    },
+    "ata.174": {
+      "name": "Unexpected Power Loss",
+      "desc": "How often power was cut without a clean shutdown."
+    },
+    "ata.175": {
+      "name": "Power Loss Protection Failure",
+      "desc": "Result of the self-check of the power-loss protection."
+    },
+    "ata.176": {
+      "name": "Erase Fail Count",
+      "desc": "Failed erase operations (vendor-specific)."
+    },
+    "ata.177": {
+      "name": "Wear Leveling Count",
+      "desc": "Normalised value shows the remaining life of the flash memory in percent."
+    },
+    "ata.178": {
+      "name": "Used Reserved Block Count",
+      "desc": "Reserve blocks already used up (chip level)."
+    },
+    "ata.179": {
+      "name": "Used Reserved Block Count",
+      "desc": "Reserve blocks already used to replace bad ones."
+    },
+    "ata.180": {
+      "name": "Unused Reserved Block Count",
+      "desc": "Reserve blocks still free."
+    },
+    "ata.181": {
+      "name": "Program Fail Count",
+      "desc": "Failed write operations on the flash memory."
+    },
+    "ata.182": {
+      "name": "Erase Fail Count",
+      "desc": "Failed erase operations on the flash memory."
+    },
+    "ata.183": {
+      "name": "SATA Downshift / Runtime Bad Blocks",
+      "desc": "Vendor-specific: link speed reductions or blocks retired during use."
+    },
+    "ata.184": {
+      "name": "End-to-End Error",
+      "desc": "Data was damaged on its way through the drive's internal cache."
+    },
+    "ata.187": {
+      "name": "Reported Uncorrectable Errors",
+      "desc": "Read errors the drive could not fix with error correction."
+    },
+    "ata.188": {
+      "name": "Command Timeout",
+      "desc": "Commands that did not finish in time. Often caused by cables or power."
+    },
+    "ata.189": {
+      "name": "High Fly Writes",
+      "desc": "Writes where the head flew higher than intended."
+    },
+    "ata.190": {
+      "name": "Airflow Temperature",
+      "desc": "Air temperature inside the drive in °C."
+    },
+    "ata.191": {
+      "name": "G-Sense Error Rate",
+      "desc": "Errors caused by shocks or vibration."
+    },
+    "ata.192": {
+      "name": "Power-Off Retract Count",
+      "desc": "How often the heads were parked because of a power loss or shutdown."
+    },
+    "ata.193": {
+      "name": "Load/Unload Cycle Count",
+      "desc": "How often the heads were parked and unparked."
+    },
+    "ata.194": {
+      "name": "Temperature",
+      "desc": "Current temperature of the drive in °C."
+    },
+    "ata.195": {
+      "name": "Hardware ECC Recovered",
+      "desc": "Errors fixed by the built-in error correction. The raw value is vendor-specific."
+    },
+    "ata.196": {
+      "name": "Reallocation Event Count",
+      "desc": "How often the drive moved data from a bad sector to a spare."
+    },
+    "ata.197": {
+      "name": "Current Pending Sectors",
+      "desc": "Sectors that could not be read reliably and wait for a decision. Values above zero are a warning sign."
+    },
+    "ata.198": {
+      "name": "Offline Uncorrectable",
+      "desc": "Sectors the drive found unreadable during its own background scan."
+    },
+    "ata.199": {
+      "name": "UltraDMA CRC Errors",
+      "desc": "Transfer errors between drive and computer. Usually a cable or connector problem, not the drive."
+    },
+    "ata.200": {
+      "name": "Write Error Rate",
+      "desc": "Errors while writing data."
+    },
+    "ata.201": {
+      "name": "Soft Read Error Rate",
+      "desc": "Read errors that could be corrected."
+    },
+    "ata.202": {
+      "name": "Data Address Mark Errors",
+      "desc": "Errors finding the start of a data block (vendor-specific)."
+    },
+    "ata.202.crucial": {
+      "name": "Percent Lifetime Remaining",
+      "desc": "Normalised value shows the remaining life in percent."
+    },
+    "ata.203": {
+      "name": "Run Out Cancel",
+      "desc": "ECC errors (vendor-specific)."
+    },
+    "ata.204": {
+      "name": "Soft ECC Correction",
+      "desc": "Errors corrected by software ECC."
+    },
+    "ata.205": {
+      "name": "Thermal Asperity Rate",
+      "desc": "Errors caused by heat spikes on the platter surface."
+    },
+    "ata.206": {
+      "name": "Flying Height",
+      "desc": "Height of the heads above the platters."
+    },
+    "ata.207": {
+      "name": "Spin High Current",
+      "desc": "Current spikes when the motor spins up."
+    },
+    "ata.208": {
+      "name": "Spin Buzz",
+      "desc": "Buzzing attempts when the motor spins up."
+    },
+    "ata.209": {
+      "name": "Offline Seek Performance",
+      "desc": "Seek performance measured during background tests."
+    },
+    "ata.210": {
+      "name": "Vibration During Write",
+      "desc": "Vibration measured while writing."
+    },
+    "ata.211": {
+      "name": "Vibration During Write",
+      "desc": "Vibration measured while writing."
+    },
+    "ata.212": {
+      "name": "Shock During Write",
+      "desc": "Shocks measured while writing."
+    },
+    "ata.220": {
+      "name": "Disk Shift",
+      "desc": "How far the platters have shifted relative to the spindle."
+    },
+    "ata.221": {
+      "name": "G-Sense Error Rate",
+      "desc": "Errors caused by shocks."
+    },
+    "ata.222": {
+      "name": "Loaded Hours",
+      "desc": "Hours the heads spent over the platters."
+    },
+    "ata.223": {
+      "name": "Load/Unload Retry Count",
+      "desc": "Retries when moving the heads."
+    },
+    "ata.224": {
+      "name": "Load Friction",
+      "desc": "Friction when the heads move."
+    },
+    "ata.225": {
+      "name": "Load/Unload Cycle Count",
+      "desc": "How often the heads were parked."
+    },
+    "ata.225.intel": {
+      "name": "Host Writes (32 MiB)",
+      "desc": "Data written by the computer, counted in 32 MiB units."
+    },
+    "ata.226": {
+      "name": "Load-In Time",
+      "desc": "Time the heads need to move out."
+    },
+    "ata.227": {
+      "name": "Torque Amplification Count",
+      "desc": "Attempts to compensate platter speed changes."
+    },
+    "ata.228": {
+      "name": "Power-Off Retract Cycle",
+      "desc": "How often the heads were parked on power loss."
+    },
+    "ata.230": {
+      "name": "GMR Head Amplitude / Life Protection",
+      "desc": "Vendor-specific: head signal strength or SSD life protection status."
+    },
+    "ata.231": {
+      "name": "SSD Life Left",
+      "desc": "Normalised value shows the remaining life in percent on most SSDs."
+    },
+    "ata.232": {
+      "name": "Endurance Remaining",
+      "desc": "Remaining endurance or available reserve (vendor-specific)."
+    },
+    "ata.233": {
+      "name": "Media Wearout Indicator",
+      "desc": "Wear of the flash memory (vendor-specific)."
+    },
+    "ata.233.intel": {
+      "name": "Media Wearout Indicator",
+      "desc": "Normalised value falls from 100 to 1 as the flash memory wears out."
+    },
+    "ata.234": {
+      "name": "Average / Maximum Erase Count",
+      "desc": "Erase cycles of the flash memory (vendor-specific)."
+    },
+    "ata.235": {
+      "name": "Good Block Count / Power Recovery",
+      "desc": "Vendor-specific counter."
+    },
+    "ata.240": {
+      "name": "Head Flying Hours",
+      "desc": "Hours the heads spent in flight over the platters."
+    },
+    "ata.241": {
+      "name": "Total Host Writes",
+      "desc": "Data written by the computer. The unit depends on the vendor; DirtyDisk only converts it for known vendors."
+    },
+    "ata.242": {
+      "name": "Total Host Reads",
+      "desc": "Data read by the computer. The unit depends on the vendor."
+    },
+    "ata.244": {
+      "name": "Average Erase Count",
+      "desc": "Average erase cycles per flash block."
+    },
+    "ata.245": {
+      "name": "Maximum Erase Count / Life Remaining",
+      "desc": "Vendor-specific wear counter."
+    },
+    "ata.246": {
+      "name": "Cumulative Host Sectors Written",
+      "desc": "Sectors written by the computer."
+    },
+    "ata.247": {
+      "name": "Host Program Page Count",
+      "desc": "Flash pages written on behalf of the computer."
+    },
+    "ata.248": {
+      "name": "Background Program Page Count",
+      "desc": "Flash pages written by the drive itself, e.g. for garbage collection."
+    },
+    "ata.249": {
+      "name": "NAND Writes",
+      "desc": "Data written to the flash memory (vendor-specific units)."
+    },
+    "ata.250": {
+      "name": "Read Error Retry Rate",
+      "desc": "Reads that needed a retry."
+    },
+    "ata.251": {
+      "name": "Minimum Spares Remaining",
+      "desc": "Lowest share of spare blocks left (vendor-specific)."
+    },
+    "ata.252": {
+      "name": "Newly Added Bad Flash Blocks",
+      "desc": "Flash blocks that failed during use."
+    },
+    "ata.254": {
+      "name": "Free Fall Protection",
+      "desc": "How often the free-fall sensor parked the heads."
+    },
+    "ata.unknown": {
+      "name": "Vendor-specific",
+      "desc": "The vendor does not document this attribute publicly."
+    },
+    "nvme.criticalWarning": {
+      "name": "Critical Warning",
+      "desc": "Warning bits the drive sets itself. 0 means no warning."
+    },
+    "nvme.temperature": {
+      "name": "Temperature",
+      "desc": "Composite temperature of the drive."
+    },
+    "nvme.availableSpare": {
+      "name": "Available Spare",
+      "desc": "Share of spare blocks that are still free."
+    },
+    "nvme.spareThreshold": {
+      "name": "Spare Threshold",
+      "desc": "Below this value the drive raises a warning."
+    },
+    "nvme.percentageUsed": {
+      "name": "Percentage Used",
+      "desc": "Share of the rated endurance used so far. Can go above 100 %."
+    },
+    "nvme.dataUnitsRead": {
+      "name": "Data Read",
+      "desc": "Total data read by the computer."
+    },
+    "nvme.dataUnitsWritten": {
+      "name": "Data Written",
+      "desc": "Total data written by the computer."
+    },
+    "nvme.hostReads": {
+      "name": "Read Commands",
+      "desc": "Number of read commands."
+    },
+    "nvme.hostWrites": {
+      "name": "Write Commands",
+      "desc": "Number of write commands."
+    },
+    "nvme.controllerBusyTime": {
+      "name": "Controller Busy Time",
+      "desc": "Time the controller spent processing commands."
+    },
+    "nvme.powerCycles": {
+      "name": "Power Cycles",
+      "desc": "How often the drive was switched on."
+    },
+    "nvme.powerOnHours": {
+      "name": "Power-On Hours",
+      "desc": "Total hours the drive has been powered on."
+    },
+    "nvme.unsafeShutdowns": {
+      "name": "Unsafe Shutdowns",
+      "desc": "Power losses without a clean shutdown."
+    },
+    "nvme.mediaErrors": {
+      "name": "Media Errors",
+      "desc": "Data the drive could not read or write correctly. Values above zero are a warning sign."
+    },
+    "nvme.errorLogEntries": {
+      "name": "Error Log Entries",
+      "desc": "Entries in the error log. Often harmless, e.g. rejected commands."
+    },
+    "nvme.warningTempTime": {
+      "name": "Time Above Warning Temperature",
+      "desc": "Minutes spent above the warning temperature."
+    },
+    "nvme.criticalTempTime": {
+      "name": "Time Above Critical Temperature",
+      "desc": "Minutes spent above the critical temperature."
+    },
+    "nvme.tempSensor": {
+      "name": "Temperature Sensor",
+      "desc": "Reading of an additional temperature sensor."
+    },
+    "wmi.temperature": {
+      "name": "Temperature",
+      "desc": "Temperature as reported by Windows."
+    },
+    "wmi.temperatureMax": {
+      "name": "Highest Temperature",
+      "desc": "Highest temperature Windows has recorded."
+    },
+    "wmi.wear": {
+      "name": "Wear",
+      "desc": "Wear in percent as reported by Windows."
+    },
+    "wmi.powerOnHours": {
+      "name": "Power-On Hours",
+      "desc": "Hours the drive has been powered on."
+    },
+    "wmi.readErrorsUncorrected": {
+      "name": "Uncorrected Read Errors",
+      "desc": "Read errors that could not be corrected."
+    },
+    "wmi.readErrorsTotal": {
+      "name": "Read Errors",
+      "desc": "All read errors."
+    },
+    "wmi.writeErrorsUncorrected": {
+      "name": "Uncorrected Write Errors",
+      "desc": "Write errors that could not be corrected."
+    },
+    "wmi.startStopCycles": {
+      "name": "Start/Stop Cycles",
+      "desc": "How often the drive was started."
+    },
+    "wmi.loadUnloadCycles": {
+      "name": "Load/Unload Cycles",
+      "desc": "How often the heads were parked."
+    }
+  }
+}

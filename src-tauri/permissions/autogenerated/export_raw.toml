@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-export-raw"
+description = "Enables the export_raw command without any pre-configured scope."
+commands.allow = ["export_raw"]
+
+[[permission]]
+identifier = "deny-export-raw"
+description = "Denies the export_raw command without any pre-configured scope."
+commands.deny = ["export_raw"]

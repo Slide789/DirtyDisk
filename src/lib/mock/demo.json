@@ -1,0 +1,1400 @@
+{
+  "created": 0,
+  "elevated": true,
+  "demo": true,
+  "drives": [
+    {
+      "id": "disk0",
+      "diskNumber": 0,
+      "identity": "KESTREL NX900 1TB|KNX9A2210004417",
+      "model": "KESTREL NX900 1TB",
+      "serial": "KNX9A2210004417",
+      "firmware": "3B2QGXA7",
+      "vendor": null,
+      "capacityBytes": 1000204886016,
+      "bus": "nvme",
+      "media": "ssd",
+      "rpm": null,
+      "formFactor": null,
+      "interface": {
+        "kind": "pcie",
+        "gen": 4,
+        "width": 4
+      },
+      "letters": [
+        "C:"
+      ],
+      "features": [
+        "smart",
+        "trim",
+        "apst",
+        "writeCache",
+        "selfTest"
+      ],
+      "standards": [
+        "NVMe 1.3"
+      ],
+      "logicalSectorSize": null,
+      "physicalSectorSize": null,
+      "protocol": "nvme",
+      "transport": "storage_query",
+      "smart": {
+        "state": "available",
+        "source": "nvme",
+        "rows": [
+          {
+            "key": "nvme.criticalWarning",
+            "id": null,
+            "value": {
+              "unit": "flags",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.temperature",
+            "id": null,
+            "value": {
+              "unit": "celsius",
+              "v": 41
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.availableSpare",
+            "id": null,
+            "value": {
+              "unit": "percent",
+              "v": 100
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.spareThreshold",
+            "id": null,
+            "value": {
+              "unit": "percent",
+              "v": 10
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.percentageUsed",
+            "id": null,
+            "value": {
+              "unit": "percent",
+              "v": 3
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.dataUnitsRead",
+            "id": null,
+            "value": {
+              "unit": "bytes",
+              "v": 31651898368000
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.dataUnitsWritten",
+            "id": null,
+            "value": {
+              "unit": "bytes",
+              "v": 21505821184000
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.hostReads",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 812442019
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.hostWrites",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 655103884
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.controllerBusyTime",
+            "id": null,
+            "value": {
+              "unit": "minutes",
+              "v": 1904
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.powerCycles",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 1284
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.powerOnHours",
+            "id": null,
+            "value": {
+              "unit": "hours",
+              "v": 5212
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.unsafeShutdowns",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 37
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.mediaErrors",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.errorLogEntries",
+            "id": null,
+            "value": {
+              "unit": "count",
+              "v": 12
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.warningTempTime",
+            "id": null,
+            "value": {
+              "unit": "minutes",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.criticalTempTime",
+            "id": null,
+            "value": {
+              "unit": "minutes",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.tempSensor",
+            "id": 1,
+            "value": {
+              "unit": "celsius",
+              "v": 41
+            },
+            "status": "ok",
+            "ata": null
+          },
+          {
+            "key": "nvme.tempSensor",
+            "id": 2,
+            "value": {
+              "unit": "celsius",
+              "v": 46
+            },
+            "status": "ok",
+            "ata": null
+          }
+        ]
+      },
+      "summary": {
+        "temperatureC": 41,
+        "temperatureMaxC": null,
+        "temperatureLimitC": 70,
+        "powerOnHours": 5212,
+        "powerCycles": 1284,
+        "unsafeShutdowns": 37,
+        "bytesWritten": 21505821184000,
+        "bytesRead": 31651898368000,
+        "hostWritesRaw": null,
+        "wearUsed": 3,
+        "wearSource": "nvme",
+        "reallocated": null,
+        "pending": null,
+        "mediaErrors": 0
+      },
+      "assessment": {
+        "health": "good",
+        "percent": 97,
+        "reasons": [
+          {
+            "key": "all_ok",
+            "severity": "good",
+            "params": {}
+          }
+        ],
+        "temperature": null
+      },
+      "selfTest": {
+        "supported": true,
+        "protocol": "nvme",
+        "shortMinutes": 2,
+        "extendedMinutes": 70,
+        "running": null,
+        "lastStatus": null,
+        "log": [
+          {
+            "kind": "extended",
+            "status": "ok",
+            "failed": false,
+            "powerOnHours": 4830,
+            "failingLba": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "disk1",
+      "diskNumber": 1,
+      "identity": "TERRAFORM HD4000 4TB|TF4K21Q0ZB55",
+      "model": "TERRAFORM HD4000 4TB",
+      "serial": "TF4K21Q0ZB55",
+      "firmware": "TF01A400",
+      "vendor": null,
+      "capacityBytes": 4000787030016,
+      "bus": "sata",
+      "media": "hdd",
+      "rpm": 5400,
+      "formFactor": "3.5\"",
+      "interface": {
+        "kind": "sata",
+        "currentGbps": 6.0,
+        "maxGbps": 6.0
+      },
+      "letters": [
+        "D:"
+      ],
+      "features": [
+        "smart",
+        "ncq",
+        "lba48",
+        "apm",
+        "devslp",
+        "security",
+        "writeCache",
+        "selfTest",
+        "gpl"
+      ],
+      "standards": [
+        "ACS-4",
+        "SATA 3.3"
+      ],
+      "logicalSectorSize": 512,
+      "physicalSectorSize": 4096,
+      "protocol": "ata",
+      "transport": "ata_pass_through",
+      "smart": {
+        "state": "available",
+        "source": "ata",
+        "rows": [
+          {
+            "key": "ata.1",
+            "id": 1,
+            "value": {
+              "unit": "raw",
+              "v": 14
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 51,
+              "raw": 14,
+              "rawHex": "00000000000E",
+              "flags": 47,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.3",
+            "id": 3,
+            "value": {
+              "unit": "raw",
+              "v": 6083
+            },
+            "status": "ok",
+            "ata": {
+              "current": 178,
+              "worst": 172,
+              "threshold": 21,
+              "raw": 6083,
+              "rawHex": "0000000017C3",
+              "flags": 39,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.4",
+            "id": 4,
+            "value": {
+              "unit": "count",
+              "v": 1391
+            },
+            "status": "ok",
+            "ata": {
+              "current": 99,
+              "worst": 99,
+              "threshold": 0,
+              "raw": 1391,
+              "rawHex": "00000000056F",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.5",
+            "id": 5,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 140,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 51,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.7",
+            "id": 7,
+            "value": {
+              "unit": "raw",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 46,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.9",
+            "id": 9,
+            "value": {
+              "unit": "hours",
+              "v": 9480
+            },
+            "status": "ok",
+            "ata": {
+              "current": 88,
+              "worst": 88,
+              "threshold": 0,
+              "raw": 9480,
+              "rawHex": "000000002508",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.10",
+            "id": 10,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.11",
+            "id": 11,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.12",
+            "id": 12,
+            "value": {
+              "unit": "count",
+              "v": 1377
+            },
+            "status": "ok",
+            "ata": {
+              "current": 99,
+              "worst": 99,
+              "threshold": 0,
+              "raw": 1377,
+              "rawHex": "000000000561",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.192",
+            "id": 192,
+            "value": {
+              "unit": "count",
+              "v": 61
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 0,
+              "raw": 61,
+              "rawHex": "00000000003D",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.193",
+            "id": 193,
+            "value": {
+              "unit": "count",
+              "v": 13602
+            },
+            "status": "ok",
+            "ata": {
+              "current": 196,
+              "worst": 196,
+              "threshold": 0,
+              "raw": 13602,
+              "rawHex": "000000003522",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.194",
+            "id": 194,
+            "value": {
+              "unit": "celsius",
+              "v": 38
+            },
+            "status": "ok",
+            "ata": {
+              "current": 114,
+              "worst": 101,
+              "threshold": 0,
+              "raw": 38,
+              "rawHex": "000000000026",
+              "flags": 34,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.196",
+            "id": 196,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.197",
+            "id": 197,
+            "value": {
+              "unit": "count",
+              "v": 2
+            },
+            "status": "caution",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 0,
+              "raw": 2,
+              "rawHex": "000000000002",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.198",
+            "id": 198,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 253,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 48,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.199",
+            "id": 199,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 200,
+              "worst": 200,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.200",
+            "id": 200,
+            "value": {
+              "unit": "raw",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 253,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 8,
+              "prefailure": false
+            }
+          }
+        ]
+      },
+      "summary": {
+        "temperatureC": 38,
+        "temperatureMaxC": 47,
+        "temperatureLimitC": 55,
+        "powerOnHours": 9480,
+        "powerCycles": 1377,
+        "unsafeShutdowns": 61,
+        "bytesWritten": 31354597670912,
+        "bytesRead": 50345473081344,
+        "hostWritesRaw": null,
+        "wearUsed": null,
+        "wearSource": null,
+        "reallocated": 0,
+        "pending": 2,
+        "mediaErrors": null
+      },
+      "assessment": {
+        "health": "caution",
+        "percent": null,
+        "reasons": [
+          {
+            "key": "pending",
+            "severity": "caution",
+            "params": {
+              "count": 2
+            }
+          }
+        ],
+        "temperature": null
+      },
+      "selfTest": {
+        "supported": true,
+        "protocol": "ata",
+        "shortMinutes": 2,
+        "extendedMinutes": 85,
+        "running": null,
+        "lastStatus": "ok",
+        "log": [
+          {
+            "kind": "short",
+            "status": "ok",
+            "failed": false,
+            "powerOnHours": 9120,
+            "failingLba": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "disk2",
+      "diskNumber": 2,
+      "identity": "SWIFTLINE S3 512GB|SWL3P0512A77310",
+      "model": "SWIFTLINE S3 512GB",
+      "serial": "SWL3P0512A77310",
+      "firmware": "S3FW1.07",
+      "vendor": null,
+      "capacityBytes": 512110190592,
+      "bus": "sata",
+      "media": "ssd",
+      "rpm": null,
+      "formFactor": "2.5\"",
+      "interface": {
+        "kind": "sata",
+        "currentGbps": 6.0,
+        "maxGbps": 6.0
+      },
+      "letters": [
+        "E:"
+      ],
+      "features": [
+        "smart",
+        "trim",
+        "ncq",
+        "lba48",
+        "apm",
+        "devslp",
+        "security",
+        "writeCache",
+        "selfTest",
+        "gpl"
+      ],
+      "standards": [
+        "ACS-4",
+        "SATA 3.3"
+      ],
+      "logicalSectorSize": 512,
+      "physicalSectorSize": 512,
+      "protocol": "ata",
+      "transport": "ata_pass_through",
+      "smart": {
+        "state": "available",
+        "source": "ata",
+        "rows": [
+          {
+            "key": "ata.5",
+            "id": 5,
+            "value": {
+              "unit": "count",
+              "v": 1024
+            },
+            "status": "bad",
+            "ata": {
+              "current": 8,
+              "worst": 8,
+              "threshold": 10,
+              "raw": 1024,
+              "rawHex": "000000000400",
+              "flags": 51,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.9",
+            "id": 9,
+            "value": {
+              "unit": "hours",
+              "v": 22731
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 22731,
+              "rawHex": "0000000058CB",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.12",
+            "id": 12,
+            "value": {
+              "unit": "count",
+              "v": 3118
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 3118,
+              "rawHex": "000000000C2E",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.171",
+            "id": 171,
+            "value": {
+              "unit": "count",
+              "v": 3
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 3,
+              "rawHex": "000000000003",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.172",
+            "id": 172,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.174",
+            "id": 174,
+            "value": {
+              "unit": "count",
+              "v": 142
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 142,
+              "rawHex": "00000000008E",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.187",
+            "id": 187,
+            "value": {
+              "unit": "count",
+              "v": 17
+            },
+            "status": "caution",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 17,
+              "rawHex": "000000000011",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.194",
+            "id": 194,
+            "value": {
+              "unit": "celsius",
+              "v": 36
+            },
+            "status": "ok",
+            "ata": {
+              "current": 64,
+              "worst": 52,
+              "threshold": 0,
+              "raw": 36,
+              "rawHex": "000000000024",
+              "flags": 34,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.196",
+            "id": 196,
+            "value": {
+              "unit": "count",
+              "v": 61
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 61,
+              "rawHex": "00000000003D",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.197",
+            "id": 197,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.198",
+            "id": 198,
+            "value": {
+              "unit": "count",
+              "v": 9
+            },
+            "status": "caution",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 9,
+              "rawHex": "000000000009",
+              "flags": 48,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.199",
+            "id": 199,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.231",
+            "id": 231,
+            "value": {
+              "unit": "percent",
+              "v": 26
+            },
+            "status": "ok",
+            "ata": {
+              "current": 26,
+              "worst": 26,
+              "threshold": 0,
+              "raw": 26,
+              "rawHex": "00000000001A",
+              "flags": 19,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.241",
+            "id": 241,
+            "value": {
+              "unit": "raw",
+              "v": 3382101
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 3382101,
+              "rawHex": "000000339B55",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.242",
+            "id": 242,
+            "value": {
+              "unit": "raw",
+              "v": 2947118
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 2947118,
+              "rawHex": "0000002CF82E",
+              "flags": 50,
+              "prefailure": false
+            }
+          }
+        ]
+      },
+      "summary": {
+        "temperatureC": 36,
+        "temperatureMaxC": null,
+        "temperatureLimitC": 70,
+        "powerOnHours": 22731,
+        "powerCycles": 3118,
+        "unsafeShutdowns": 142,
+        "bytesWritten": null,
+        "bytesRead": null,
+        "hostWritesRaw": 3382101,
+        "wearUsed": 74,
+        "wearSource": "attr231",
+        "reallocated": 1024,
+        "pending": 0,
+        "mediaErrors": null
+      },
+      "assessment": {
+        "health": "bad",
+        "percent": 26,
+        "reasons": [
+          {
+            "key": "ata_status_failing",
+            "severity": "bad",
+            "params": {}
+          },
+          {
+            "key": "attr_failing",
+            "severity": "bad",
+            "params": {
+              "attr": "ata.5",
+              "current": 8,
+              "id": 5,
+              "threshold": 10
+            }
+          },
+          {
+            "key": "reallocated",
+            "severity": "caution",
+            "params": {
+              "count": 1024
+            }
+          },
+          {
+            "key": "uncorrectable",
+            "severity": "caution",
+            "params": {
+              "count": 9
+            }
+          },
+          {
+            "key": "reported_uncorrectable",
+            "severity": "caution",
+            "params": {
+              "count": 17
+            }
+          }
+        ],
+        "temperature": null
+      },
+      "selfTest": {
+        "supported": true,
+        "protocol": "ata",
+        "shortMinutes": 2,
+        "extendedMinutes": 85,
+        "running": null,
+        "lastStatus": "ok",
+        "log": [
+          {
+            "kind": "short",
+            "status": "ok",
+            "failed": false,
+            "powerOnHours": 9120,
+            "failingLba": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "disk3",
+      "diskNumber": 3,
+      "identity": "PORTA X2 1TB|PX2B1T0099812",
+      "model": "PORTA X2 1TB",
+      "serial": "PX2B1T0099812",
+      "firmware": "PX2.0310",
+      "vendor": null,
+      "capacityBytes": 1000204886016,
+      "bus": "usb",
+      "media": "ssd",
+      "rpm": null,
+      "formFactor": "2.5\"",
+      "interface": {
+        "kind": "usb"
+      },
+      "letters": [
+        "F:"
+      ],
+      "features": [
+        "smart",
+        "trim",
+        "ncq",
+        "lba48",
+        "apm",
+        "devslp",
+        "security",
+        "writeCache",
+        "selfTest",
+        "gpl"
+      ],
+      "standards": [
+        "ACS-4",
+        "SATA 3.3"
+      ],
+      "logicalSectorSize": 512,
+      "physicalSectorSize": 512,
+      "protocol": "ata",
+      "transport": "sat16",
+      "smart": {
+        "state": "available",
+        "source": "ata",
+        "rows": [
+          {
+            "key": "ata.5",
+            "id": 5,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 10,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 51,
+              "prefailure": true
+            }
+          },
+          {
+            "key": "ata.9",
+            "id": 9,
+            "value": {
+              "unit": "hours",
+              "v": 1206
+            },
+            "status": "ok",
+            "ata": {
+              "current": 99,
+              "worst": 99,
+              "threshold": 0,
+              "raw": 1206,
+              "rawHex": "0000000004B6",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.12",
+            "id": 12,
+            "value": {
+              "unit": "count",
+              "v": 688
+            },
+            "status": "ok",
+            "ata": {
+              "current": 99,
+              "worst": 99,
+              "threshold": 0,
+              "raw": 688,
+              "rawHex": "0000000002B0",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.174",
+            "id": 174,
+            "value": {
+              "unit": "count",
+              "v": 94
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 94,
+              "rawHex": "00000000005E",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.187",
+            "id": 187,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.194",
+            "id": 194,
+            "value": {
+              "unit": "celsius",
+              "v": 33
+            },
+            "status": "ok",
+            "ata": {
+              "current": 67,
+              "worst": 55,
+              "threshold": 0,
+              "raw": 33,
+              "rawHex": "000000000021",
+              "flags": 34,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.197",
+            "id": 197,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.199",
+            "id": 199,
+            "value": {
+              "unit": "count",
+              "v": 0
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 0,
+              "rawHex": "000000000000",
+              "flags": 50,
+              "prefailure": false
+            }
+          },
+          {
+            "key": "ata.241",
+            "id": 241,
+            "value": {
+              "unit": "raw",
+              "v": 18220331904
+            },
+            "status": "ok",
+            "ata": {
+              "current": 100,
+              "worst": 100,
+              "threshold": 0,
+              "raw": 18220331904,
+              "rawHex": "00043E043380",
+              "flags": 50,
+              "prefailure": false
+            }
+          }
+        ]
+      },
+      "summary": {
+        "temperatureC": 33,
+        "temperatureMaxC": 49,
+        "temperatureLimitC": 70,
+        "powerOnHours": 1206,
+        "powerCycles": 688,
+        "unsafeShutdowns": 94,
+        "bytesWritten": 9328809934848,
+        "bytesRead": 12816267345920,
+        "hostWritesRaw": null,
+        "wearUsed": 8,
+        "wearSource": "devstats",
+        "reallocated": 0,
+        "pending": 0,
+        "mediaErrors": null
+      },
+      "assessment": {
+        "health": "good",
+        "percent": 92,
+        "reasons": [
+          {
+            "key": "all_ok",
+            "severity": "good",
+            "params": {}
+          }
+        ],
+        "temperature": null
+      },
+      "selfTest": {
+        "supported": true,
+        "protocol": "ata",
+        "shortMinutes": 2,
+        "extendedMinutes": 85,
+        "running": null,
+        "lastStatus": "ok",
+        "log": [
+          {
+            "kind": "short",
+            "status": "ok",
+            "failed": false,
+            "powerOnHours": 9120,
+            "failingLba": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "disk4",
+      "diskNumber": 4,
+      "identity": "Generic Flash Disk|cap62008590336",
+      "model": "Generic Flash Disk",
+      "serial": "",
+      "firmware": "8.07",
+      "vendor": null,
+      "capacityBytes": 62008590336,
+      "bus": "usb",
+      "media": "unknown",
+      "rpm": null,
+      "formFactor": null,
+      "interface": {
+        "kind": "usb"
+      },
+      "letters": [
+        "G:"
+      ],
+      "features": [],
+      "standards": [],
+      "logicalSectorSize": null,
+      "physicalSectorSize": null,
+      "protocol": null,
+      "transport": null,
+      "smart": {
+        "state": "unavailable",
+        "reason": "usbNoPassthrough"
+      },
+      "summary": {
+        "temperatureC": null,
+        "temperatureMaxC": null,
+        "temperatureLimitC": 70,
+        "powerOnHours": null,
+        "powerCycles": null,
+        "unsafeShutdowns": null,
+        "bytesWritten": null,
+        "bytesRead": null,
+        "hostWritesRaw": null,
+        "wearUsed": null,
+        "wearSource": null,
+        "reallocated": null,
+        "pending": null,
+        "mediaErrors": null
+      },
+      "assessment": {
+        "health": "unknown",
+        "percent": null,
+        "reasons": [
+          {
+            "key": "no_smart",
+            "severity": "unknown",
+            "params": {
+              "why": "usbNoPassthrough"
+            }
+          }
+        ],
+        "temperature": null
+      },
+      "selfTest": {
+        "supported": false,
+        "protocol": null,
+        "shortMinutes": null,
+        "extendedMinutes": null,
+        "running": null,
+        "lastStatus": null,
+        "log": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tag matches versions
+        run: node scripts/check-versions.mjs $env:TAG
+
+      - name: Build installer and app
+        uses: tauri-apps/tauri-action@v0
+        with:
+          args: --bundles nsis
+
+      - name: Build CLI
+        if: hashFiles('crates/dirtydisk-cli/Cargo.toml') != ''
+        run: cargo build --release -p dirtydisk-cli
+
+      - name: Collect assets
+        shell: pwsh
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item "target/release/bundle/nsis/DirtyDisk_${v}_x64-setup.exe" "out/DirtyDisk_${v}_x64-setup.exe"
+          Copy-Item "target/release/dirtydisk.exe" "out/DirtyDisk_${v}_portable.exe"
+          if (Test-Path "target/release/dirtydisk-cli.exe") {
+            Copy-Item "target/release/dirtydisk-cli.exe" "out/dirtydisk-cli.exe"
+          }
+          Push-Location out
+          Get-ChildItem -File | Sort-Object Name | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower(), $_.Name
+          } | Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+          Pop-Location
+
+      - name: Create pre-release
+        shell: pwsh
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          gh release create $env:TAG --verify-tag --prerelease `
+            --title "DirtyDisk $v" `
+            --notes-file "docs/release-notes/$($env:TAG).md" `
+            (Get-ChildItem out -File | ForEach-Object { $_.FullName })

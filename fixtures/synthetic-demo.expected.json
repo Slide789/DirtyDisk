@@ -1,0 +1,51 @@
+[
+  {
+    "diskNumber": 0,
+    "health": "good",
+    "model": "KESTREL NX900 1TB",
+    "percent": 97,
+    "reasons": [
+      "all_ok"
+    ]
+  },
+  {
+    "diskNumber": 1,
+    "health": "caution",
+    "model": "TERRAFORM HD4000 4TB",
+    "percent": null,
+    "reasons": [
+      "pending"
+    ]
+  },
+  {
+    "diskNumber": 2,
+    "health": "bad",
+    "model": "SWIFTLINE S3 512GB",
+    "percent": 26,
+    "reasons": [
+      "ata_status_failing",
+      "attr_failing",
+      "reallocated",
+      "uncorrectable",
+      "reported_uncorrectable"
+    ]
+  },
+  {
+    "diskNumber": 3,
+    "health": "good",
+    "model": "PORTA X2 1TB",
+    "percent": 92,
+    "reasons": [
+      "all_ok"
+    ]
+  },
+  {
+    "diskNumber": 4,
+    "health": "unknown",
+    "model": "Generic Flash Disk",
+    "percent": null,
+    "reasons": [
+      "no_smart"
+    ]
+  }
+]

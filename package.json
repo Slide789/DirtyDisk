@@ -1,0 +1,32 @@
+{
+  "name": "dirtydisk",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "tauri": "tauri",
+    "mock": "cargo run -q -p dirtydisk-win --example dump_demo > src/lib/mock/demo.json",
+    "screenshots": "node scripts/screenshots.mjs",
+    "versions": "node scripts/check-versions.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tauri-apps/cli": "^2.13.1",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3"
+  },
+  "dependencies": {
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@lucide/svelte": "^1.91.0",
+    "@tauri-apps/api": "^2.13.0"
+  }
+}
