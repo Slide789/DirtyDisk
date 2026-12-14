@@ -283,6 +283,7 @@ pub fn analyze(raw: &RawDrive) -> DriveReport {
         smart,
         summary,
         assessment,
+        trends: Vec::new(),
         self_test,
     }
 }

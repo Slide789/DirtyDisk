@@ -7,6 +7,7 @@
 
 pub mod collect;
 pub mod demo;
+pub mod demo_history;
 #[cfg(windows)]
 mod windows;
 

@@ -2,8 +2,10 @@
 
 mod settings;
 
+use dirtydisk_core::history::HistoryStore;
 use dirtydisk_core::mask::mask_raw_scan;
 use dirtydisk_core::model::{RawScan, ScanReport};
+use dirtydisk_core::trend::{trends, Snapshot};
 use dirtydisk_core::{analyze_scan, units};
 use dirtydisk_win::{create_backend, BackendOptions, DiskBackend};
 use serde::Serialize;
@@ -17,6 +19,7 @@ struct AppState {
     backend: RwLock<Arc<dyn DiskBackend>>,
     settings: Mutex<Settings>,
     last_raw: Mutex<Option<RawScan>>,
+    history: Mutex<Option<HistoryStore>>,
 }
 
 impl AppState {
@@ -84,20 +87,78 @@ impl From<dirtydisk_win::BackendError> for CmdError {
     }
 }
 
+fn open_history(demo: bool) -> Option<HistoryStore> {
+    if demo {
+        return HistoryStore::in_memory().ok();
+    }
+    let path = settings::data_dir()?.join("history.db");
+    HistoryStore::open(&path).ok()
+}
+
+/// Fills the demo history with 30 invented days the first time.
+fn seed_demo(h: &mut HistoryStore, report: &ScanReport, now: i64) {
+    for d in report.drives.iter().filter(|d| !d.smart_unavailable()) {
+        if h.last_snapshot(&d.identity).ok().flatten().is_some() {
+            continue;
+        }
+        let _ = h.ensure_drive(&d.identity, &d.model, now);
+        let series = dirtydisk_win::demo_history::demo_series(d, now);
+        for s in series.iter().take(series.len().saturating_sub(1)) {
+            let _ = h.insert(&d.identity, s);
+        }
+    }
+}
+
+/// Records the scan in the history and adds trends and today's maximum
+/// temperature to the report.
+fn apply_history(state: &AppState, report: &mut ScanReport, day_start: Option<i64>) {
+    let Ok(mut guard) = state.history.lock() else {
+        return;
+    };
+    let Some(h) = guard.as_mut() else {
+        return;
+    };
+    let now = report.created;
+    if state.demo {
+        seed_demo(h, report, now);
+    }
+    let _ = h.record_scan(report, now);
+    for d in &mut report.drives {
+        if let Ok(series) = h.series(&d.identity, now - 50 * 3600) {
+            d.trends = trends(&series);
+        }
+        let since = day_start.unwrap_or(now - 86_400);
+        d.summary.temperature_max_today_c = h.max_temperature(&d.identity, since).ok().flatten();
+    }
+}
+
 /// Reads all drives on a worker thread so the UI never blocks.
+/// `day_start` is local midnight in Unix seconds, for "max today".
 #[tauri::command]
-async fn scan(app: tauri::AppHandle) -> Result<ScanReport, CmdError> {
+async fn scan(app: tauri::AppHandle, day_start: Option<i64>) -> Result<ScanReport, CmdError> {
     let state = app.state::<AppState>();
     let backend = state.backend();
     let demo = state.demo;
     let raw = tauri::async_runtime::spawn_blocking(move || backend.scan())
         .await
         .map_err(|e| CmdError::new("internal", e))??;
-    let report = analyze_scan(&raw, demo);
+    let mut report = analyze_scan(&raw, demo);
+    apply_history(&state, &mut report, day_start);
     if let Ok(mut last) = state.last_raw.lock() {
         *last = Some(raw);
     }
     Ok(report)
+}
+
+/// History of one drive since `since` (Unix seconds), oldest first.
+#[tauri::command]
+fn history(state: State<'_, AppState>, identity: String, since: i64) -> Vec<Snapshot> {
+    state
+        .history
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().and_then(|h| h.series(&identity, since).ok()))
+        .unwrap_or_default()
 }
 
 #[tauri::command]
@@ -165,6 +226,7 @@ pub fn run() {
         backend: RwLock::new(backend),
         settings: Mutex::new(settings),
         last_raw: Mutex::new(None),
+        history: Mutex::new(open_history(demo)),
     };
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -174,7 +236,8 @@ pub fn run() {
             scan,
             get_settings,
             set_settings,
-            export_raw
+            export_raw,
+            history
         ])
         .run(tauri::generate_context!())
         .expect("error while running DirtyDisk");

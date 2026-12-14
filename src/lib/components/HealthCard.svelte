@@ -13,7 +13,9 @@
     }
     const p: Record<string, unknown> = { ...r.params };
     if (typeof p.attr === 'string') p.attr = attrText(p.attr).name;
-    for (const k of ['count']) if (typeof p[k] === 'number') p[k] = num(p[k] as number);
+    for (const k of ['count', 'delta']) if (typeof p[k] === 'number') p[k] = num(p[k] as number);
+    if (p.since === 'day') p.since = t('trend.sinceDay');
+    else if (p.since === 'hours') p.since = t('trend.sinceHours', { hours: num(Number(p.hours)) });
     return t(`reason.${r.key}`, p);
   }
 </script>
@@ -48,6 +50,14 @@
       <li class="c-{r.severity}" class:first={i === 0}>{reasonText(r)}</li>
     {/each}
   </ul>
+  {#if drive.trends.length}
+    <h3 class="label trend-title">{t('trend.title')}</h3>
+    <ul class="reasons trends">
+      {#each drive.trends as r, i (i)}
+        <li class="c-{r.severity === 'good' ? 'info' : r.severity}">{reasonText(r)}</li>
+      {/each}
+    </ul>
+  {/if}
   {#if a.temperature}
     <p class="temp">
       {t('health.tempNotice', {
@@ -120,6 +130,16 @@
   .reasons li.first {
     color: var(--text);
     font-size: 15px;
+  }
+  .trend-title {
+    margin: 8px 0 0;
+    font-weight: 500;
+  }
+  .reasons.trends {
+    margin-top: 0;
+  }
+  .reasons li.c-info {
+    border-left-color: var(--muted);
   }
   .temp {
     margin: 4px 0 0;

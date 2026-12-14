@@ -7,6 +7,7 @@ fn main() {
         "get_settings",
         "set_settings",
         "export_raw",
+        "history",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

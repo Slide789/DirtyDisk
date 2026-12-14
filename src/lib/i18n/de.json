@@ -156,7 +156,12 @@
     "reported_uncorrectable": "{count} gemeldete Lesefehler, die das Laufwerk nicht korrigieren konnte.",
     "nvme_media_errors": "{count} Medienfehler: Das Laufwerk konnte Daten nicht fehlerfrei lesen oder schreiben.",
     "worn": "Abnutzung bei {used} %: Das Laufwerk nähert sich dem Ende der vom Hersteller angegebenen Lebensdauer.",
-    "no_smart": "Dieses Laufwerk liefert keine SMART-Daten."
+    "no_smart": "Dieses Laufwerk liefert keine SMART-Daten.",
+    "trend_pending": "{since} sind {delta} schwebende Sektoren dazugekommen. Wächst die Zahl weiter, Daten sichern.",
+    "trend_reallocated": "{since} hat das Laufwerk {delta} weitere Sektoren umgelagert. Ein Wert, der laufend steigt, deutet auf einen baldigen Ausfall hin.",
+    "trend_uncorrectable": "{since} sind {delta} nicht korrigierbare Sektoren dazugekommen.",
+    "trend_media_errors": "{since} sind {delta} Medienfehler dazugekommen.",
+    "trend_wear": "{since} ist die Abnutzung um {delta} Prozentpunkte gestiegen."
   },
   "noSmart": {
     "raid": "Liefert keine SMART-Daten: Das Laufwerk hängt an einem RAID-Controller, der die Werte nicht durchreicht.",
@@ -705,5 +710,30 @@
       "name": "Park-Zyklen",
       "desc": "Wie oft die Köpfe geparkt wurden."
     }
+  },
+  "trend": {
+    "title": "Veränderung",
+    "sinceDay": "Seit gestern",
+    "sinceHours": "In den letzten {hours} Stunden"
+  },
+  "history": {
+    "title": "Verlauf",
+    "metric": "Messwert",
+    "range": "Zeitraum",
+    "temperature": "Temperatur",
+    "wear": "Abnutzung",
+    "sectors": "Sektoren",
+    "written": "Geschrieben",
+    "reallocated": "Umgelagert",
+    "pending": "Schwebend",
+    "ranges": {
+      "day": "24 h",
+      "week": "7 T",
+      "month": "30 T",
+      "all": "Alles"
+    },
+    "empty": "Noch zu wenig Verlauf für eine Kurve. DirtyDisk speichert bei jeder Änderung einen Messpunkt, sonst höchstens einen pro Stunde.",
+    "chartLabel": "Diagramm {metric}, Zeitraum {range}",
+    "srSummary": "{name}: anfangs {first}, niedrigster Wert {min}, höchster Wert {max}, zuletzt {last}."
   }
 }

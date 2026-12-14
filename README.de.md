@@ -13,6 +13,9 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 - Eine Bewertung mit Begründung und bei SSDs die Restlebensdauer in Prozent.
 - Ein eigener Temperaturhinweis (HDD ab 55 °C, SSD ab 70 °C), der die Bewertung nicht verändert.
 - Scans laufen im Hintergrund, das Fenster aktualisiert sich alle 60 Sekunden, solange es sichtbar ist.
+- Ein lokaler Verlauf von Temperatur, Abnutzung, Sektorzählern und geschriebenen Daten, mit Diagrammen für 24 Stunden, 7 Tage, 30 Tage oder alles.
+- Hinweise, wenn sich seit gestern etwas verändert hat, etwa neue schwebende Sektoren.
+- USB-Laufwerke hinter einer SAT-Bridge. NVMe-Gehäuse mit ASMedia- oder Realtek-Bridge lassen sich in den Einstellungen einschalten (experimentell).
 - Export der Rohdaten als JSON, auf Wunsch mit maskierten Seriennummern, für Fehlerberichte.
 - Deutsch und Englisch, automatisch nach der Windows-Sprache und in den Einstellungen umschaltbar.
 
@@ -40,7 +43,9 @@ Die Dateien sind nicht signiert. Beim ersten Start kann deshalb Windows SmartScr
 | --- | --- |
 | NVMe-SSDs am Windows-NVMe-Treiber | Unterstützt (Identify-Daten und SMART/Health-Log) |
 | SATA-HDDs und -SSDs am AHCI-Controller | Unterstützt (ATA-Pass-Through, die älteren SMART-IOCTLs als Rückfallebene) |
-| USB-Laufwerke mit SAT-Bridge | Kommt mit 0.2 |
+| USB-Laufwerke mit SAT-Bridge (die meisten SATA-Gehäuse und Docks) | Unterstützt (SAT ATA PASS-THROUGH 16, danach 12) |
+| USB-NVMe-Gehäuse mit ASMedia ASM2362/2364 oder Realtek RTL9210/9220/9221 | Experimentell, standardmäßig aus (Einstellungen) |
+| USB-NVMe-Gehäuse mit JMicron-Bridge, USB-Sticks | Wird als „liefert keine SMART-Daten“ angezeigt |
 | Hardware-RAID, Intel RST im RAID-Modus, Adapter ohne Durchreichung | Wird als „liefert keine SMART-Daten“ angezeigt |
 | Virtuelle Laufwerke und Speicherplätze | Wird als „liefert keine SMART-Daten“ angezeigt |
 
@@ -62,6 +67,10 @@ Windows lässt ATA- und NVMe-Befehle an ein Laufwerk nur von Programmen mit Admi
 - Keine Daten: Das Laufwerk oder sein Controller liefert keine SMART-Daten.
 
 Den Prozentwert gibt es nur bei SSDs: 100 minus die Abnutzung, die das Laufwerk meldet.
+
+## Verlauf
+
+DirtyDisk speichert den Verlauf in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite). Ändert sich ein SMART-Wert, kommt ein Messpunkt dazu, sonst höchstens einer pro Stunde, solange die App läuft. Wer neu anfangen will, löscht die Datei.
 
 ## Datenschutz
 

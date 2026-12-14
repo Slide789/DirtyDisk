@@ -10,10 +10,13 @@ pub mod assess;
 pub mod ata;
 pub mod attrdb;
 pub mod bytes;
+#[cfg(feature = "history")]
+pub mod history;
 pub mod mask;
 pub mod model;
 pub mod nvme;
 pub mod synth;
+pub mod trend;
 pub mod units;
 pub mod vendor;
 pub mod winstructs;

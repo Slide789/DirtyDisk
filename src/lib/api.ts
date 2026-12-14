@@ -1,11 +1,13 @@
 // One interface, two implementations: the Tauri commands, or a mock that
 // serves the demo data when the UI runs in a normal browser.
 
-import type { AppInfo, ScanReport, Settings } from './types';
+import type { AppInfo, ScanReport, Settings, Snapshot } from './types';
 
 export interface Api {
   appInfo(): Promise<AppInfo>;
-  scan(): Promise<ScanReport>;
+  /** `dayStart`: local midnight in Unix seconds, for today's maximum temperature. */
+  scan(dayStart: number): Promise<ScanReport>;
+  history(identity: string, since: number): Promise<Snapshot[]>;
   getSettings(): Promise<Settings>;
   setSettings(s: Settings): Promise<Settings>;
   exportRaw(mask: boolean): Promise<string | null>;
@@ -22,8 +24,11 @@ class TauriApi implements Api {
   appInfo() {
     return this.call<AppInfo>('app_info');
   }
-  scan() {
-    return this.call<ScanReport>('scan');
+  scan(dayStart: number) {
+    return this.call<ScanReport>('scan', { dayStart });
+  }
+  history(identity: string, since: number) {
+    return this.call<Snapshot[]>('history', { identity, since });
   }
   getSettings() {
     return this.call<Settings>('get_settings');
