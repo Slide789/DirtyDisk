@@ -13,6 +13,9 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 - A health rating with the reasons behind it, and the remaining life in percent for SSDs.
 - A separate temperature notice (HDDs from 55 °C, SSDs from 70 °C) that does not change the health rating.
 - Scans run in the background; the window refreshes every 60 seconds while it is visible.
+- A local history of temperature, wear, sector counts and data written, with charts for 24 hours, 7 days, 30 days or everything.
+- Notes when something changed since yesterday, for example new pending sectors.
+- USB drives behind a SAT bridge. NVMe enclosures with an ASMedia or Realtek bridge can be enabled in the settings (experimental).
 - Raw data export as JSON, with serial numbers masked if you want, for bug reports.
 - German and English, picked from the Windows language and switchable in the settings.
 
@@ -40,7 +43,9 @@ The files are not code-signed, so Windows SmartScreen may warn on first start. C
 | --- | --- |
 | NVMe SSDs on the Windows NVMe driver | Supported (identify data and the SMART/health log) |
 | SATA HDDs and SSDs on AHCI | Supported (ATA pass-through, with the older SMART IOCTLs as fallback) |
-| USB drives with a SAT bridge | In progress for 0.2 |
+| USB drives with a SAT bridge (most SATA enclosures and docks) | Supported (SAT ATA PASS-THROUGH 16, then 12) |
+| USB NVMe enclosures with ASMedia ASM2362/2364 or Realtek RTL9210/9220/9221 | Experimental, off by default (Settings) |
+| USB NVMe enclosures with JMicron bridges, USB sticks | Shown as "no SMART data" |
 | Hardware RAID, Intel RST in RAID mode, adapters that do not pass commands through | Shown as "no SMART data" |
 | Virtual drives and Storage Spaces | Shown as "no SMART data" |
 
@@ -62,6 +67,10 @@ Windows only lets programs with administrator rights send ATA and NVMe commands 
 - No data: the drive or its controller does not provide SMART data.
 
 The percentage is only shown for SSDs: 100 minus the wear the drive reports.
+
+## History
+
+DirtyDisk keeps the history in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite). It stores a data point whenever a SMART value changes and otherwise at most one per hour while the app runs. Delete the file to start over.
 
 ## Privacy
 

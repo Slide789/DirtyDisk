@@ -55,7 +55,6 @@ pub fn config_dir() -> Option<PathBuf> {
 }
 
 /// %LOCALAPPDATA%\DirtyDisk, or ~/.local/share/dirtydisk elsewhere.
-#[allow(dead_code)] // used by the history store
 pub fn data_dir() -> Option<PathBuf> {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         return Some(PathBuf::from(local).join("DirtyDisk"));

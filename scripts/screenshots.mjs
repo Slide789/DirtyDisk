@@ -34,6 +34,8 @@ const shots = [
   { name: 'overview-en', lang: 'en', select: 0 },
   { name: 'no-smart-en', lang: 'en', select: 4 },
   { name: 'settings-de', lang: 'de', select: 0, settings: true },
+  { name: 'history-sectors-de', lang: 'de', select: 2, history: { metric: 'Sektoren', range: '30 T' } },
+  { name: 'history-temperature-en', lang: 'en', select: 0, history: { metric: 'Temperature', range: '7 d' } },
 ];
 
 try {
@@ -46,6 +48,15 @@ try {
     await page.locator('aside .card').nth(s.select).click();
     if (s.details) await page.locator('button.toggle').click();
     if (s.settings) await page.locator('header button.icon').click();
+    if (s.history) {
+      const h = page.locator('section.history');
+      await h.getByRole('button', { name: s.history.metric, exact: true }).click();
+      await h.getByRole('button', { name: s.history.range, exact: true }).click();
+      await h.locator('svg').waitFor();
+      await h.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+      const box = await h.locator('svg').boundingBox();
+      if (box) await page.mouse.move(box.x + box.width * 0.62, box.y + box.height / 2);
+    }
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
     await page.screenshot({ path: `${out}/${s.name}.png` });

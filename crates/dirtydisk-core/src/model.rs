@@ -239,6 +239,9 @@ pub enum SmartState {
 pub struct Summary {
     pub temperature_c: Option<i32>,
     pub temperature_max_c: Option<i32>,
+    /// Highest temperature today, filled in from the history by the app.
+    #[serde(default)]
+    pub temperature_max_today_c: Option<i32>,
     pub temperature_limit_c: i32,
     pub power_on_hours: Option<u64>,
     pub power_cycles: Option<u64>,
@@ -357,6 +360,9 @@ pub struct DriveReport {
     pub smart: SmartState,
     pub summary: Summary,
     pub assessment: Assessment,
+    /// Changes since about a day ago, filled in from the history by the app.
+    #[serde(default)]
+    pub trends: Vec<Reason>,
     pub self_test: SelfTestInfo,
 }
 
@@ -368,4 +374,11 @@ pub struct ScanReport {
     pub elevated: bool,
     pub demo: bool,
     pub drives: Vec<DriveReport>,
+}
+
+impl DriveReport {
+    /// True when the drive delivered no SMART data at all.
+    pub fn smart_unavailable(&self) -> bool {
+        matches!(self.smart, SmartState::Unavailable { .. })
+    }
 }

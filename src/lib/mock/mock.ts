@@ -1,8 +1,9 @@
 // Browser-only stand-in for the Tauri backend. It serves the demo scan that
-// the Rust DemoBackend produces (see `npm run mock`).
+// the Rust DemoBackend produces (see `npm run mock`), plus its invented
+// history. History timestamps are stored relative to the scan (0 = now).
 
 import type { Api } from '../api';
-import type { AppInfo, ScanReport, Settings } from '../types';
+import type { AppInfo, ScanReport, Settings, Snapshot } from '../types';
 import demo from './demo.json';
 
 const SETTINGS_KEY = 'dirtydisk.mock.settings';
@@ -24,7 +25,7 @@ export class MockApi implements Api {
 
   async scan(): Promise<ScanReport> {
     await new Promise((r) => setTimeout(r, 250));
-    const report = structuredClone(demo) as unknown as ScanReport;
+    const report = structuredClone(demo.scan) as unknown as ScanReport;
     report.created = Math.floor(Date.now() / 1000);
     const state = params().get('state');
     if (state === 'empty') report.drives = [];
@@ -32,6 +33,12 @@ export class MockApi implements Api {
       report.elevated = false;
     }
     return report;
+  }
+
+  async history(identity: string, since: number): Promise<Snapshot[]> {
+    const all = (demo.history as unknown as Record<string, Snapshot[]>)[identity] ?? [];
+    const now = Math.floor(Date.now() / 1000);
+    return all.map((p) => ({ ...p, ts: p.ts + now })).filter((p) => p.ts >= since);
   }
 
   async getSettings(): Promise<Settings> {

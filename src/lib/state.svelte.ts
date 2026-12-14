@@ -20,8 +20,8 @@ export const app = $state({
   selectedId: null as string | null,
   error: null as CmdError | null,
   lastScanAt: 0,
-  /** Highest temperature seen today per drive identity (this session). */
-  maxToday: {} as Record<string, { day: string; max: number }>,
+  /** Bumped after each scan so open charts reload. */
+  scanCount: 0,
   dialog: null as null | 'settings' | 'about',
 });
 
@@ -29,28 +29,6 @@ export function selected(): DriveReport | null {
   const r = app.report;
   if (!r || r.drives.length === 0) return null;
   return r.drives.find((d) => d.id === app.selectedId) ?? r.drives[0];
-}
-
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
-function trackTemps(r: ScanReport) {
-  const day = today();
-  for (const d of r.drives) {
-    const t = d.summary.temperatureC;
-    if (t == null) continue;
-    const prev = app.maxToday[d.identity];
-    if (!prev || prev.day !== day || t > prev.max) {
-      app.maxToday[d.identity] = { day, max: prev && prev.day === day ? Math.max(prev.max, t) : t };
-    }
-  }
-}
-
-export function maxToday(identity: string): number | null {
-  const m = app.maxToday[identity];
-  return m && m.day === today() ? m.max : null;
 }
 
 function asError(e: unknown): CmdError {
@@ -63,11 +41,13 @@ export async function scan() {
   app.scanning = true;
   try {
     const a = await api();
-    const r = await a.scan();
-    trackTemps(r);
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
+    const r = await a.scan(Math.floor(midnight.getTime() / 1000));
     app.report = r;
     app.error = null;
     app.lastScanAt = Date.now();
+    app.scanCount++;
     if (!app.selectedId || !r.drives.some((d) => d.id === app.selectedId)) {
       app.selectedId = r.drives[0]?.id ?? null;
     }

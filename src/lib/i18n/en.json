@@ -156,7 +156,12 @@
     "reported_uncorrectable": "{count} reported read errors that the drive could not correct.",
     "nvme_media_errors": "{count} media errors: the drive could not read or write data without errors.",
     "worn": "Wear at {used} %: the drive is close to the end of its rated endurance.",
-    "no_smart": "This drive does not provide SMART data."
+    "no_smart": "This drive does not provide SMART data.",
+    "trend_pending": "{since}, {delta} new pending sectors appeared. If the number keeps growing, back up your data.",
+    "trend_reallocated": "{since}, the drive reallocated {delta} more sectors. A count that keeps rising points to an early failure.",
+    "trend_uncorrectable": "{since}, {delta} new uncorrectable sectors appeared.",
+    "trend_media_errors": "{since}, {delta} new media errors appeared.",
+    "trend_wear": "{since}, wear went up by {delta} percentage points."
   },
   "noSmart": {
     "raid": "No SMART data: the drive sits behind a RAID controller that does not pass the values through.",
@@ -705,5 +710,30 @@
       "name": "Load/Unload Cycles",
       "desc": "How often the heads were parked."
     }
+  },
+  "trend": {
+    "title": "Changes",
+    "sinceDay": "Since yesterday",
+    "sinceHours": "In the last {hours} hours"
+  },
+  "history": {
+    "title": "History",
+    "metric": "Metric",
+    "range": "Time range",
+    "temperature": "Temperature",
+    "wear": "Wear",
+    "sectors": "Sectors",
+    "written": "Written",
+    "reallocated": "Reallocated",
+    "pending": "Pending",
+    "ranges": {
+      "day": "24 h",
+      "week": "7 d",
+      "month": "30 d",
+      "all": "All"
+    },
+    "empty": "Not enough history for a chart yet. DirtyDisk stores a data point whenever a value changes, otherwise at most one per hour.",
+    "chartLabel": "{metric} chart, range {range}",
+    "srSummary": "{name}: first {first}, lowest {min}, highest {max}, latest {last}."
   }
 }

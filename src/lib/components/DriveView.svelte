@@ -5,6 +5,7 @@
   import Tiles from './Tiles.svelte';
   import InfoStrip from './InfoStrip.svelte';
   import SmartTable from './SmartTable.svelte';
+  import HistoryPanel from './HistoryPanel.svelte';
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { bytes, driveLine, maskSerial } from '../format';
@@ -52,6 +53,10 @@
   </div>
 
   <InfoStrip {drive} />
+
+  {#if drive.smart.state === 'available'}
+    <HistoryPanel {drive} />
+  {/if}
 
   {#if drive.smart.state === 'available'}
     <SmartTable rows={drive.smart.rows} source={drive.smart.source} />

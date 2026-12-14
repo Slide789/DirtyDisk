@@ -6,12 +6,12 @@
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { bytes, num, temp } from '../format';
-  import { app, maxToday } from '../state.svelte';
+  import { app } from '../state.svelte';
 
   let { drive }: { drive: DriveReport } = $props();
   const s = $derived(drive.summary);
   const unit = $derived(app.settings.temperatureUnit);
-  const today = $derived(maxToday(drive.identity));
+  const today = $derived(s.temperatureMaxTodayC);
   const hot = $derived(s.temperatureC != null && s.temperatureC >= s.temperatureLimitC);
 </script>
 

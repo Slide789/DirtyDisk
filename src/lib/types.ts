@@ -60,6 +60,7 @@ export interface Summary {
   reallocated: number | null;
   pending: number | null;
   mediaErrors: number | null;
+  temperatureMaxTodayC: number | null;
 }
 
 export interface Reason {
@@ -118,6 +119,7 @@ export interface DriveReport {
   summary: Summary;
   assessment: Assessment;
   selfTest: SelfTestInfo;
+  trends: Reason[];
 }
 
 export interface ScanReport {
@@ -144,4 +146,19 @@ export interface Settings {
 export interface CmdError {
   code: string;
   detail: string;
+}
+
+/** One point in a drive's history (crates/dirtydisk-core/src/trend.rs). */
+export interface Snapshot {
+  ts: number;
+  health: Health;
+  percent: number | null;
+  temperature: number | null;
+  wear: number | null;
+  reallocated: number | null;
+  pending: number | null;
+  uncorrectable: number | null;
+  mediaErrors: number | null;
+  bytesWritten: number | null;
+  powerOnHours: number | null;
 }
