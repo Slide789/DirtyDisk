@@ -1,0 +1,147 @@
+// Mirrors the serde model in crates/dirtydisk-core/src/model.rs.
+
+export type Health = 'unknown' | 'good' | 'caution' | 'bad';
+export type Media = 'hdd' | 'ssd' | 'unknown';
+export type Bus =
+  | 'nvme' | 'sata' | 'ata' | 'usb' | 'scsi' | 'sas' | 'raid'
+  | 'virtual' | 'spaces' | 'sd' | 'mmc' | 'other';
+export type RowStatus = 'ok' | 'info' | 'caution' | 'bad';
+
+export type Value =
+  | { unit: 'count'; v: number }
+  | { unit: 'hours'; v: number }
+  | { unit: 'minutes'; v: number }
+  | { unit: 'celsius'; v: number }
+  | { unit: 'percent'; v: number }
+  | { unit: 'bytes'; v: number }
+  | { unit: 'raw'; v: number }
+  | { unit: 'flags'; v: number };
+
+export interface AtaDetail {
+  current: number;
+  worst: number;
+  threshold: number | null;
+  raw: number;
+  rawHex: string;
+  flags: number;
+  prefailure: boolean;
+}
+
+export interface SmartRow {
+  key: string;
+  id: number | null;
+  value: Value | null;
+  status: RowStatus;
+  ata: AtaDetail | null;
+}
+
+export type SmartState =
+  | { state: 'available'; source: 'ata' | 'nvme' | 'wmi'; rows: SmartRow[] }
+  | { state: 'unavailable'; reason: string };
+
+export type Interface =
+  | { kind: 'sata'; currentGbps: number | null; maxGbps: number | null }
+  | { kind: 'pcie'; gen: number; width: number }
+  | { kind: 'usb' }
+  | { kind: 'other' };
+
+export interface Summary {
+  temperatureC: number | null;
+  temperatureMaxC: number | null;
+  temperatureLimitC: number;
+  powerOnHours: number | null;
+  powerCycles: number | null;
+  unsafeShutdowns: number | null;
+  bytesWritten: number | null;
+  bytesRead: number | null;
+  hostWritesRaw: number | null;
+  wearUsed: number | null;
+  wearSource: string | null;
+  reallocated: number | null;
+  pending: number | null;
+  mediaErrors: number | null;
+}
+
+export interface Reason {
+  key: string;
+  severity: Health;
+  params: Record<string, string | number>;
+}
+
+export interface Assessment {
+  health: Health;
+  percent: number | null;
+  reasons: Reason[];
+  temperature: { celsius: number; limit: number } | null;
+}
+
+export interface SelfTestEntry {
+  kind: string;
+  status: string;
+  failed: boolean;
+  powerOnHours: number;
+  failingLba: number | null;
+}
+
+export interface SelfTestInfo {
+  supported: boolean;
+  protocol: 'ata' | 'nvme' | null;
+  shortMinutes: number | null;
+  extendedMinutes: number | null;
+  running: { kind: string | null; progressPercent: number } | null;
+  lastStatus: string | null;
+  log: SelfTestEntry[];
+}
+
+export interface DriveReport {
+  id: string;
+  diskNumber: number;
+  identity: string;
+  model: string;
+  serial: string;
+  firmware: string;
+  vendor: string | null;
+  capacityBytes: number | null;
+  bus: Bus;
+  media: Media;
+  rpm: number | null;
+  formFactor: string | null;
+  interface: Interface | null;
+  letters: string[];
+  features: string[];
+  standards: string[];
+  logicalSectorSize: number | null;
+  physicalSectorSize: number | null;
+  protocol: 'ata' | 'nvme' | null;
+  transport: string | null;
+  smart: SmartState;
+  summary: Summary;
+  assessment: Assessment;
+  selfTest: SelfTestInfo;
+}
+
+export interface ScanReport {
+  created: number;
+  elevated: boolean;
+  demo: boolean;
+  drives: DriveReport[];
+}
+
+export interface AppInfo {
+  version: string;
+  demo: boolean;
+  elevated: boolean;
+  backend: string;
+}
+
+export interface Settings {
+  language: 'auto' | 'de' | 'en';
+  temperatureUnit: 'c' | 'f';
+  refreshSeconds: number;
+  usbNvmeBridges: boolean;
+}
+
+export interface CmdError {
+  code: string;
+  detail: string;
+}

@@ -1,0 +1,25 @@
+[package]
+name = "dirtydisk"
+description = "DirtyDisk: drive health for Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+default-run = "dirtydisk"
+
+[lib]
+name = "dirtydisk_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dirtydisk-core = { path = "../crates/dirtydisk-core" }
+dirtydisk-win = { path = "../crates/dirtydisk-win" }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"

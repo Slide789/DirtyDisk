@@ -1,0 +1,709 @@
+{
+  "app": {
+    "rescan": "NEU SCANNEN",
+    "scanning": "SCANNT …",
+    "settings": "Einstellungen",
+    "drives": "LAUFWERKE",
+    "lastScan": "Letzter Scan: vor {n} Min.",
+    "lastScanNow": "Letzter Scan: gerade eben",
+    "lastScanNever": "Noch kein Scan",
+    "demo": "DEMO",
+    "skip": "Zum Inhalt springen"
+  },
+  "status": {
+    "good": "GUT",
+    "caution": "VORSICHT",
+    "bad": "SCHLECHT",
+    "unknown": "KEINE DATEN"
+  },
+  "media": {
+    "hdd": "HDD",
+    "ssd": "SSD",
+    "unknown": "Unbekannt"
+  },
+  "bus": {
+    "nvme": "NVMe",
+    "sata": "SATA",
+    "ata": "ATA",
+    "usb": "USB",
+    "scsi": "SCSI",
+    "sas": "SAS",
+    "raid": "RAID",
+    "virtual": "Virtuell",
+    "spaces": "Speicherplätze",
+    "sd": "SD",
+    "mmc": "MMC",
+    "other": "Sonstiges"
+  },
+  "drive": {
+    "firmware": "FIRMWARE",
+    "serial": "SERIENNUMMER",
+    "capacity": "KAPAZITÄT",
+    "showSerial": "Seriennummer anzeigen",
+    "hideSerial": "Seriennummer verbergen",
+    "noLetter": "ohne Buchstabe",
+    "rpm": "{n} U/min"
+  },
+  "health": {
+    "title": "ZUSTAND",
+    "life": "Restlebensdauer",
+    "lifeHint": "Geschätzt aus der Abnutzung, die das Laufwerk selbst meldet.",
+    "noPercent": "Bei Festplatten mit Magnetscheiben gibt es keinen Prozentwert, nur den Status.",
+    "noPercentSsd": "Das Laufwerk meldet keinen Abnutzungswert.",
+    "tempNotice": "Temperatur {t}: ab {limit} wird es für dieses Laufwerk zu warm. Das ändert den Zustand nicht, aber prüf die Kühlung.",
+    "wearSource": {
+      "nvme": "Quelle: NVMe „Percentage Used“",
+      "devstats": "Quelle: ATA-Gerätestatistik",
+      "attr177": "Quelle: Attribut 177",
+      "attr202": "Quelle: Attribut 202",
+      "attr231": "Quelle: Attribut 231",
+      "attr233": "Quelle: Attribut 233",
+      "wmi": "Quelle: Windows-Zuverlässigkeitszähler"
+    }
+  },
+  "tiles": {
+    "temperature": "TEMPERATUR",
+    "maxToday": "Max heute {v}",
+    "maxDrive": "Höchstwert laut Laufwerk {v}",
+    "powerOnHours": "BETRIEBSSTUNDEN",
+    "approxDays": "≈ {n} Tage",
+    "powerCycles": "EINSCHALTVORGÄNGE",
+    "unsafe": "davon unsauber: {n}",
+    "written": "GESCHRIEBEN",
+    "writtenRaw": "Rohwert, Einheit beim Hersteller unbekannt",
+    "read": "gelesen: {v}",
+    "na": "k. A."
+  },
+  "info": {
+    "title": "LAUFWERK",
+    "interface": "Schnittstelle",
+    "transfer": "Übertragung",
+    "standards": "Standard",
+    "features": "Funktionen",
+    "letters": "Laufwerke",
+    "sectors": "Sektorgröße",
+    "formFactor": "Bauform",
+    "media": "Typ",
+    "access": "Zugriff",
+    "sataSpeed": "SATA {cur} Gb/s (max. {max} Gb/s)",
+    "pcie": "PCIe {gen}.0 x{width}",
+    "sectorSizes": "{logical} B logisch / {physical} B physisch"
+  },
+  "features": {
+    "smart": "SMART",
+    "trim": "TRIM",
+    "ncq": "NCQ",
+    "lba48": "48-Bit-LBA",
+    "apm": "APM",
+    "devslp": "DevSleep",
+    "security": "Security",
+    "writeCache": "Schreibcache",
+    "selfTest": "Selbsttest",
+    "gpl": "GPL-Logs",
+    "apst": "APST"
+  },
+  "transport": {
+    "storage_query": "Windows-NVMe-Abfrage",
+    "ata_pass_through": "ATA-Pass-Through",
+    "smart_ioctl": "SMART-IOCTL",
+    "sat16": "SAT (16)",
+    "sat12": "SAT (12)",
+    "asmedia": "ASMedia-Bridge",
+    "realtek": "Realtek-Bridge",
+    "wmi": "Windows-Zuverlässigkeitszähler"
+  },
+  "table": {
+    "title": "SMART-WERTE",
+    "attribute": "ATTRIBUT",
+    "value": "WERT",
+    "status": "STATUS",
+    "meaning": "WAS HEISST DAS?",
+    "details": "Details",
+    "hideDetails": "Details ausblenden",
+    "id": "ID",
+    "current": "AKTUELL",
+    "worst": "SCHLECHTESTER",
+    "threshold": "SCHWELLE",
+    "raw": "ROHWERT",
+    "sensor": "Temperatursensor {n}"
+  },
+  "rowStatus": {
+    "ok": "OK",
+    "info": "HINWEIS",
+    "caution": "VORSICHT",
+    "bad": "SCHLECHT"
+  },
+  "units": {
+    "hours": "{n} h",
+    "minutes": "{n} min",
+    "percent": "{n} %",
+    "flags": "0x{hex}"
+  },
+  "reason": {
+    "all_ok": "Keine Warnzeichen. Das Laufwerk meldet keine Fehler und alle Werte liegen im grünen Bereich.",
+    "limited_data": "Keine Warnzeichen, aber nur wenige Werte verfügbar: Windows liefert hier lediglich eigene Zähler statt SMART-Daten.",
+    "ata_status_failing": "Das Laufwerk meldet selbst, dass es ausfällt (SMART-Status „failing“). Daten sofort sichern.",
+    "attr_failing": "Attribut {id} ({attr}) steht bei {current} und damit auf oder unter der Herstellerschwelle {threshold}. Daten sichern und das Laufwerk ersetzen.",
+    "nvme_spare_below": "Die Reserve an Ersatzblöcken liegt bei {spare} % und damit unter der Schwelle von {threshold} %. Daten sichern und das Laufwerk ersetzen.",
+    "nvme_cw_spare": "Das Laufwerk warnt: Die Ersatzblöcke gehen zur Neige.",
+    "nvme_cw_reliability": "Das Laufwerk warnt: Seine Zuverlässigkeit hat wegen Medien- oder interner Fehler nachgelassen.",
+    "nvme_cw_read_only": "Das Laufwerk hat sich in den Nur-Lese-Modus geschaltet. Daten jetzt kopieren.",
+    "nvme_cw_backup": "Das Laufwerk meldet einen Fehler im Pufferspeicher für Stromausfälle.",
+    "nvme_cw_pmr": "Der dauerhafte Speicherbereich (PMR) ist nur noch lesbar.",
+    "reallocated": "{count} umgelagerte Sektoren: Das Laufwerk hat defekte Stellen gegen Reserve getauscht. Steigt die Zahl, wird es kritisch.",
+    "pending": "{count} schwebende Sektoren: Diese Stellen ließen sich nicht sicher lesen und warten auf eine Prüfung. Daten sichern und beobachten.",
+    "uncorrectable": "{count} nicht korrigierbare Sektoren: Hier sind Daten verloren gegangen, die sich nicht wiederherstellen ließen.",
+    "reported_uncorrectable": "{count} gemeldete Lesefehler, die das Laufwerk nicht korrigieren konnte.",
+    "nvme_media_errors": "{count} Medienfehler: Das Laufwerk konnte Daten nicht fehlerfrei lesen oder schreiben.",
+    "worn": "Abnutzung bei {used} %: Das Laufwerk nähert sich dem Ende der vom Hersteller angegebenen Lebensdauer.",
+    "no_smart": "Dieses Laufwerk liefert keine SMART-Daten."
+  },
+  "noSmart": {
+    "raid": "Liefert keine SMART-Daten: Das Laufwerk hängt an einem RAID-Controller, der die Werte nicht durchreicht.",
+    "virtual": "Liefert keine SMART-Daten: Das ist ein virtuelles Laufwerk oder ein Speicherpool.",
+    "usbNoPassthrough": "Liefert keine SMART-Daten: Der USB-Adapter oder Stick reicht die Abfrage nicht durch.",
+    "smartDisabled": "Liefert keine SMART-Daten: SMART ist auf dem Laufwerk abgeschaltet (meist im BIOS einstellbar).",
+    "accessDenied": "Liefert keine SMART-Daten: Windows hat den Zugriff verweigert. Läuft DirtyDisk mit Administratorrechten?",
+    "notSupported": "Liefert keine SMART-Daten: Das Laufwerk unterstützt SMART nicht.",
+    "noData": "Liefert keine SMART-Daten: Weder Laufwerk noch Treiber haben auf die Abfrage geantwortet."
+  },
+  "screens": {
+    "loading": "Laufwerke werden gelesen …",
+    "noDrivesTitle": "KEINE LAUFWERKE GEFUNDEN",
+    "noDrives": "Windows meldet keine physischen Laufwerke. Das passiert zum Beispiel in manchen virtuellen Maschinen.",
+    "notElevatedTitle": "ADMINISTRATORRECHTE FEHLEN",
+    "notElevated": "Ohne Administratorrechte darf DirtyDisk die SMART-Werte nicht lesen. Starte das Programm über Rechtsklick → „Als Administrator ausführen“.",
+    "errorTitle": "SCAN FEHLGESCHLAGEN",
+    "error": "Beim Lesen der Laufwerke ist ein Fehler aufgetreten: {detail}",
+    "retry": "Erneut versuchen",
+    "partial": "Ohne Administratorrechte sind nur Basisdaten sichtbar."
+  },
+  "settings": {
+    "title": "EINSTELLUNGEN",
+    "close": "Schließen",
+    "language": "Sprache",
+    "languageAuto": "Automatisch (Windows)",
+    "temperature": "Temperatur",
+    "celsius": "°C",
+    "fahrenheit": "°F",
+    "refresh": "Automatisch aktualisieren",
+    "refreshOff": "Aus",
+    "refreshEvery": "alle {n} s",
+    "refreshHint": "Nur solange das Fenster sichtbar ist.",
+    "usb": "USB",
+    "usbBridges": "NVMe-USB-Adapter abfragen (experimentell)",
+    "usbBridgesHint": "Sendet an bekannte ASMedia- und Realtek-Chips ihren Lesebefehl für NVMe-Daten. Nur einschalten, wenn ein NVMe-Gehäuse sonst keine Werte zeigt.",
+    "diagnostics": "Diagnose",
+    "export": "Rohdaten exportieren",
+    "exportMask": "Seriennummern maskieren",
+    "exportHint": "Speichert alle Antworten der Laufwerke als JSON. Damit lassen sich Fehler nachstellen.",
+    "exported": "Gespeichert: {path}",
+    "about": "Über DirtyDisk",
+    "save": "Speichern"
+  },
+  "about": {
+    "title": "ÜBER DIRTYDISK",
+    "version": "Version {v}",
+    "text": "DirtyDisk liest den Zustand von Festplatten und SSDs aus. Es arbeitet komplett offline, sendet keine Daten und prüft nicht auf Updates.",
+    "license": "Lizenz",
+    "fonts": "Schriften",
+    "icons": "Icons",
+    "fontLicense": "Chakra Petch und JetBrains Mono, SIL Open Font License 1.1",
+    "iconLicense": "Lucide, ISC-Lizenz",
+    "showLicense": "Lizenztext anzeigen"
+  },
+  "smart": {
+    "ata.1": {
+      "name": "Lesefehlerrate",
+      "desc": "Wie oft Lesevorgänge wiederholt werden mussten. Der Rohwert ist herstellerspezifisch, aussagekräftig ist nur der normalisierte Wert."
+    },
+    "ata.2": {
+      "name": "Durchsatzleistung",
+      "desc": "Allgemeine Leistung des Laufwerks nach Maßstab des Herstellers."
+    },
+    "ata.3": {
+      "name": "Anlaufzeit",
+      "desc": "Zeit, bis die Scheiben auf voller Drehzahl sind. Steigende Werte können auf Motor- oder Lagerprobleme hindeuten."
+    },
+    "ata.4": {
+      "name": "Start/Stopp-Zähler",
+      "desc": "Wie oft der Spindelmotor angelaufen und gestoppt ist."
+    },
+    "ata.5": {
+      "name": "Umgelagerte Sektoren",
+      "desc": "Sektoren, die das Laufwerk stillgelegt und durch Reserve ersetzt hat. Jeder Wert über null verdient Aufmerksamkeit."
+    },
+    "ata.7": {
+      "name": "Positionierfehlerrate",
+      "desc": "Fehler beim Positionieren der Köpfe. Der Rohwert ist herstellerspezifisch."
+    },
+    "ata.8": {
+      "name": "Positionierleistung",
+      "desc": "Durchschnittliche Leistung beim Positionieren der Köpfe."
+    },
+    "ata.9": {
+      "name": "Betriebsstunden",
+      "desc": "Gesamte Zeit, die das Laufwerk eingeschaltet war."
+    },
+    "ata.10": {
+      "name": "Anlauf-Wiederholungen",
+      "desc": "Wie oft der Motor mehr als einen Anlauf brauchte. Werte über null deuten auf ein mechanisches Problem."
+    },
+    "ata.11": {
+      "name": "Kalibrier-Wiederholungen",
+      "desc": "Wiederholte Versuche, die Köpfe zu kalibrieren."
+    },
+    "ata.12": {
+      "name": "Einschaltvorgänge",
+      "desc": "Wie oft das Laufwerk eingeschaltet wurde."
+    },
+    "ata.13": {
+      "name": "Weiche Lesefehler",
+      "desc": "Lesefehler, die das Laufwerk ohne Folgen für das System korrigiert hat."
+    },
+    "ata.22": {
+      "name": "Heliumfüllstand",
+      "desc": "Füllstand bei heliumgefüllten Platten. Sinkt der Wert, ist die Dichtung undicht."
+    },
+    "ata.160": {
+      "name": "Nicht korrigierbare Sektoren",
+      "desc": "Sektoren mit Fehlern, die nicht korrigiert werden konnten (herstellerspezifisch)."
+    },
+    "ata.161": {
+      "name": "Gültige Reserveblöcke",
+      "desc": "Noch verfügbare Reserveblöcke."
+    },
+    "ata.163": {
+      "name": "Ab Werk defekte Blöcke",
+      "desc": "Defekte Blöcke, die schon bei der Herstellung vorhanden waren."
+    },
+    "ata.164": {
+      "name": "Löschzyklen gesamt",
+      "desc": "Summe aller Löschzyklen im Flash-Speicher."
+    },
+    "ata.165": {
+      "name": "Höchste Löschzahl",
+      "desc": "Höchste Anzahl an Löschzyklen eines einzelnen Blocks."
+    },
+    "ata.166": {
+      "name": "Niedrigste Löschzahl",
+      "desc": "Niedrigste Anzahl an Löschzyklen eines einzelnen Blocks."
+    },
+    "ata.167": {
+      "name": "Durchschnittliche Löschzahl",
+      "desc": "Durchschnittliche Löschzyklen pro Block."
+    },
+    "ata.168": {
+      "name": "SATA-Übertragungsfehler",
+      "desc": "Fehler auf der SATA-Verbindung. Oft liegt es am Kabel oder Stecker."
+    },
+    "ata.169": {
+      "name": "Restlebensdauer / Blockfehler",
+      "desc": "Herstellerspezifisch, bei mehreren SSDs die Restlebensdauer in Prozent."
+    },
+    "ata.170": {
+      "name": "Verfügbare Reserve",
+      "desc": "Anteil der Reserveblöcke, die noch für verschlissene Blöcke bereitstehen."
+    },
+    "ata.171": {
+      "name": "Schreibfehler (Flash)",
+      "desc": "Fehlgeschlagene Schreibvorgänge im Flash-Speicher."
+    },
+    "ata.172": {
+      "name": "Löschfehler (Flash)",
+      "desc": "Fehlgeschlagene Löschvorgänge im Flash-Speicher."
+    },
+    "ata.173": {
+      "name": "Verschleißausgleich",
+      "desc": "Wie gleichmäßig und wie oft die Flash-Blöcke gelöscht wurden."
+    },
+    "ata.173.crucial": {
+      "name": "Durchschnittliche Löschzahl",
+      "desc": "Durchschnittliche Löschzyklen pro Flash-Block."
+    },
+    "ata.174": {
+      "name": "Unerwartete Stromausfälle",
+      "desc": "Wie oft der Strom ohne sauberes Herunterfahren weg war."
+    },
+    "ata.175": {
+      "name": "Stromausfallschutz-Fehler",
+      "desc": "Ergebnis der Selbstprüfung des Schutzes bei Stromausfall."
+    },
+    "ata.176": {
+      "name": "Löschfehler",
+      "desc": "Fehlgeschlagene Löschvorgänge (herstellerspezifisch)."
+    },
+    "ata.177": {
+      "name": "Verschleißzähler",
+      "desc": "Der normalisierte Wert zeigt die Restlebensdauer des Flash-Speichers in Prozent."
+    },
+    "ata.178": {
+      "name": "Verbrauchte Reserveblöcke",
+      "desc": "Bereits verbrauchte Reserveblöcke (je Chip)."
+    },
+    "ata.179": {
+      "name": "Verbrauchte Reserveblöcke",
+      "desc": "Reserveblöcke, die schon defekte Blöcke ersetzen."
+    },
+    "ata.180": {
+      "name": "Freie Reserveblöcke",
+      "desc": "Noch freie Reserveblöcke."
+    },
+    "ata.181": {
+      "name": "Schreibfehler (Flash)",
+      "desc": "Fehlgeschlagene Schreibvorgänge im Flash-Speicher."
+    },
+    "ata.182": {
+      "name": "Löschfehler (Flash)",
+      "desc": "Fehlgeschlagene Löschvorgänge im Flash-Speicher."
+    },
+    "ata.183": {
+      "name": "SATA-Drosselung / Laufzeitdefekte",
+      "desc": "Herstellerspezifisch: Drosselungen der Verbindung oder im Betrieb stillgelegte Blöcke."
+    },
+    "ata.184": {
+      "name": "Ende-zu-Ende-Fehler",
+      "desc": "Daten wurden auf dem Weg durch den internen Cache beschädigt."
+    },
+    "ata.187": {
+      "name": "Gemeldete unkorrigierbare Fehler",
+      "desc": "Lesefehler, die das Laufwerk mit der Fehlerkorrektur nicht beheben konnte."
+    },
+    "ata.188": {
+      "name": "Befehls-Zeitüberschreitung",
+      "desc": "Befehle, die nicht rechtzeitig fertig wurden. Oft liegt es an Kabel oder Stromversorgung."
+    },
+    "ata.189": {
+      "name": "Zu hohe Kopfflughöhe",
+      "desc": "Schreibvorgänge, bei denen der Kopf zu hoch über der Scheibe war."
+    },
+    "ata.190": {
+      "name": "Lufttemperatur",
+      "desc": "Temperatur der Luft im Laufwerk in °C."
+    },
+    "ata.191": {
+      "name": "Erschütterungsfehler",
+      "desc": "Fehler durch Stöße oder Vibrationen."
+    },
+    "ata.192": {
+      "name": "Notparkvorgänge",
+      "desc": "Wie oft die Köpfe wegen Stromausfall oder Abschalten geparkt wurden."
+    },
+    "ata.193": {
+      "name": "Park-Zyklen",
+      "desc": "Wie oft die Köpfe geparkt und wieder ausgefahren wurden."
+    },
+    "ata.194": {
+      "name": "Temperatur",
+      "desc": "Aktuelle Temperatur des Laufwerks in °C."
+    },
+    "ata.195": {
+      "name": "Per ECC korrigiert",
+      "desc": "Fehler, die die eingebaute Fehlerkorrektur behoben hat. Der Rohwert ist herstellerspezifisch."
+    },
+    "ata.196": {
+      "name": "Umlagerungsvorgänge",
+      "desc": "Wie oft das Laufwerk Daten von einem defekten Sektor in die Reserve verschoben hat."
+    },
+    "ata.197": {
+      "name": "Schwebende Sektoren",
+      "desc": "Sektoren, die sich nicht sicher lesen ließen und auf eine Entscheidung warten. Werte über null sind ein Warnzeichen."
+    },
+    "ata.198": {
+      "name": "Nicht korrigierbare Sektoren",
+      "desc": "Sektoren, die das Laufwerk beim eigenen Hintergrund-Scan als unlesbar erkannt hat."
+    },
+    "ata.199": {
+      "name": "Übertragungsfehler (CRC)",
+      "desc": "Übertragungsfehler zwischen Laufwerk und Computer. Meist liegt es am Kabel oder Stecker, nicht am Laufwerk."
+    },
+    "ata.200": {
+      "name": "Schreibfehlerrate",
+      "desc": "Fehler beim Schreiben von Daten."
+    },
+    "ata.201": {
+      "name": "Korrigierbare Lesefehler",
+      "desc": "Lesefehler, die korrigiert werden konnten."
+    },
+    "ata.202": {
+      "name": "Adressmarken-Fehler",
+      "desc": "Fehler beim Finden des Anfangs eines Datenblocks (herstellerspezifisch)."
+    },
+    "ata.202.crucial": {
+      "name": "Restlebensdauer in Prozent",
+      "desc": "Der normalisierte Wert zeigt die Restlebensdauer in Prozent."
+    },
+    "ata.203": {
+      "name": "ECC-Abbrüche",
+      "desc": "ECC-Fehler (herstellerspezifisch)."
+    },
+    "ata.204": {
+      "name": "Software-ECC-Korrekturen",
+      "desc": "Per Software-ECC korrigierte Fehler."
+    },
+    "ata.205": {
+      "name": "Thermische Störungen",
+      "desc": "Fehler durch Hitzespitzen auf der Scheibenoberfläche."
+    },
+    "ata.206": {
+      "name": "Kopfflughöhe",
+      "desc": "Abstand der Köpfe über den Scheiben."
+    },
+    "ata.207": {
+      "name": "Anlaufstrom",
+      "desc": "Stromspitzen beim Anlaufen des Motors."
+    },
+    "ata.208": {
+      "name": "Anlaufbrummen",
+      "desc": "Brummende Anlaufversuche des Motors."
+    },
+    "ata.209": {
+      "name": "Offline-Positionierleistung",
+      "desc": "Positionierleistung bei Hintergrundtests."
+    },
+    "ata.210": {
+      "name": "Vibration beim Schreiben",
+      "desc": "Beim Schreiben gemessene Vibration."
+    },
+    "ata.211": {
+      "name": "Vibration beim Schreiben",
+      "desc": "Beim Schreiben gemessene Vibration."
+    },
+    "ata.212": {
+      "name": "Stöße beim Schreiben",
+      "desc": "Beim Schreiben gemessene Stöße."
+    },
+    "ata.220": {
+      "name": "Scheibenverschiebung",
+      "desc": "Wie weit sich die Scheiben gegenüber der Achse verschoben haben."
+    },
+    "ata.221": {
+      "name": "Erschütterungsfehler",
+      "desc": "Fehler durch Stöße."
+    },
+    "ata.222": {
+      "name": "Stunden mit ausgefahrenen Köpfen",
+      "desc": "Stunden, in denen die Köpfe über den Scheiben waren."
+    },
+    "ata.223": {
+      "name": "Park-Wiederholungen",
+      "desc": "Wiederholungen beim Ein- und Ausfahren der Köpfe."
+    },
+    "ata.224": {
+      "name": "Ladereibung",
+      "desc": "Reibung beim Bewegen der Köpfe."
+    },
+    "ata.225": {
+      "name": "Park-Zyklen",
+      "desc": "Wie oft die Köpfe geparkt wurden."
+    },
+    "ata.225.intel": {
+      "name": "Geschriebene Daten (32 MiB)",
+      "desc": "Vom Computer geschriebene Daten in 32-MiB-Einheiten."
+    },
+    "ata.226": {
+      "name": "Ladezeit",
+      "desc": "Zeit, die die Köpfe zum Ausfahren brauchen."
+    },
+    "ata.227": {
+      "name": "Drehmomentkorrekturen",
+      "desc": "Versuche, Drehzahlschwankungen auszugleichen."
+    },
+    "ata.228": {
+      "name": "Notparkvorgänge",
+      "desc": "Wie oft die Köpfe bei Stromausfall geparkt wurden."
+    },
+    "ata.230": {
+      "name": "Kopfsignal / Lebensdauerschutz",
+      "desc": "Herstellerspezifisch: Signalstärke der Köpfe oder Status des SSD-Lebensdauerschutzes."
+    },
+    "ata.231": {
+      "name": "Restlebensdauer",
+      "desc": "Der normalisierte Wert zeigt bei den meisten SSDs die Restlebensdauer in Prozent."
+    },
+    "ata.232": {
+      "name": "Verbleibende Haltbarkeit",
+      "desc": "Verbleibende Haltbarkeit oder freie Reserve (herstellerspezifisch)."
+    },
+    "ata.233": {
+      "name": "Verschleißanzeige",
+      "desc": "Verschleiß des Flash-Speichers (herstellerspezifisch)."
+    },
+    "ata.233.intel": {
+      "name": "Verschleißanzeige",
+      "desc": "Der normalisierte Wert fällt mit dem Verschleiß des Flash-Speichers von 100 auf 1."
+    },
+    "ata.234": {
+      "name": "Löschzyklen",
+      "desc": "Löschzyklen des Flash-Speichers (herstellerspezifisch)."
+    },
+    "ata.235": {
+      "name": "Gute Blöcke / Stromausfall-Erholung",
+      "desc": "Herstellerspezifischer Zähler."
+    },
+    "ata.240": {
+      "name": "Kopf-Flugstunden",
+      "desc": "Stunden, in denen die Köpfe über den Scheiben schwebten."
+    },
+    "ata.241": {
+      "name": "Geschriebene Daten",
+      "desc": "Vom Computer geschriebene Datenmenge. Die Einheit hängt vom Hersteller ab, DirtyDisk rechnet nur bei bekannten Herstellern um."
+    },
+    "ata.242": {
+      "name": "Gelesene Daten",
+      "desc": "Vom Computer gelesene Datenmenge. Die Einheit hängt vom Hersteller ab."
+    },
+    "ata.244": {
+      "name": "Durchschnittliche Löschzahl",
+      "desc": "Durchschnittliche Löschzyklen pro Flash-Block."
+    },
+    "ata.245": {
+      "name": "Höchste Löschzahl / Restlebensdauer",
+      "desc": "Herstellerspezifischer Verschleißzähler."
+    },
+    "ata.246": {
+      "name": "Geschriebene Sektoren",
+      "desc": "Vom Computer geschriebene Sektoren."
+    },
+    "ata.247": {
+      "name": "Vom Host geschriebene Seiten",
+      "desc": "Im Auftrag des Computers geschriebene Flash-Seiten."
+    },
+    "ata.248": {
+      "name": "Intern geschriebene Seiten",
+      "desc": "Vom Laufwerk selbst geschriebene Flash-Seiten, etwa beim Aufräumen."
+    },
+    "ata.249": {
+      "name": "NAND-Schreibvorgänge",
+      "desc": "In den Flash-Speicher geschriebene Daten (Einheit herstellerspezifisch)."
+    },
+    "ata.250": {
+      "name": "Lese-Wiederholungen",
+      "desc": "Lesevorgänge, die wiederholt werden mussten."
+    },
+    "ata.251": {
+      "name": "Minimale Reserve",
+      "desc": "Geringster Anteil verbleibender Reserveblöcke (herstellerspezifisch)."
+    },
+    "ata.252": {
+      "name": "Neue defekte Flash-Blöcke",
+      "desc": "Flash-Blöcke, die im Betrieb ausgefallen sind."
+    },
+    "ata.254": {
+      "name": "Fallschutz",
+      "desc": "Wie oft der Fallsensor die Köpfe geparkt hat."
+    },
+    "ata.unknown": {
+      "name": "Herstellerspezifisch",
+      "desc": "Der Hersteller dokumentiert dieses Attribut nicht öffentlich."
+    },
+    "nvme.criticalWarning": {
+      "name": "Kritische Warnung",
+      "desc": "Warnbits, die das Laufwerk selbst setzt. 0 heißt: keine Warnung."
+    },
+    "nvme.temperature": {
+      "name": "Temperatur",
+      "desc": "Gesamttemperatur des Laufwerks."
+    },
+    "nvme.availableSpare": {
+      "name": "Verfügbare Reserve",
+      "desc": "Anteil der Reserveblöcke, die noch frei sind."
+    },
+    "nvme.spareThreshold": {
+      "name": "Reserve-Schwelle",
+      "desc": "Unter diesem Wert schlägt das Laufwerk Alarm."
+    },
+    "nvme.percentageUsed": {
+      "name": "Abnutzung",
+      "desc": "Anteil der vom Hersteller angegebenen Haltbarkeit, der verbraucht ist. Kann über 100 % steigen."
+    },
+    "nvme.dataUnitsRead": {
+      "name": "Gelesene Daten",
+      "desc": "Vom Computer insgesamt gelesene Daten."
+    },
+    "nvme.dataUnitsWritten": {
+      "name": "Geschriebene Daten",
+      "desc": "Vom Computer insgesamt geschriebene Daten."
+    },
+    "nvme.hostReads": {
+      "name": "Lesebefehle",
+      "desc": "Anzahl der Lesebefehle."
+    },
+    "nvme.hostWrites": {
+      "name": "Schreibbefehle",
+      "desc": "Anzahl der Schreibbefehle."
+    },
+    "nvme.controllerBusyTime": {
+      "name": "Controller-Auslastung",
+      "desc": "Zeit, in der der Controller mit Befehlen beschäftigt war."
+    },
+    "nvme.powerCycles": {
+      "name": "Einschaltvorgänge",
+      "desc": "Wie oft das Laufwerk eingeschaltet wurde."
+    },
+    "nvme.powerOnHours": {
+      "name": "Betriebsstunden",
+      "desc": "Gesamte Zeit, die das Laufwerk eingeschaltet war."
+    },
+    "nvme.unsafeShutdowns": {
+      "name": "Unsaubere Abschaltungen",
+      "desc": "Stromausfälle ohne sauberes Herunterfahren."
+    },
+    "nvme.mediaErrors": {
+      "name": "Medienfehler",
+      "desc": "Daten, die das Laufwerk nicht fehlerfrei lesen oder schreiben konnte. Werte über null sind ein Warnzeichen."
+    },
+    "nvme.errorLogEntries": {
+      "name": "Fehlerprotokoll-Einträge",
+      "desc": "Einträge im Fehlerprotokoll. Oft harmlos, etwa abgelehnte Befehle."
+    },
+    "nvme.warningTempTime": {
+      "name": "Zeit über Warntemperatur",
+      "desc": "Minuten oberhalb der Warntemperatur."
+    },
+    "nvme.criticalTempTime": {
+      "name": "Zeit über kritischer Temperatur",
+      "desc": "Minuten oberhalb der kritischen Temperatur."
+    },
+    "nvme.tempSensor": {
+      "name": "Temperatursensor",
+      "desc": "Messwert eines zusätzlichen Temperatursensors."
+    },
+    "wmi.temperature": {
+      "name": "Temperatur",
+      "desc": "Temperatur laut Windows."
+    },
+    "wmi.temperatureMax": {
+      "name": "Höchsttemperatur",
+      "desc": "Höchste Temperatur, die Windows erfasst hat."
+    },
+    "wmi.wear": {
+      "name": "Abnutzung",
+      "desc": "Abnutzung in Prozent laut Windows."
+    },
+    "wmi.powerOnHours": {
+      "name": "Betriebsstunden",
+      "desc": "Stunden, die das Laufwerk eingeschaltet war."
+    },
+    "wmi.readErrorsUncorrected": {
+      "name": "Unkorrigierte Lesefehler",
+      "desc": "Lesefehler, die nicht korrigiert werden konnten."
+    },
+    "wmi.readErrorsTotal": {
+      "name": "Lesefehler",
+      "desc": "Alle Lesefehler."
+    },
+    "wmi.writeErrorsUncorrected": {
+      "name": "Unkorrigierte Schreibfehler",
+      "desc": "Schreibfehler, die nicht korrigiert werden konnten."
+    },
+    "wmi.startStopCycles": {
+      "name": "Start/Stopp-Zyklen",
+      "desc": "Wie oft das Laufwerk gestartet wurde."
+    },
+    "wmi.loadUnloadCycles": {
+      "name": "Park-Zyklen",
+      "desc": "Wie oft die Köpfe geparkt wurden."
+    }
+  }
+}

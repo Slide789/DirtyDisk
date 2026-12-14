@@ -1,0 +1,104 @@
+# DirtyDisk
+
+[Deutsch](README.de.md)
+
+DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads the SMART data the drives keep about themselves, rates each drive as good, caution or bad, and explains in plain words why.
+
+![DirtyDisk with an NVMe SSD selected](docs/screenshots/overview-en.png)
+
+## Features
+
+- All physical drives with model, serial number, firmware, capacity, bus, link speed, supported features and drive letters.
+- SMART for NVMe and SATA drives (HDD and SSD), with a plain-language explanation next to every value.
+- A health rating with the reasons behind it, and the remaining life in percent for SSDs.
+- A separate temperature notice (HDDs from 55 °C, SSDs from 70 °C) that does not change the health rating.
+- Scans run in the background; the window refreshes every 60 seconds while it is visible.
+- Raw data export as JSON, with serial numbers masked if you want, for bug reports.
+- German and English, picked from the Windows language and switchable in the settings.
+
+| Drive with pending sectors | SSD below its threshold, with details |
+| --- | --- |
+| ![HDD with caution status](docs/screenshots/hdd-caution-de.png) | ![SSD with bad status](docs/screenshots/ssd-bad-details-de.png) |
+
+## Download
+
+Get the installer (`DirtyDisk_<version>_x64-setup.exe`) or the portable exe from the [releases page](https://github.com/Slide789/DirtyDisk/releases). `SHA256SUMS.txt` lists the checksums.
+
+All releases are marked as pre-releases until they have been tested on real hardware.
+
+The files are not code-signed, so Windows SmartScreen may warn on first start. Click "More info" and then "Run anyway".
+
+## Requirements
+
+- Windows 10 or 11, 64-bit (x64)
+- Microsoft Edge WebView2 Runtime. Windows 11 ships with it; the installer sets it up on Windows 10 if it is missing. The portable exe needs it to be installed already.
+- Administrator rights (see the FAQ)
+
+## Supported drives and limits
+
+| Drive | Status |
+| --- | --- |
+| NVMe SSDs on the Windows NVMe driver | Supported (identify data and the SMART/health log) |
+| SATA HDDs and SSDs on AHCI | Supported (ATA pass-through, with the older SMART IOCTLs as fallback) |
+| USB drives with a SAT bridge | In progress for 0.2 |
+| Hardware RAID, Intel RST in RAID mode, adapters that do not pass commands through | Shown as "no SMART data" |
+| Virtual drives and Storage Spaces | Shown as "no SMART data" |
+
+The "total host writes" attribute (241) on SATA drives uses a different unit for each vendor. DirtyDisk only converts it for vendors whose unit is known and shows the raw number otherwise.
+
+DirtyDisk only sends reading commands to the drives. Every command passes an allow list in `dirtydisk-core` before it reaches a device.
+
+## FAQ
+
+### Why does DirtyDisk need administrator rights?
+
+Windows only lets programs with administrator rights send ATA and NVMe commands to a drive. Without them, the SMART values cannot be read. The app asks for the rights when it starts.
+
+### What do the status levels mean?
+
+- Good: no warning signs.
+- Caution: the drive has reallocated, pending or uncorrectable sectors, has reported uncorrectable errors, has NVMe media errors, or has used 90 % or more of its rated endurance. Back up your data and keep an eye on it.
+- Bad: the drive reports a failure itself, an attribute is at or below the vendor threshold, or an NVMe drive is out of spare blocks. Back up your data now and replace the drive.
+- No data: the drive or its controller does not provide SMART data.
+
+The percentage is only shown for SSDs: 100 minus the wear the drive reports.
+
+## Privacy
+
+DirtyDisk works fully offline. It opens no network connections, has no telemetry and does not check for updates. Settings live in `%APPDATA%\DirtyDisk\settings.json`.
+
+## Building from source
+
+You need Rust (stable), Node.js 22 and, on Windows, the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+
+```
+npm ci
+npm run tauri dev          # app with the real Windows backend
+npm run tauri dev -- -- --demo   # app with demo drives
+npm run tauri build        # installer in target/release/bundle/nsis
+```
+
+The analysis is platform independent and fully tested on any OS:
+
+```
+cargo test -p dirtydisk-core -p dirtydisk-win
+```
+
+The UI also runs in a normal browser with demo data, which is how the screenshots are made:
+
+```
+npm run dev                # http://localhost:5173
+npm run build && npm run screenshots
+```
+
+## Project layout
+
+- `crates/dirtydisk-core`: parsers (ATA IDENTIFY, SMART data and thresholds, device statistics, NVMe identify and health log), attribute table, health rating. No Windows code.
+- `crates/dirtydisk-win`: the `DiskBackend` trait, the Windows IOCTL backend and the demo backend.
+- `src-tauri`: the desktop app.
+- `src`: the Svelte frontend, including the `de.json` and `en.json` translations.
+- `fixtures`: raw exports used by the tests.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The bundled fonts Chakra Petch and JetBrains Mono are under the SIL Open Font License 1.1, the Lucide icons under the ISC license. The license texts are in [licenses](licenses).

@@ -1,0 +1,122 @@
+@import '@fontsource/chakra-petch/latin-400.css';
+@import '@fontsource/chakra-petch/latin-500.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+@import '@fontsource/chakra-petch/latin-700.css';
+@import '@fontsource/chakra-petch/latin-ext-400.css';
+@import '@fontsource/chakra-petch/latin-ext-600.css';
+@import '@fontsource/chakra-petch/latin-ext-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-ext-400.css';
+
+:root {
+  --bg: #16140f;
+  --surface: #201d17;
+  --selected: #2a261e;
+  --line: #332f26;
+  --text: #ede6d6;
+  --muted: #a69c88;
+  --table: #cfc6b4;
+  --accent: #f2c230;
+  --good: #9bc53d;
+  --caution: #f08a24;
+  --bad: #e5533d;
+  --unknown: #a69c88;
+  --on-chip: #16140f;
+  --stripe: repeating-linear-gradient(-45deg, #f2c230 0 8px, #16140f 8px 16px);
+  --font: 'Chakra Petch', 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.chip {
+  display: inline-block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  color: var(--on-chip);
+  white-space: nowrap;
+}
+
+.c-good { --st: var(--good); }
+.c-caution { --st: var(--caution); }
+.c-bad { --st: var(--bad); }
+.c-unknown { --st: var(--unknown); }
+.c-ok { --st: var(--good); }
+.c-info { --st: var(--accent); }
+
+.chip.c-good, .chip.c-caution, .chip.c-bad, .chip.c-unknown, .chip.c-ok, .chip.c-info {
+  background: var(--st);
+}
+
+.stripe {
+  background: var(--stripe);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--bg); }
