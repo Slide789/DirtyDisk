@@ -1,0 +1,277 @@
+<script lang="ts">
+  import Play from '@lucide/svelte/icons/play';
+  import Square from '@lucide/svelte/icons/square';
+  import Dialog from './Dialog.svelte';
+  import type { DriveReport } from '../types';
+  import { t } from '../i18n/index.svelte';
+  import { num } from '../format';
+  import { api } from '../api';
+  import { updateDrive } from '../state.svelte';
+
+  let { drive }: { drive: DriveReport } = $props();
+  const st = $derived(drive.selfTest);
+  let error = $state('');
+  let busy = $state(false);
+  let confirmExtended = $state(false);
+
+  function errText(e: unknown): string {
+    const code = (e as { code?: string })?.code;
+    if (code === 'unsupported') return t('selftest.unsupported');
+    if (code === 'notElevated') return t('screens.notElevated');
+    return t('selftest.failedToStart', { detail: String((e as { detail?: string })?.detail ?? e) });
+  }
+
+  async function refresh() {
+    try {
+      updateDrive(await (await api()).readDrive(drive.diskNumber));
+    } catch {
+      // The next full scan will show the state.
+    }
+  }
+
+  async function start(kind: 'short' | 'extended') {
+    confirmExtended = false;
+    busy = true;
+    error = '';
+    try {
+      await (await api()).selfTestStart(drive.diskNumber, kind);
+      await refresh();
+    } catch (e) {
+      error = errText(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function abort() {
+    busy = true;
+    error = '';
+    try {
+      await (await api()).selfTestAbort(drive.diskNumber);
+      await refresh();
+    } catch (e) {
+      error = errText(e);
+    } finally {
+      busy = false;
+    }
+  }
+
+  // Poll the drive every 5 seconds while a test runs.
+  $effect(() => {
+    if (!st.running) return;
+    const id = setInterval(refresh, 5000);
+    return () => clearInterval(id);
+  });
+
+  function minutes(m: number | null): string {
+    if (m == null) return '';
+    if (m >= 120) return t('selftest.approxHours', { n: num(Math.round(m / 6) / 10) });
+    return t('selftest.approxMinutes', { n: num(m) });
+  }
+</script>
+
+<section class="selftest" aria-labelledby="selftest-title">
+  <div class="bar">
+    <h2 id="selftest-title" class="label">{t('selftest.title')}</h2>
+  </div>
+  <div class="body">
+    {#if !st.supported}
+      <p class="muted">{t('selftest.unsupported')}</p>
+    {:else}
+      {#if st.running}
+        <div class="running" role="status">
+          <div class="line">
+            <span>{st.running.kind ? t(`selftest.kind.${st.running.kind}`) : t('selftest.runningGeneric')}</span>
+            <span class="mono">{st.running.progressPercent} %</span>
+          </div>
+          <div
+            class="meter"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={st.running.progressPercent}
+            aria-label={t('selftest.progress')}
+          >
+            <div class="fill" style:width="{st.running.progressPercent}%"></div>
+          </div>
+          <p class="muted">{t('selftest.runningHint')}</p>
+          <button class="btn mono" onclick={abort} disabled={busy}>
+            <Square size={13} aria-hidden="true" /> {t('selftest.abort')}
+          </button>
+        </div>
+      {:else}
+        <p class="muted">{t('selftest.intro')}</p>
+        <div class="actions">
+          <button class="btn mono" onclick={() => start('short')} disabled={busy}>
+            <Play size={13} aria-hidden="true" />
+            {t('selftest.startShort')}
+            {#if st.shortMinutes}<span class="dur">{minutes(st.shortMinutes)}</span>{/if}
+          </button>
+          <button class="btn mono" onclick={() => (confirmExtended = true)} disabled={busy}>
+            <Play size={13} aria-hidden="true" />
+            {t('selftest.startExtended')}
+            {#if st.extendedMinutes}<span class="dur">{minutes(st.extendedMinutes)}</span>{/if}
+          </button>
+        </div>
+        {#if st.lastStatus}
+          <p class="last">{t('selftest.last')}: {t(`selftest.status.${st.lastStatus}`)}</p>
+        {/if}
+      {/if}
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+      {#if st.log.length}
+        <table>
+          <caption class="label">{t('selftest.log')}</caption>
+          <thead>
+            <tr>
+              <th>{t('selftest.colKind')}</th>
+              <th>{t('selftest.colResult')}</th>
+              <th class="num">{t('selftest.colHours')}</th>
+              <th class="num">{t('selftest.colLba')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each st.log.slice(0, 8) as e, i (i)}
+              <tr>
+                <td>{t(`selftest.kind.${e.kind}`)}</td>
+                <td><span class="chip c-{e.failed ? 'bad' : e.status === 'ok' ? 'ok' : 'unknown'}">{t(`selftest.status.${e.status}`)}</span></td>
+                <td class="num mono">{num(e.powerOnHours)}</td>
+                <td class="num mono">{e.failingLba != null ? num(e.failingLba) : '–'}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/if}
+    {/if}
+  </div>
+</section>
+
+{#if confirmExtended}
+  <Dialog title={t('selftest.confirmTitle')} onclose={() => (confirmExtended = false)}>
+    <p class="warn">
+      {t('selftest.confirmText', { duration: minutes(st.extendedMinutes) || t('selftest.severalHours') })}
+    </p>
+    <div class="actions">
+      <button class="btn primary mono" onclick={() => start('extended')}>{t('selftest.confirmStart')}</button>
+      <button class="btn mono" onclick={() => (confirmExtended = false)}>{t('selftest.cancel')}</button>
+    </div>
+  </Dialog>
+{/if}
+
+<style>
+  .selftest {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .bar {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0;
+    font-weight: 500;
+  }
+  .body {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 0;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 6px 12px;
+    background: var(--bg);
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: var(--on-chip);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .dur {
+    color: var(--muted);
+  }
+  .running {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+  }
+  .meter {
+    width: 100%;
+    height: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .last {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--table);
+  }
+  .error {
+    margin: 0;
+    color: var(--bad);
+    font-size: 13.5px;
+  }
+  .warn {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--caution);
+    font-size: 14px;
+    max-width: 52ch;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--table);
+    width: 100%;
+  }
+  caption {
+    text-align: left;
+    padding: 4px 0 6px;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .num {
+    text-align: right;
+  }
+</style>

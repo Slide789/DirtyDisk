@@ -35,6 +35,7 @@ const shots = [
   { name: 'no-smart-en', lang: 'en', select: 4 },
   { name: 'settings-de', lang: 'de', select: 0, settings: true },
   { name: 'history-sectors-de', lang: 'de', select: 2, history: { metric: 'Sektoren', range: '30 T' } },
+  { name: 'selftest-running-de', lang: 'de', select: 1, selftest: 'Kurztest' },
   { name: 'history-temperature-en', lang: 'en', select: 0, history: { metric: 'Temperature', range: '7 d' } },
 ];
 
@@ -48,6 +49,12 @@ try {
     await page.locator('aside .card').nth(s.select).click();
     if (s.details) await page.locator('button.toggle').click();
     if (s.settings) await page.locator('header button.icon').click();
+    if (s.selftest) {
+      const p = page.locator('section.selftest');
+      await p.getByRole('button', { name: s.selftest }).click();
+      await page.waitForTimeout(5600);
+      await p.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    }
     if (s.history) {
       const h = page.locator('section.history');
       await h.getByRole('button', { name: s.history.metric, exact: true }).click();

@@ -1,7 +1,7 @@
 // Application state shared by all components.
 
 import { api } from './api';
-import { resolveLang, setLang } from './i18n/index.svelte';
+import { resolveLang, setLang, t } from './i18n/index.svelte';
 import type { AppInfo, CmdError, DriveReport, ScanReport, Settings } from './types';
 
 type Phase = 'loading' | 'ready' | 'error';
@@ -15,6 +15,9 @@ export const app = $state({
     temperatureUnit: 'c',
     refreshSeconds: 60,
     usbNvmeBridges: false,
+    closeToTray: true,
+    monitorMinutes: 10,
+    notifications: true,
   } as Settings,
   report: null as ScanReport | null,
   selectedId: null as string | null,
@@ -36,6 +39,44 @@ function asError(e: unknown): CmdError {
   return { code: 'internal', detail: String(e) };
 }
 
+function apply(r: ScanReport) {
+  app.report = r;
+  app.error = null;
+  app.lastScanAt = Date.now();
+  app.scanCount++;
+  if (!app.selectedId || !r.drives.some((d) => d.id === app.selectedId)) {
+    app.selectedId = r.drives[0]?.id ?? null;
+  }
+  app.phase = 'ready';
+}
+
+/** Replaces one drive in the current report (self-test progress). */
+export function updateDrive(d: DriveReport) {
+  const r = app.report;
+  if (!r) return;
+  const i = r.drives.findIndex((x) => x.diskNumber === d.diskNumber);
+  if (i < 0) return;
+  // Keep what only a full scan provides.
+  r.drives[i] = { ...d, trends: r.drives[i].trends, summary: { ...d.summary, temperatureMaxTodayC: r.drives[i].summary.temperatureMaxTodayC } };
+}
+
+const NATIVE_KEYS = [
+  'tray.open', 'tray.rescan', 'tray.quit', 'tray.tooltip',
+  'status.good', 'status.caution', 'status.bad', 'status.unknown',
+  'notify.worse.title', 'notify.worse.body',
+  'notify.pending.title', 'notify.pending.body',
+  'notify.reallocated.title', 'notify.reallocated.body',
+  'notify.mediaErrors.title', 'notify.mediaErrors.body',
+  'notify.temperature.title', 'notify.temperature.body',
+];
+
+/** Sends the texts the tray and the notifications need in the current language. */
+export async function sendNativeStrings() {
+  const strings: Record<string, string> = {};
+  for (const k of NATIVE_KEYS) strings[k] = t(k);
+  await (await api()).setNativeStrings(strings);
+}
+
 export async function scan() {
   if (app.scanning) return;
   app.scanning = true;
@@ -44,14 +85,7 @@ export async function scan() {
     const midnight = new Date();
     midnight.setHours(0, 0, 0, 0);
     const r = await a.scan(Math.floor(midnight.getTime() / 1000));
-    app.report = r;
-    app.error = null;
-    app.lastScanAt = Date.now();
-    app.scanCount++;
-    if (!app.selectedId || !r.drives.some((d) => d.id === app.selectedId)) {
-      app.selectedId = r.drives[0]?.id ?? null;
-    }
-    app.phase = 'ready';
+    apply(r);
   } catch (e) {
     app.error = asError(e);
     if (!app.report) app.phase = 'error';
@@ -65,6 +99,7 @@ export async function saveSettings(s: Settings) {
   const saved = await a.setSettings(s);
   app.settings = saved;
   setLang(resolveLang(saved.language));
+  void sendNativeStrings();
   restartTimer();
 }
 
@@ -87,6 +122,8 @@ export async function init() {
   app.info = info;
   app.settings = settings;
   setLang(resolveLang(settings.language));
+  await sendNativeStrings().catch(() => {});
+  await a.onReport((r) => apply(r)).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     // Coming back after a long time: refresh right away.
     const secs = app.settings.refreshSeconds;

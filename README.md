@@ -15,6 +15,9 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 - Scans run in the background; the window refreshes every 60 seconds while it is visible.
 - A local history of temperature, wear, sector counts and data written, with charts for 24 hours, 7 days, 30 days or everything.
 - Notes when something changed since yesterday, for example new pending sectors.
+- A tray icon in the colour of the worst drive, background checks every 10 minutes (adjustable) and notifications when a status gets worse, new bad sectors appear or a drive runs too hot.
+- Optional start with Windows, straight to the tray.
+- Short and extended self-tests with progress, abort and the drive's own test log.
 - USB drives behind a SAT bridge. NVMe enclosures with an ASMedia or Realtek bridge can be enabled in the settings (experimental).
 - Raw data export as JSON, with serial numbers masked if you want, for bug reports.
 - German and English, picked from the Windows language and switchable in the settings.
@@ -67,6 +70,18 @@ Windows only lets programs with administrator rights send ATA and NVMe commands 
 - No data: the drive or its controller does not provide SMART data.
 
 The percentage is only shown for SSDs: 100 minus the wear the drive reports.
+
+### Does DirtyDisk write anything to my drives?
+
+No. It only sends reading commands. The one exception is a self-test, and only when you click the button for it. A self-test does not change any data; the drive reads its own surface and records the result in its log.
+
+### How does the start with Windows work?
+
+DirtyDisk creates a task named "DirtyDisk Autostart" in the Windows Task Scheduler. It runs at your logon with the highest privileges, so there is no administrator prompt, and starts the app in the tray. Turning the option off deletes the task.
+
+### Why do I not get notifications for problems that were already there?
+
+The first check after the start only records the current state. Notifications are for changes after that, so an old pending sector does not pop up at every logon. The window always shows the full state.
 
 ## History
 

@@ -6,6 +6,7 @@
   import InfoStrip from './InfoStrip.svelte';
   import SmartTable from './SmartTable.svelte';
   import HistoryPanel from './HistoryPanel.svelte';
+  import SelfTestPanel from './SelfTestPanel.svelte';
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { bytes, driveLine, maskSerial } from '../format';
@@ -60,6 +61,10 @@
 
   {#if drive.smart.state === 'available'}
     <SmartTable rows={drive.smart.rows} source={drive.smart.source} />
+  {/if}
+
+  {#if drive.protocol}
+    <SelfTestPanel {drive} />
   {/if}
 </article>
 

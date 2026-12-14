@@ -9,6 +9,25 @@
   let mask = $state(true);
   let exportMsg = $state('');
   let busy = $state(false);
+  let autostart = $state(false);
+  let autostartMsg = $state('');
+
+  $effect(() => {
+    void api()
+      .then((a) => a.getAutostart())
+      .then((v) => (autostart = v))
+      .catch(() => {});
+  });
+
+  async function toggleAutostart(on: boolean) {
+    autostartMsg = '';
+    try {
+      autostart = await (await api()).setAutostart(on);
+    } catch (e) {
+      autostart = !on;
+      autostartMsg = t('settings.autostartFailed', { detail: String((e as { detail?: string }).detail ?? e) });
+    }
+  }
 
   async function commit(patch: Partial<Settings>) {
     draft = { ...draft, ...patch };
@@ -59,6 +78,33 @@
         {/each}
       </select>
       <p class="hint">{t('settings.refreshHint')}</p>
+    </div>
+
+    <span class="label">{t('settings.background')}</span>
+    <div class="stack">
+      <label class="check">
+        <input type="checkbox" checked={draft.closeToTray} onchange={(e) => commit({ closeToTray: e.currentTarget.checked })} />
+        {t('settings.closeToTray')}
+      </label>
+      <div class="row">
+        <label for="monitor">{t('settings.monitor')}</label>
+        <select id="monitor" value={String(draft.monitorMinutes)} onchange={(e) => commit({ monitorMinutes: Number(e.currentTarget.value) })}>
+          <option value="0">{t('settings.refreshOff')}</option>
+          {#each [5, 10, 30, 60] as n (n)}
+            <option value={String(n)}>{t('settings.monitorEvery', { n })}</option>
+          {/each}
+        </select>
+      </div>
+      <label class="check">
+        <input type="checkbox" checked={draft.notifications} onchange={(e) => commit({ notifications: e.currentTarget.checked })} />
+        {t('settings.notifications')}
+      </label>
+      <label class="check">
+        <input type="checkbox" checked={autostart} onchange={(e) => toggleAutostart(e.currentTarget.checked)} />
+        {t('settings.autostart')}
+      </label>
+      <p class="hint">{t('settings.backgroundHint')}</p>
+      {#if autostartMsg}<p class="hint err" role="alert">{autostartMsg}</p>{/if}
     </div>
 
     <span class="label">{t('settings.usb')}</span>
@@ -137,6 +183,20 @@
     font-size: 12.5px;
     color: var(--muted);
     margin: 4px 0 0;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stack select {
+    min-width: 160px;
+  }
+  .stack .row label {
+    font-size: 14px;
+  }
+  .hint.err {
+    color: var(--bad);
   }
   .hint.ok {
     color: var(--good);

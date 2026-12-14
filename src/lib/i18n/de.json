@@ -204,7 +204,15 @@
     "exportHint": "Speichert alle Antworten der Laufwerke als JSON. Damit lassen sich Fehler nachstellen.",
     "exported": "Gespeichert: {path}",
     "about": "Über DirtyDisk",
-    "save": "Speichern"
+    "save": "Speichern",
+    "background": "Hintergrund",
+    "closeToTray": "Beim Schließen im Infobereich weiterlaufen",
+    "monitor": "Prüfen",
+    "monitorEvery": "alle {n} Min.",
+    "notifications": "Benachrichtigungen bei neuen Problemen",
+    "autostart": "Mit Windows starten (im Infobereich)",
+    "backgroundHint": "Im Hintergrund prüft DirtyDisk die Laufwerke im gewählten Abstand und meldet sich, wenn der Zustand schlechter wird, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird. Der Autostart nutzt die Windows-Aufgabenplanung, damit keine Rückfrage zu den Administratorrechten kommt.",
+    "autostartFailed": "Autostart ließ sich nicht ändern: {detail}"
   },
   "about": {
     "title": "ÜBER DIRTYDISK",
@@ -735,5 +743,87 @@
     "empty": "Noch zu wenig Verlauf für eine Kurve. DirtyDisk speichert bei jeder Änderung einen Messpunkt, sonst höchstens einen pro Stunde.",
     "chartLabel": "Diagramm {metric}, Zeitraum {range}",
     "srSummary": "{name}: anfangs {first}, niedrigster Wert {min}, höchster Wert {max}, zuletzt {last}."
+  },
+  "tray": {
+    "open": "DirtyDisk öffnen",
+    "rescan": "Neu scannen",
+    "quit": "Beenden",
+    "tooltip": "DirtyDisk: {status}"
+  },
+  "notify": {
+    "worse": {
+      "title": "{drive} {model}: {status}",
+      "body": "Der Zustand des Laufwerks hat sich verschlechtert. Öffne DirtyDisk für die Einzelheiten."
+    },
+    "pending": {
+      "title": "{drive} {model}: schwebende Sektoren",
+      "body": "{delta} neue schwebende Sektoren, jetzt {total}. Daten sichern."
+    },
+    "reallocated": {
+      "title": "{drive} {model}: umgelagerte Sektoren",
+      "body": "{delta} weitere Sektoren umgelagert, jetzt {total}."
+    },
+    "mediaErrors": {
+      "title": "{drive} {model}: Medienfehler",
+      "body": "{delta} neue Medienfehler, jetzt {total}."
+    },
+    "temperature": {
+      "title": "{drive} {model}: zu warm",
+      "body": "Das Laufwerk hat {celsius} °C erreicht, die Grenze liegt bei {limit} °C. Für mehr Luft sorgen."
+    }
+  },
+  "selftest": {
+    "title": "Selbsttest",
+    "intro": "Das Laufwerk prüft sich dabei selbst. Es bleibt währenddessen benutzbar, nur etwas langsamer.",
+    "unsupported": "Dieses Laufwerk oder sein Anschluss unterstützt keinen Selbsttest.",
+    "failedToStart": "Der Test ließ sich nicht starten: {detail}",
+    "startShort": "Kurztest",
+    "startExtended": "Erweiterter Test",
+    "approxMinutes": "ca. {n} Min.",
+    "approxHours": "ca. {n} Std.",
+    "severalHours": "mehrere Stunden",
+    "progress": "Fortschritt des Selbsttests",
+    "runningGeneric": "Selbsttest läuft",
+    "runningHint": "Der Test läuft im Laufwerk weiter, auch wenn du DirtyDisk schließt. Der PC sollte bis zum Ende eingeschaltet bleiben.",
+    "abort": "Abbrechen",
+    "last": "Letzter Test",
+    "log": "Protokoll des Laufwerks",
+    "colKind": "TEST",
+    "colResult": "ERGEBNIS",
+    "colHours": "BETRIEBSSTUNDE",
+    "colLba": "ERSTER FEHLER (LBA)",
+    "confirmTitle": "ERWEITERTER TEST",
+    "confirmText": "Der erweiterte Test liest die ganze Oberfläche und dauert {duration}. Das Laufwerk bleibt benutzbar, ist aber langsamer. Fährt der PC herunter oder geht er in den Ruhezustand, bricht der Test ab.",
+    "confirmStart": "Test starten",
+    "cancel": "Abbrechen",
+    "kind": {
+      "short": "Kurztest",
+      "extended": "Erweiterter Test",
+      "conveyance": "Transporttest",
+      "selective": "Selektiver Test",
+      "offline": "Offline-Sammlung",
+      "vendor": "Herstellertest",
+      "other": "Sonstiger Test"
+    },
+    "status": {
+      "ok": "Ohne Fehler",
+      "aborted_host": "Abgebrochen",
+      "interrupted": "Unterbrochen (Reset)",
+      "fatal": "Schwerer Fehler",
+      "unknown_failure": "Fehlgeschlagen",
+      "electrical": "Elektrischer Fehler",
+      "servo": "Servo-/Suchfehler",
+      "read": "Lesefehler",
+      "handling": "Transportschaden vermutet",
+      "in_progress": "Läuft",
+      "aborted_reset": "Durch Reset abgebrochen",
+      "aborted_namespace": "Namespace entfernt",
+      "aborted_format": "Durch Formatierung abgebrochen",
+      "unknown_segment": "Fehler in unbekanntem Abschnitt",
+      "segment_failed": "Abschnitt fehlgeschlagen",
+      "aborted_unknown": "Aus unbekanntem Grund abgebrochen",
+      "aborted_sanitize": "Durch Sanitize abgebrochen",
+      "other": "Sonstiges Ergebnis"
+    }
   }
 }

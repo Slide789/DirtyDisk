@@ -3,10 +3,35 @@
 // history. History timestamps are stored relative to the scan (0 = now).
 
 import type { Api } from '../api';
-import type { AppInfo, ScanReport, Settings, Snapshot } from '../types';
+import type { AppInfo, DriveReport, ScanReport, Settings, Snapshot } from '../types';
 import demo from './demo.json';
 
 const SETTINGS_KEY = 'dirtydisk.mock.settings';
+
+/** Simulated self-tests, like the Rust DemoBackend: 20 s short, 90 s extended. */
+const running = new Map<number, { kind: 'short' | 'extended'; started: number }>();
+let autostart = false;
+
+function withSelfTest(d: DriveReport): DriveReport {
+  const r = running.get(d.diskNumber);
+  if (!r) return d;
+  const total = r.kind === 'short' ? 20_000 : 90_000;
+  const done = Math.min(100, Math.floor(((Date.now() - r.started) / total) * 100));
+  if (done >= 100) {
+    running.delete(d.diskNumber);
+    d.selfTest.lastStatus = 'ok';
+    d.selfTest.log.unshift({
+      kind: r.kind,
+      status: 'ok',
+      failed: false,
+      powerOnHours: d.summary.powerOnHours ?? 0,
+      failingLba: null,
+    });
+    return d;
+  }
+  d.selfTest.running = { kind: r.kind, progressPercent: done };
+  return d;
+}
 
 function params(): URLSearchParams {
   return new URLSearchParams(window.location.search);
@@ -27,6 +52,7 @@ export class MockApi implements Api {
     await new Promise((r) => setTimeout(r, 250));
     const report = structuredClone(demo.scan) as unknown as ScanReport;
     report.created = Math.floor(Date.now() / 1000);
+    report.drives = report.drives.map(withSelfTest);
     const state = params().get('state');
     if (state === 'empty') report.drives = [];
     if (state === 'noadmin') {
@@ -41,6 +67,33 @@ export class MockApi implements Api {
     return all.map((p) => ({ ...p, ts: p.ts + now })).filter((p) => p.ts >= since);
   }
 
+  async readDrive(diskNumber: number): Promise<DriveReport> {
+    const d = (demo.scan as unknown as ScanReport).drives.find((x) => x.diskNumber === diskNumber);
+    if (!d) throw { code: 'notFound', detail: String(diskNumber) };
+    return withSelfTest(structuredClone(d));
+  }
+
+  async selfTestStart(diskNumber: number, kind: 'short' | 'extended'): Promise<void> {
+    running.set(diskNumber, { kind, started: Date.now() });
+  }
+
+  async selfTestAbort(diskNumber: number): Promise<void> {
+    running.delete(diskNumber);
+  }
+
+  async setNativeStrings(): Promise<void> {}
+
+  async getAutostart(): Promise<boolean> {
+    return autostart;
+  }
+
+  async setAutostart(enabled: boolean): Promise<boolean> {
+    autostart = enabled;
+    return autostart;
+  }
+
+  async onReport(): Promise<void> {}
+
   async getSettings(): Promise<Settings> {
     const stored = localStorage.getItem(SETTINGS_KEY);
     const base: Settings = {
@@ -48,6 +101,9 @@ export class MockApi implements Api {
       temperatureUnit: 'c',
       refreshSeconds: 60,
       usbNvmeBridges: false,
+      closeToTray: true,
+      monitorMinutes: 10,
+      notifications: true,
     };
     const lang = params().get('lang');
     const s = stored ? { ...base, ...JSON.parse(stored) } : base;

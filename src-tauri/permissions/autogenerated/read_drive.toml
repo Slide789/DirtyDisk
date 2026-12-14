@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-drive"
+description = "Enables the read_drive command without any pre-configured scope."
+commands.allow = ["read_drive"]
+
+[[permission]]
+identifier = "deny-read-drive"
+description = "Denies the read_drive command without any pre-configured scope."
+commands.deny = ["read_drive"]

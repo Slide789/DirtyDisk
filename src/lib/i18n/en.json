@@ -204,7 +204,15 @@
     "exportHint": "Saves every answer from the drives as JSON, so problems can be reproduced.",
     "exported": "Saved: {path}",
     "about": "About DirtyDisk",
-    "save": "Save"
+    "save": "Save",
+    "background": "Background",
+    "closeToTray": "Keep running in the notification area when closed",
+    "monitor": "Check",
+    "monitorEvery": "every {n} min",
+    "notifications": "Notify me about new problems",
+    "autostart": "Start with Windows (in the notification area)",
+    "backgroundHint": "In the background DirtyDisk checks the drives at the chosen interval and tells you when a status gets worse, new bad sectors appear or a drive runs too hot. Autostart uses the Windows Task Scheduler, so there is no administrator prompt at logon.",
+    "autostartFailed": "Could not change autostart: {detail}"
   },
   "about": {
     "title": "ABOUT DIRTYDISK",
@@ -735,5 +743,87 @@
     "empty": "Not enough history for a chart yet. DirtyDisk stores a data point whenever a value changes, otherwise at most one per hour.",
     "chartLabel": "{metric} chart, range {range}",
     "srSummary": "{name}: first {first}, lowest {min}, highest {max}, latest {last}."
+  },
+  "tray": {
+    "open": "Open DirtyDisk",
+    "rescan": "Rescan",
+    "quit": "Quit",
+    "tooltip": "DirtyDisk: {status}"
+  },
+  "notify": {
+    "worse": {
+      "title": "{drive} {model}: {status}",
+      "body": "The drive's status got worse. Open DirtyDisk for the details."
+    },
+    "pending": {
+      "title": "{drive} {model}: pending sectors",
+      "body": "{delta} new pending sectors, {total} in total. Back up your data."
+    },
+    "reallocated": {
+      "title": "{drive} {model}: reallocated sectors",
+      "body": "{delta} more sectors reallocated, {total} in total."
+    },
+    "mediaErrors": {
+      "title": "{drive} {model}: media errors",
+      "body": "{delta} new media errors, {total} in total."
+    },
+    "temperature": {
+      "title": "{drive} {model}: running hot",
+      "body": "The drive reached {celsius} °C; its limit is {limit} °C. Give it more airflow."
+    }
+  },
+  "selftest": {
+    "title": "Self-test",
+    "intro": "The drive checks itself. You can keep using it while the test runs; it is just a bit slower.",
+    "unsupported": "This drive or its connection does not support self-tests.",
+    "failedToStart": "Could not start the test: {detail}",
+    "startShort": "Short test",
+    "startExtended": "Extended test",
+    "approxMinutes": "about {n} min",
+    "approxHours": "about {n} h",
+    "severalHours": "several hours",
+    "progress": "Self-test progress",
+    "runningGeneric": "Self-test running",
+    "runningHint": "The test keeps running inside the drive even if you close DirtyDisk. Leave the PC on until it finishes.",
+    "abort": "Abort",
+    "last": "Last test",
+    "log": "Drive's self-test log",
+    "colKind": "TEST",
+    "colResult": "RESULT",
+    "colHours": "POWER-ON HOUR",
+    "colLba": "FIRST ERROR (LBA)",
+    "confirmTitle": "EXTENDED TEST",
+    "confirmText": "The extended test reads the whole surface and takes {duration}. The drive stays usable but slower. If the PC shuts down or goes to sleep, the test stops.",
+    "confirmStart": "Start test",
+    "cancel": "Cancel",
+    "kind": {
+      "short": "Short test",
+      "extended": "Extended test",
+      "conveyance": "Conveyance test",
+      "selective": "Selective test",
+      "offline": "Offline collection",
+      "vendor": "Vendor test",
+      "other": "Other test"
+    },
+    "status": {
+      "ok": "No errors",
+      "aborted_host": "Aborted",
+      "interrupted": "Interrupted (reset)",
+      "fatal": "Fatal error",
+      "unknown_failure": "Failed",
+      "electrical": "Electrical failure",
+      "servo": "Servo/seek failure",
+      "read": "Read failure",
+      "handling": "Handling damage suspected",
+      "in_progress": "Running",
+      "aborted_reset": "Aborted by reset",
+      "aborted_namespace": "Namespace removed",
+      "aborted_format": "Aborted by format",
+      "unknown_segment": "Failed in an unknown segment",
+      "segment_failed": "Segment failed",
+      "aborted_unknown": "Aborted for an unknown reason",
+      "aborted_sanitize": "Aborted by sanitize",
+      "other": "Other result"
+    }
   }
 }

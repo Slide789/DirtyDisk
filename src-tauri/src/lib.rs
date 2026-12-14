@@ -1,25 +1,44 @@
 //! The DirtyDisk desktop app.
 
+mod autostart;
+mod monitor;
 mod settings;
+mod strings;
+mod tray;
 
 use dirtydisk_core::history::HistoryStore;
 use dirtydisk_core::mask::mask_raw_scan;
-use dirtydisk_core::model::{RawScan, ScanReport};
-use dirtydisk_core::trend::{trends, Snapshot};
-use dirtydisk_core::{analyze_scan, units};
-use dirtydisk_win::{create_backend, BackendOptions, DiskBackend};
+use dirtydisk_core::model::{DriveReport, Health, RawScan, ScanReport};
+use dirtydisk_core::notify::Watch;
+use dirtydisk_core::trend::Snapshot;
+use dirtydisk_core::{analyze, units};
+use dirtydisk_win::{create_backend, BackendOptions, DiskBackend, SelfTestKind};
 use serde::Serialize;
 use settings::Settings;
-use std::sync::{Arc, Mutex, RwLock};
-use tauri::{Manager, State};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::{mpsc, Arc, Mutex, RwLock};
+use tauri::{Manager, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 
-struct AppState {
+pub(crate) struct AppState {
     demo: bool,
     backend: RwLock<Arc<dyn DiskBackend>>,
     settings: Mutex<Settings>,
     last_raw: Mutex<Option<RawScan>>,
     history: Mutex<Option<HistoryStore>>,
+    /// Serialises scans from the window and the monitor.
+    scan_lock: Mutex<()>,
+    /// Unix time of the last finished scan.
+    last_scan: AtomicI64,
+    /// Local midnight as last reported by the window.
+    day_start: AtomicI64,
+    /// Per drive identity: what the notifications compare against.
+    watches: Mutex<HashMap<String, Watch>>,
+    strings: RwLock<HashMap<String, String>>,
+    tray_health: Mutex<Health>,
+    monitor_tx: Mutex<mpsc::Sender<()>>,
+    demo_autostart: AtomicBool,
 }
 
 impl AppState {
@@ -61,13 +80,13 @@ fn app_info(state: State<'_, AppState>) -> AppInfo {
 /// Error payload for the frontend: a code it can translate plus details.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct CmdError {
+pub(crate) struct CmdError {
     code: String,
     detail: String,
 }
 
 impl CmdError {
-    fn new(code: &str, detail: impl ToString) -> Self {
+    pub(crate) fn new(code: &str, detail: impl ToString) -> Self {
         CmdError {
             code: code.into(),
             detail: detail.to_string(),
@@ -95,59 +114,88 @@ fn open_history(demo: bool) -> Option<HistoryStore> {
     HistoryStore::open(&path).ok()
 }
 
-/// Fills the demo history with 30 invented days the first time.
-fn seed_demo(h: &mut HistoryStore, report: &ScanReport, now: i64) {
-    for d in report.drives.iter().filter(|d| !d.smart_unavailable()) {
-        if h.last_snapshot(&d.identity).ok().flatten().is_some() {
-            continue;
-        }
-        let _ = h.ensure_drive(&d.identity, &d.model, now);
-        let series = dirtydisk_win::demo_history::demo_series(d, now);
-        for s in series.iter().take(series.len().saturating_sub(1)) {
-            let _ = h.insert(&d.identity, s);
-        }
-    }
-}
-
-/// Records the scan in the history and adds trends and today's maximum
-/// temperature to the report.
-fn apply_history(state: &AppState, report: &mut ScanReport, day_start: Option<i64>) {
-    let Ok(mut guard) = state.history.lock() else {
-        return;
-    };
-    let Some(h) = guard.as_mut() else {
-        return;
-    };
-    let now = report.created;
-    if state.demo {
-        seed_demo(h, report, now);
-    }
-    let _ = h.record_scan(report, now);
-    for d in &mut report.drives {
-        if let Ok(series) = h.series(&d.identity, now - 50 * 3600) {
-            d.trends = trends(&series);
-        }
-        let since = day_start.unwrap_or(now - 86_400);
-        d.summary.temperature_max_today_c = h.max_temperature(&d.identity, since).ok().flatten();
-    }
-}
-
 /// Reads all drives on a worker thread so the UI never blocks.
 /// `day_start` is local midnight in Unix seconds, for "max today".
 #[tauri::command]
 async fn scan(app: tauri::AppHandle, day_start: Option<i64>) -> Result<ScanReport, CmdError> {
-    let state = app.state::<AppState>();
-    let backend = state.backend();
-    let demo = state.demo;
-    let raw = tauri::async_runtime::spawn_blocking(move || backend.scan())
+    tauri::async_runtime::spawn_blocking(move || monitor::run_scan(&app, day_start))
+        .await
+        .map_err(|e| CmdError::new("internal", e))?
+}
+
+/// Reads one drive again, for the self-test progress.
+#[tauri::command]
+async fn read_drive(app: tauri::AppHandle, disk_number: u32) -> Result<DriveReport, CmdError> {
+    let backend = app.state::<AppState>().backend();
+    let raw = tauri::async_runtime::spawn_blocking(move || backend.read_drive(disk_number))
         .await
         .map_err(|e| CmdError::new("internal", e))??;
-    let mut report = analyze_scan(&raw, demo);
-    apply_history(&state, &mut report, day_start);
-    if let Ok(mut last) = state.last_raw.lock() {
-        *last = Some(raw);
+    Ok(analyze(&raw))
+}
+
+fn test_kind(kind: &str) -> Result<SelfTestKind, CmdError> {
+    match kind {
+        "short" => Ok(SelfTestKind::Short),
+        "extended" => Ok(SelfTestKind::Extended),
+        _ => Err(CmdError::new("invalid", kind)),
     }
-    Ok(report)
+}
+
+/// Starts a self-test. The only command that asks a drive to do something
+/// other than report data, and only ever after the user clicked for it.
+#[tauri::command]
+async fn self_test_start(
+    app: tauri::AppHandle,
+    disk_number: u32,
+    kind: String,
+) -> Result<(), CmdError> {
+    let kind = test_kind(&kind)?;
+    let backend = app.state::<AppState>().backend();
+    tauri::async_runtime::spawn_blocking(move || backend.start_self_test(disk_number, kind))
+        .await
+        .map_err(|e| CmdError::new("internal", e))?
+        .map_err(CmdError::from)
+}
+
+#[tauri::command]
+async fn self_test_abort(app: tauri::AppHandle, disk_number: u32) -> Result<(), CmdError> {
+    let backend = app.state::<AppState>().backend();
+    tauri::async_runtime::spawn_blocking(move || backend.abort_self_test(disk_number))
+        .await
+        .map_err(|e| CmdError::new("internal", e))?
+        .map_err(CmdError::from)
+}
+
+/// Translated texts for the tray and notifications, sent by the window.
+#[tauri::command]
+fn set_native_strings(app: tauri::AppHandle, strings: HashMap<String, String>) {
+    if let Ok(mut s) = app.state::<AppState>().strings.write() {
+        *s = strings;
+    }
+    tray::relabel(&app);
+}
+
+#[tauri::command]
+fn get_autostart(state: State<'_, AppState>) -> bool {
+    if state.demo {
+        return state.demo_autostart.load(Ordering::Relaxed);
+    }
+    autostart::is_enabled()
+}
+
+#[tauri::command]
+async fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<bool, CmdError> {
+    let state = app.state::<AppState>();
+    if state.demo {
+        state.demo_autostart.store(enabled, Ordering::Relaxed);
+        return Ok(enabled);
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        autostart::set(enabled).map_err(|e| CmdError::new("autostart", e))?;
+        Ok(autostart::is_enabled())
+    })
+    .await
+    .map_err(|e| CmdError::new("internal", e))?
 }
 
 /// History of one drive since `since` (Unix seconds), oldest first.
@@ -219,25 +267,71 @@ async fn export_raw(app: tauri::AppHandle, mask: bool) -> Result<Option<String>,
 
 pub fn run() {
     let demo = std::env::args().any(|a| a == "--demo");
+    let minimized = std::env::args().any(|a| a == "--minimized");
     let settings = settings::load();
     let backend: Arc<dyn DiskBackend> = Arc::from(create_backend(demo, options(&settings)));
+    let (tx, rx) = mpsc::channel();
     let state = AppState {
         demo,
         backend: RwLock::new(backend),
         settings: Mutex::new(settings),
         last_raw: Mutex::new(None),
         history: Mutex::new(open_history(demo)),
+        scan_lock: Mutex::new(()),
+        last_scan: AtomicI64::new(0),
+        day_start: AtomicI64::new(0),
+        watches: Mutex::new(HashMap::new()),
+        strings: RwLock::new(HashMap::new()),
+        tray_health: Mutex::new(Health::Unknown),
+        monitor_tx: Mutex::new(tx),
+        demo_autostart: AtomicBool::new(false),
     };
     tauri::Builder::default()
+        // A second start (autostart plus a click on the shortcut) only
+        // brings the running window to the front.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray::show_window(app);
+        }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .manage(state)
+        .setup(move |app| {
+            tray::create(app.handle())?;
+            monitor::spawn(app.handle().clone(), rx);
+            if !minimized {
+                tray::show_window(app.handle());
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                let state = window.state::<AppState>();
+                let to_tray = state
+                    .settings
+                    .lock()
+                    .map(|s| s.close_to_tray)
+                    .unwrap_or(false);
+                if to_tray {
+                    api.prevent_close();
+                    let _ = window.hide();
+                } else {
+                    window.app_handle().exit(0);
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             app_info,
             scan,
             get_settings,
             set_settings,
             export_raw,
-            history
+            history,
+            read_drive,
+            self_test_start,
+            self_test_abort,
+            set_native_strings,
+            get_autostart,
+            set_autostart
         ])
         .run(tauri::generate_context!())
         .expect("error while running DirtyDisk");

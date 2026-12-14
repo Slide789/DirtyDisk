@@ -9,6 +9,14 @@
     "allow-get-settings",
     "allow-set-settings",
     "allow-export-raw",
-    "allow-history"
+    "allow-history",
+    "allow-read-drive",
+    "allow-self-test-start",
+    "allow-self-test-abort",
+    "allow-set-native-strings",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

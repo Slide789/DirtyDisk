@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Tray icon in the colour of the worst drive status, with Open, Rescan and Quit. Closing the window can keep the app running in the tray (on by default).
+- Background checks at an adjustable interval (default 10 minutes).
+- Notifications when a drive's status gets worse, new pending or reallocated sectors or media errors appear, or a drive gets too hot. Temperature notifications wait three hours before repeating.
+- Start with Windows through a Task Scheduler task with the highest privileges, so there is no UAC prompt at logon. The app then starts in the tray.
+- Self-tests: short and extended for SATA, and for NVMe drives that support the Device Self-test command. Progress, abort, a warning before the extended test and the drive's own test log.
+- A second start of the app brings the running window to the front.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -28,5 +39,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Settings for language, °C/°F and refresh interval; an about dialog with the licenses.
 - Demo mode (`--demo`) with five invented drives, also used by the browser preview.
 
+[0.3.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.1.0
