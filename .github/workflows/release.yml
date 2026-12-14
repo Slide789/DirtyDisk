@@ -137,7 +137,6 @@ jobs:
         shell: bash
         env:
           TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
           if git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
@@ -146,15 +145,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           target="$SHA"
-          if [ "$SHA" != "$HEAD_SHA" ]; then
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin main
+          main=$(git rev-parse FETCH_HEAD)
+          if [ "$(git rev-parse "$SHA:.github")" != "$(git rev-parse "$main:.github")" ]; then
             # GitHub refuses a tag from the workflow token when the tagged
-            # commit's workflow files differ from the current ones. For an
-            # older version, tag a commit on top of it that only carries
-            # today's .github folder; the app code stays exactly as built.
-            git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "$HEAD_SHA"
+            # commit's workflow files differ from the current ones on main.
+            # Tag a commit on top of the version that only carries main's
+            # .github folder; the app code stays exactly as built.
             git rm -rq --cached .github
             rm -rf .github
-            git checkout FETCH_HEAD -- .github
+            git checkout "$main" -- .github
             git add .github
             git commit -qm "chore(release): $TAG with current CI files"
             target=$(git rev-parse HEAD)
