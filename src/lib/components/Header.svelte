@@ -1,6 +1,7 @@
 <script lang="ts">
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Settings from '@lucide/svelte/icons/settings';
+  import FileText from '@lucide/svelte/icons/file-text';
   import Logo from './Logo.svelte';
   import { app, scan } from '../state.svelte';
   import { t } from '../i18n/index.svelte';
@@ -16,6 +17,15 @@
   <button class="rescan" onclick={() => scan()} disabled={app.scanning} aria-busy={app.scanning}>
     <RefreshCw size={15} strokeWidth={2.25} class={app.scanning ? 'spin' : ''} aria-hidden="true" />
     <span>{app.scanning ? t('app.scanning') : t('app.rescan')}</span>
+  </button>
+  <button
+    class="icon"
+    onclick={() => (app.dialog = 'report')}
+    disabled={!app.report}
+    aria-label={t('report.open')}
+    title={t('report.open')}
+  >
+    <FileText size={17} aria-hidden="true" />
   </button>
   <button class="icon" onclick={() => (app.dialog = 'settings')} aria-label={t('app.settings')} title={t('app.settings')}>
     <Settings size={17} aria-hidden="true" />

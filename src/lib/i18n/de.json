@@ -825,5 +825,66 @@
       "aborted_sanitize": "Durch Sanitize abgebrochen",
       "other": "Sonstiges Ergebnis"
     }
+  },
+  "report": {
+    "open": "Bericht exportieren",
+    "dialogTitle": "BERICHT",
+    "title": "Laufwerksbericht",
+    "format": "Format",
+    "formats": {
+      "html": "HTML",
+      "text": "Forum-Text",
+      "json": "JSON"
+    },
+    "hints": {
+      "html": "Eine einzelne Datei, die jeder Browser öffnet. Lässt sich auch drucken.",
+      "text": "Text mit festen Spalten zum Einfügen in Foren oder Chats.",
+      "json": "Die ausgewerteten Daten zum Weiterverarbeiten."
+    },
+    "scope": "Umfang",
+    "scopes": {
+      "all": "Alle Laufwerke",
+      "one": "Nur ausgewähltes"
+    },
+    "preview": "Vorschau",
+    "save": "Speichern …",
+    "copy": "In Zwischenablage",
+    "copied": "In die Zwischenablage kopiert.",
+    "copyFailed": "Kopieren hat nicht geklappt. Text markieren und mit Strg+C kopieren.",
+    "saved": "Gespeichert: {path}",
+    "connection": "Anschluss",
+    "footer": "Erstellt mit DirtyDisk. Die Werte stammen von den Laufwerken selbst.",
+    "atHour": "bei Betriebsstunde {n}"
+  },
+  "forecast": {
+    "title": "Lebensdauer-Prognose",
+    "tooLittle": "Für eine Prognose braucht DirtyDisk mindestens 7 Tage Verlauf. Bisher sind es {days} Tage.",
+    "wearRate": "Abnutzung",
+    "writeRate": "Geschrieben",
+    "basis": "Grundlage",
+    "perMonth": "+{v} % pro Monat",
+    "perDay": "{v} pro Tag",
+    "days": "{n} Tage Verlauf",
+    "wearEnd": "100 % Abnutzung voraussichtlich",
+    "tbwEnd": "{tbw} TB geschrieben (TBW) voraussichtlich",
+    "range": "(frühestens {earliest}, spätestens {latest})",
+    "open": "offen",
+    "noWear": "Die Abnutzung hat sich im Verlauf nicht verändert. Ein Datum lässt sich so noch nicht schätzen.",
+    "tbwLabel": "Herstellerangabe TBW",
+    "tbwSave": "Übernehmen",
+    "tbwInvalid": "Bitte eine Zahl größer als 0 eingeben oder das Feld leeren.",
+    "note": "Eine grobe Hochrechnung: Sie geht davon aus, dass das Laufwerk weiter so genutzt wird wie bisher. Die Abnutzung meldet das Laufwerk nur in ganzen Prozent, deshalb ist die Spanne anfangs groß."
+  },
+  "cli": {
+    "usage": "dirtydisk-cli: Laufwerkszustand auf der Kommandozeile\n\nAufruf:\n  dirtydisk-cli list            Alle Laufwerke mit Status\n  dirtydisk-cli info <Nummer>   Details und SMART-Werte eines Laufwerks\n  dirtydisk-cli health          Kurzer Zustand aller Laufwerke\n\nOptionen:\n  --json        Ausgabe als JSON\n  --serial      Seriennummern zeigen (sonst maskiert)\n  --lang de|en  Sprache der Ausgabe\n  --demo        Erfundene Demo-Laufwerke statt der echten\n\nExit-Codes: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder keine Administratorrechte.\nBraucht eine Eingabeaufforderung mit Administratorrechten.",
+    "notElevated": "Ohne Administratorrechte lassen sich die SMART-Werte nicht lesen. Öffne die Eingabeaufforderung oder PowerShell mit „Als Administrator ausführen“ und starte den Befehl dort noch einmal.",
+    "noSuchDisk": "Laufwerk {n} gibt es nicht. „dirtydisk-cli list“ zeigt die Nummern.",
+    "colDisk": "NR",
+    "colLetters": "LW",
+    "colModel": "MODELL",
+    "colBus": "BUS",
+    "colCapacity": "GRÖSSE",
+    "colTemp": "TEMP",
+    "colStatus": "ZUSTAND"
   }
 }

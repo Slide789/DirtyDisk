@@ -120,7 +120,26 @@ export interface DriveReport {
   assessment: Assessment;
   selfTest: SelfTestInfo;
   trends: Reason[];
+  forecast: Forecast | null;
 }
+
+export interface Estimate {
+  expected: number;
+  earliest: number;
+  latest: number | null;
+}
+
+export type Forecast =
+  | { state: 'tooLittleData'; days: number }
+  | {
+      state: 'ready';
+      days: number;
+      wearPerMonth: number | null;
+      writesPerDay: number | null;
+      wearEnd: Estimate | null;
+      tbwEnd: Estimate | null;
+      tbwTb: number | null;
+    };
 
 export interface ScanReport {
   created: number;

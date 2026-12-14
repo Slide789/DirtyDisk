@@ -825,5 +825,66 @@
       "aborted_sanitize": "Aborted by sanitize",
       "other": "Other result"
     }
+  },
+  "report": {
+    "open": "Export report",
+    "dialogTitle": "REPORT",
+    "title": "Drive report",
+    "format": "Format",
+    "formats": {
+      "html": "HTML",
+      "text": "Forum text",
+      "json": "JSON"
+    },
+    "hints": {
+      "html": "A single file any browser opens. It also prints.",
+      "text": "Text with fixed columns to paste into forums or chats.",
+      "json": "The analysed data for further processing."
+    },
+    "scope": "Drives",
+    "scopes": {
+      "all": "All drives",
+      "one": "Selected only"
+    },
+    "preview": "Preview",
+    "save": "Save …",
+    "copy": "Copy to clipboard",
+    "copied": "Copied to the clipboard.",
+    "copyFailed": "Copying failed. Select the text and press Ctrl+C.",
+    "saved": "Saved: {path}",
+    "connection": "Connection",
+    "footer": "Created with DirtyDisk. The values come from the drives themselves.",
+    "atHour": "at power-on hour {n}"
+  },
+  "forecast": {
+    "title": "Lifetime forecast",
+    "tooLittle": "DirtyDisk needs at least 7 days of history for a forecast. So far it has {days} days.",
+    "wearRate": "Wear",
+    "writeRate": "Written",
+    "basis": "Based on",
+    "perMonth": "+{v} % per month",
+    "perDay": "{v} per day",
+    "days": "{n} days of history",
+    "wearEnd": "100 % wear expected",
+    "tbwEnd": "{tbw} TB written (TBW) expected",
+    "range": "(earliest {earliest}, latest {latest})",
+    "open": "open",
+    "noWear": "Wear did not change over the history, so there is no date to estimate yet.",
+    "tbwLabel": "Rated TBW",
+    "tbwSave": "Apply",
+    "tbwInvalid": "Enter a number above 0, or clear the field.",
+    "note": "A rough projection: it assumes the drive keeps being used the way it has been. Drives report wear in whole percent only, so the range starts out wide."
+  },
+  "cli": {
+    "usage": "dirtydisk-cli: drive health on the command line\n\nUsage:\n  dirtydisk-cli list            All drives with their status\n  dirtydisk-cli info <number>   Details and SMART values of one drive\n  dirtydisk-cli health          Short status of all drives\n\nOptions:\n  --json        Print JSON\n  --serial      Show serial numbers (masked otherwise)\n  --lang de|en  Output language\n  --demo        Invented demo drives instead of the real ones\n\nExit codes: 0 good, 1 caution, 2 bad, 3 error or no administrator rights.\nNeeds a terminal with administrator rights.",
+    "notElevated": "Reading SMART values needs administrator rights. Open Command Prompt or PowerShell with \"Run as administrator\" and run the command there again.",
+    "noSuchDisk": "There is no disk {n}. \"dirtydisk-cli list\" shows the numbers.",
+    "colDisk": "DISK",
+    "colLetters": "VOL",
+    "colModel": "MODEL",
+    "colBus": "BUS",
+    "colCapacity": "SIZE",
+    "colTemp": "TEMP",
+    "colStatus": "STATUS"
   }
 }

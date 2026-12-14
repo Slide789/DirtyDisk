@@ -46,9 +46,9 @@ jobs:
       - name: cargo fmt
         run: cargo fmt --all --check
       - name: cargo clippy
-        run: cargo clippy -p dirtydisk-core -p dirtydisk-win --all-targets --features dirtydisk-core/history -- -D warnings
+        run: cargo clippy -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli --all-targets --features dirtydisk-core/history -- -D warnings
       - name: cargo test
-        run: cargo test -p dirtydisk-core -p dirtydisk-win --features dirtydisk-core/history
+        run: cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli --features dirtydisk-core/history
       - name: svelte-check
         run: npm run check
       - name: Frontend build
@@ -82,11 +82,13 @@ jobs:
       - name: cargo clippy (all crates, Windows code included)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: cargo test
-        run: cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk --features dirtydisk-core/history
+        run: cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli -p dirtydisk --features dirtydisk-core/history
       - name: Release build
-        run: cargo build --release -p dirtydisk
+        run: cargo build --release -p dirtydisk -p dirtydisk-cli
       - uses: actions/upload-artifact@v4
         with:
           name: dirtydisk-windows
-          path: target/release/dirtydisk.exe
+          path: |
+            target/release/dirtydisk.exe
+            target/release/dirtydisk-cli.exe
           retention-days: 7

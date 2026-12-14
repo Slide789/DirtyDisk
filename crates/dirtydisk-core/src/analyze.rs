@@ -284,6 +284,7 @@ pub fn analyze(raw: &RawDrive) -> DriveReport {
         summary,
         assessment,
         trends: Vec::new(),
+        forecast: None,
         self_test,
     }
 }

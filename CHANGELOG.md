@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-14
+
+### Added
+
+- Report export as a standalone HTML page in the app's look (with print styles), as JSON or as plain text for forums. Serial numbers are masked unless you untick the box. The text version can go straight to the clipboard.
+- `dirtydisk-cli.exe` with `list`, `info <disk>` and `health`, text or `--json` output, German and English from the same language files as the app. It runs with the caller's rights and exits with code 3 and a clear message when administrator rights are missing. Exit codes 0, 1 and 2 follow the worst drive status.
+- Lifetime forecast for SSDs from at least 7 days of history: a linear fit over the wear and the write rate, with the expected month for 100 % wear and a range that accounts for the whole-percent steps drives report. An optional TBW rating per drive adds a second estimate.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -39,6 +47,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Settings for language, °C/°F and refresh interval; an about dialog with the licenses.
 - Demo mode (`--demo`) with five invented drives, also used by the browser preview.
 
+[0.4.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.1.0

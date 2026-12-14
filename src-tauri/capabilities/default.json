@@ -16,6 +16,8 @@
     "allow-set-native-strings",
     "allow-get-autostart",
     "allow-set-autostart",
+    "allow-set-tbw",
+    "allow-save-report",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

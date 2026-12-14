@@ -2,7 +2,8 @@
 //! notifications and tray updates that follow each scan.
 
 use crate::{strings, tray, AppState, CmdError};
-use dirtydisk_core::model::{Health, ScanReport};
+use dirtydisk_core::forecast::forecast;
+use dirtydisk_core::model::{Health, Media, ScanReport};
 use dirtydisk_core::notify::{self, Event};
 use dirtydisk_core::{analyze_scan, trend::trends};
 use dirtydisk_win::now_unix;
@@ -60,6 +61,7 @@ fn seed_demo(h: &mut dirtydisk_core::history::HistoryStore, report: &ScanReport,
             continue;
         }
         let _ = h.ensure_drive(&d.identity, &d.model, now);
+        let _ = h.set_tbw(&d.identity, dirtydisk_win::demo_history::demo_tbw(d));
         let series = dirtydisk_win::demo_history::demo_series(d, now);
         for s in series.iter().take(series.len().saturating_sub(1)) {
             let _ = h.insert(&d.identity, s);
@@ -87,6 +89,12 @@ fn apply_history(state: &AppState, report: &mut ScanReport, day_start: Option<i6
         }
         let since = day_start.unwrap_or(now - 86_400);
         d.summary.temperature_max_today_c = h.max_temperature(&d.identity, since).ok().flatten();
+        if d.media == Media::Ssd && !d.smart_unavailable() {
+            if let Ok(all) = h.series(&d.identity, 0) {
+                let tbw = h.tbw(&d.identity).ok().flatten();
+                d.forecast = Some(forecast(&all, now, tbw));
+            }
+        }
     }
 }
 

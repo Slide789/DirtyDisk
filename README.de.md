@@ -18,6 +18,9 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 - Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird.
 - Auf Wunsch Start mit Windows, direkt in den Infobereich.
 - Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks.
+- Eine Lebensdauer-Prognose für SSDs aus dem Verlauf: wann die Abnutzung 100 % erreicht und, wenn du die TBW-Angabe einträgst, wann diese erreicht ist.
+- Berichte als eigenständige HTML-Seite (druckbar), als JSON oder als Text für Foren, mit maskierten Seriennummern.
+- `dirtydisk-cli.exe` für Skripte und die Kommandozeile.
 - USB-Laufwerke hinter einer SAT-Bridge. NVMe-Gehäuse mit ASMedia- oder Realtek-Bridge lassen sich in den Einstellungen einschalten (experimentell).
 - Export der Rohdaten als JSON, auf Wunsch mit maskierten Seriennummern, für Fehlerberichte.
 - Deutsch und Englisch, automatisch nach der Windows-Sprache und in den Einstellungen umschaltbar.
@@ -25,10 +28,14 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 | Laufwerk mit schwebenden Sektoren | SSD unter der Schwelle, mit Details |
 | --- | --- |
 | ![HDD mit Status Vorsicht](docs/screenshots/hdd-caution-de.png) | ![SSD mit Status Schlecht](docs/screenshots/ssd-bad-details-de.png) |
+| **Verlauf der Sektorzähler** | **Lebensdauer-Prognose** |
+| ![Diagramm umgelagerter und schwebender Sektoren](docs/screenshots/history-sectors-de.png) | ![Prognose für eine NVMe-SSD](docs/screenshots/forecast-de.png) |
+| **Selbsttest** | **HTML-Bericht** |
+| ![Laufender Kurztest](docs/screenshots/selftest-running-de.png) | ![Exportierter HTML-Bericht](docs/screenshots/report-html-de.png) |
 
 ## Download
 
-Den Installer (`DirtyDisk_<version>_x64-setup.exe`) oder die portable exe gibt es auf der [Release-Seite](https://github.com/Slide789/DirtyDisk/releases). Die Prüfsummen stehen in `SHA256SUMS.txt`.
+Den Installer (`DirtyDisk_<version>_x64-setup.exe`), die portable exe oder das Kommandozeilen-Tool (`dirtydisk-cli.exe`) gibt es auf der [Release-Seite](https://github.com/Slide789/DirtyDisk/releases). Die Prüfsummen stehen in `SHA256SUMS.txt`.
 
 Alle Releases sind als Pre-Release markiert, bis sie auf echter Hardware getestet sind.
 
@@ -87,6 +94,26 @@ Die erste Prüfung nach dem Start hält nur den aktuellen Stand fest. Benachrich
 
 DirtyDisk speichert den Verlauf in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite). Ändert sich ein SMART-Wert, kommt ein Messpunkt dazu, sonst höchstens einer pro Stunde, solange die App läuft. Wer neu anfangen will, löscht die Datei.
 
+## Kommandozeile
+
+`dirtydisk-cli.exe` liest dieselben Daten wie die App. Es braucht eine Eingabeaufforderung mit Administratorrechten. Fehlen die Rechte, sagt es das und endet mit Code 3.
+
+```
+dirtydisk-cli list              alle Laufwerke mit Status
+dirtydisk-cli info 0            Details und SMART-Werte von Laufwerk 0
+dirtydisk-cli health            kurzer Zustand aller Laufwerke
+dirtydisk-cli health --json     dasselbe als JSON
+```
+
+Optionen: `--json`, `--serial` (Seriennummern zeigen, sonst maskiert), `--lang de|en`, `--demo`.
+
+Exit-Codes: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder fehlende Administratorrechte. Ein Laufwerk ohne SMART-Daten zählt als gut. So lässt sich eine geplante Prüfung einfach bauen:
+
+```
+dirtydisk-cli health
+if %errorlevel% geq 1 echo Laufwerke pruefen!
+```
+
 ## Datenschutz
 
 DirtyDisk arbeitet komplett offline. Es baut keine Netzwerkverbindungen auf, sammelt keine Telemetrie und sucht nicht nach Updates. Die Einstellungen liegen in `%APPDATA%\DirtyDisk\settings.json`.
@@ -105,7 +132,7 @@ npm run tauri build        # Installer in target/release/bundle/nsis
 Die Auswertung ist plattformunabhängig und auf jedem Betriebssystem testbar:
 
 ```
-cargo test -p dirtydisk-core -p dirtydisk-win
+cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli --features dirtydisk-core/history
 ```
 
 Die Oberfläche läuft auch im normalen Browser mit Demo-Daten. So entstehen die Screenshots:
@@ -119,7 +146,8 @@ npm run build && npm run screenshots
 
 - `crates/dirtydisk-core`: Parser (ATA IDENTIFY, SMART-Daten und -Schwellen, Gerätestatistik, NVMe Identify und Health-Log), Attributtabelle, Bewertung. Kein Windows-Code.
 - `crates/dirtydisk-win`: der Trait `DiskBackend`, das Windows-Backend mit IOCTLs und das Demo-Backend.
-- `src-tauri`: die Desktop-App.
+- `crates/dirtydisk-cli`: das Kommandozeilen-Tool.
+- `src-tauri`: die Desktop-App (Infobereich, Überwachung, Autostart, Benachrichtigungen).
 - `src`: das Svelte-Frontend mit den Übersetzungen `de.json` und `en.json`.
 - `fixtures`: Rohdaten-Exporte für die Tests.
 

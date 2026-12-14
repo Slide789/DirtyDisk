@@ -363,6 +363,9 @@ pub struct DriveReport {
     /// Changes since about a day ago, filled in from the history by the app.
     #[serde(default)]
     pub trends: Vec<Reason>,
+    /// SSD lifetime forecast, filled in from the history by the app.
+    #[serde(default)]
+    pub forecast: Option<crate::forecast::Forecast>,
     pub self_test: SelfTestInfo,
 }
 

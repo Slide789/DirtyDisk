@@ -175,6 +175,56 @@ fn set_native_strings(app: tauri::AppHandle, strings: HashMap<String, String>) {
     tray::relabel(&app);
 }
 
+/// Endurance rating in TB written, entered by the user for one drive.
+#[tauri::command]
+fn set_tbw(
+    state: State<'_, AppState>,
+    identity: String,
+    tbw_tb: Option<f64>,
+) -> Result<(), CmdError> {
+    let tbw = tbw_tb.filter(|t| t.is_finite() && *t > 0.0 && *t < 1e6);
+    let guard = state
+        .history
+        .lock()
+        .map_err(|e| CmdError::new("internal", e))?;
+    let h = guard
+        .as_ref()
+        .ok_or_else(|| CmdError::new("noHistory", ""))?;
+    h.set_tbw(&identity, tbw)
+        .map_err(|e| CmdError::new("io", e))
+}
+
+/// Saves a report the window built (HTML, JSON or text) where the user
+/// chooses. Returns the path, or `None` if cancelled.
+#[tauri::command]
+async fn save_report(
+    app: tauri::AppHandle,
+    file_name: String,
+    content: String,
+) -> Result<Option<String>, CmdError> {
+    let ext = match file_name.rsplit('.').next() {
+        Some("html") => ("HTML", "html"),
+        Some("json") => ("JSON", "json"),
+        _ => ("Text", "txt"),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(path) = app
+            .dialog()
+            .file()
+            .set_file_name(&file_name)
+            .add_filter(ext.0, &[ext.1])
+            .blocking_save_file()
+        else {
+            return Ok(None);
+        };
+        let path = path.into_path().map_err(|e| CmdError::new("io", e))?;
+        std::fs::write(&path, content).map_err(|e| CmdError::new("io", e))?;
+        Ok(Some(path.display().to_string()))
+    })
+    .await
+    .map_err(|e| CmdError::new("internal", e))?
+}
+
 #[tauri::command]
 fn get_autostart(state: State<'_, AppState>) -> bool {
     if state.demo {
@@ -331,7 +381,9 @@ pub fn run() {
             self_test_abort,
             set_native_strings,
             get_autostart,
-            set_autostart
+            set_autostart,
+            set_tbw,
+            save_report
         ])
         .run(tauri::generate_context!())
         .expect("error while running DirtyDisk");

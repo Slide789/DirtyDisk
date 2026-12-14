@@ -7,6 +7,7 @@
   import SmartTable from './SmartTable.svelte';
   import HistoryPanel from './HistoryPanel.svelte';
   import SelfTestPanel from './SelfTestPanel.svelte';
+  import ForecastCard from './ForecastCard.svelte';
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { bytes, driveLine, maskSerial } from '../format';
@@ -57,6 +58,10 @@
 
   {#if drive.smart.state === 'available'}
     <HistoryPanel {drive} />
+  {/if}
+
+  {#if drive.media === 'ssd'}
+    <ForecastCard {drive} />
   {/if}
 
   {#if drive.smart.state === 'available'}
