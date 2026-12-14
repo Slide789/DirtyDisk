@@ -1,0 +1,49 @@
+name: Release probe
+
+# Temporary: finds out which way of creating tags and releases the
+# workflow token may use in this repository. Cleans up after itself.
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-probe.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create and delete a tag through the git refs API
+        continue-on-error: true
+        run: |
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/probe-$GITHUB_RUN_ID" -f sha="$GITHUB_SHA"
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/probe-$GITHUB_RUN_ID"
+      - name: Create and delete a draft release on an existing commit
+        continue-on-error: true
+        run: |
+          id=$(gh api "repos/$GH_REPO/releases" -f tag_name="probe-r-$GITHUB_RUN_ID" -f target_commitish="$GITHUB_SHA" -F draft=true --jq .id)
+          echo "draft release id $id"
+          gh api -X DELETE "repos/$GH_REPO/releases/$id"
+      - name: Create and delete a draft release with target main
+        continue-on-error: true
+        run: |
+          id=$(gh api "repos/$GH_REPO/releases" -f tag_name="probe-m-$GITHUB_RUN_ID" -f target_commitish=main -F draft=true --jq .id)
+          echo "draft release id $id"
+          gh api -X DELETE "repos/$GH_REPO/releases/$id"
+      - name: Push a tag with git
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git tag "probe-g-$GITHUB_RUN_ID" FETCH_HEAD
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" push origin "probe-g-$GITHUB_RUN_ID"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" push origin ":refs/tags/probe-g-$GITHUB_RUN_ID"
