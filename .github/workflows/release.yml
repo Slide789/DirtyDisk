@@ -48,9 +48,6 @@ jobs:
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "$tag: already released"; return
             fi
-            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
-              echo "$tag: tag exists without a release, skipping"; return
-            fi
             local green
             green=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$sha&status=success&per_page=100" \
               --jq '[.workflow_runs[] | select(.name == "CI")] | length')
@@ -136,11 +133,40 @@ jobs:
           Get-Content SHA256SUMS.txt
           Pop-Location
 
-      - name: Create tag and pre-release
+      - name: Create the tag
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          if git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          target="$SHA"
+          if [ "$SHA" != "$HEAD_SHA" ]; then
+            # GitHub refuses a tag from the workflow token when the tagged
+            # commit's workflow files differ from the current ones. For an
+            # older version, tag a commit on top of it that only carries
+            # today's .github folder; the app code stays exactly as built.
+            git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "$HEAD_SHA"
+            git rm -rq --cached .github
+            rm -rf .github
+            git checkout FETCH_HEAD -- .github
+            git add .github
+            git commit -qm "chore(release): $TAG with current CI files"
+            target=$(git rev-parse HEAD)
+          fi
+          git tag "$TAG" "$target"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" push origin "refs/tags/$TAG"
+
+      - name: Create pre-release
         shell: pwsh
         run: |
           $v = $env:TAG.TrimStart('v')
-          gh release create $env:TAG --target $env:SHA --prerelease `
+          gh release create $env:TAG --verify-tag --prerelease `
             --title "DirtyDisk $v" `
             --notes-file "docs/release-notes/$($env:TAG).md" `
             (Get-ChildItem out -File | ForEach-Object { $_.FullName })
