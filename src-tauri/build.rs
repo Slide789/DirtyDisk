@@ -8,6 +8,12 @@ fn main() {
         "set_settings",
         "export_raw",
         "history",
+        "read_drive",
+        "self_test_start",
+        "self_test_abort",
+        "set_native_strings",
+        "get_autostart",
+        "set_autostart",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

@@ -141,6 +141,9 @@ export interface Settings {
   temperatureUnit: 'c' | 'f';
   refreshSeconds: number;
   usbNvmeBridges: boolean;
+  closeToTray: boolean;
+  monitorMinutes: number;
+  notifications: boolean;
 }
 
 export interface CmdError {

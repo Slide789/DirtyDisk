@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-self-test-abort"
+description = "Enables the self_test_abort command without any pre-configured scope."
+commands.allow = ["self_test_abort"]
+
+[[permission]]
+identifier = "deny-self-test-abort"
+description = "Denies the self_test_abort command without any pre-configured scope."
+commands.deny = ["self_test_abort"]

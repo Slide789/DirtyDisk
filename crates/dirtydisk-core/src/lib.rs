@@ -14,6 +14,7 @@ pub mod bytes;
 pub mod history;
 pub mod mask;
 pub mod model;
+pub mod notify;
 pub mod nvme;
 pub mod synth;
 pub mod trend;

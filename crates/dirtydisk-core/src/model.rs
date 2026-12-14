@@ -318,7 +318,7 @@ pub struct SelfTestInfo {
     pub protocol: Option<String>,
     pub short_minutes: Option<u32>,
     pub extended_minutes: Option<u32>,
-    /// Remaining percent of a running test.
+    /// A running test and how far it got (percent done).
     pub running: Option<RunningTest>,
     pub last_status: Option<String>,
     pub log: Vec<SelfTestEntry>,

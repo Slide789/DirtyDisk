@@ -82,7 +82,7 @@ jobs:
       - name: cargo clippy (all crates, Windows code included)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: cargo test
-        run: cargo test -p dirtydisk-core -p dirtydisk-win --features dirtydisk-core/history
+        run: cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk --features dirtydisk-core/history
       - name: Release build
         run: cargo build --release -p dirtydisk
       - uses: actions/upload-artifact@v4

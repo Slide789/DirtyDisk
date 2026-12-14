@@ -1,7 +1,7 @@
 // One interface, two implementations: the Tauri commands, or a mock that
 // serves the demo data when the UI runs in a normal browser.
 
-import type { AppInfo, ScanReport, Settings, Snapshot } from './types';
+import type { AppInfo, DriveReport, ScanReport, Settings, Snapshot } from './types';
 
 export interface Api {
   appInfo(): Promise<AppInfo>;
@@ -11,6 +11,15 @@ export interface Api {
   getSettings(): Promise<Settings>;
   setSettings(s: Settings): Promise<Settings>;
   exportRaw(mask: boolean): Promise<string | null>;
+  readDrive(diskNumber: number): Promise<DriveReport>;
+  selfTestStart(diskNumber: number, kind: 'short' | 'extended'): Promise<void>;
+  selfTestAbort(diskNumber: number): Promise<void>;
+  /** Translated texts for the tray menu and notifications. */
+  setNativeStrings(strings: Record<string, string>): Promise<void>;
+  getAutostart(): Promise<boolean>;
+  setAutostart(enabled: boolean): Promise<boolean>;
+  /** Scans the background monitor made on its own. */
+  onReport(cb: (r: ScanReport) => void): Promise<void>;
 }
 
 export const isTauri = (): boolean =>
@@ -38,6 +47,28 @@ class TauriApi implements Api {
   }
   exportRaw(mask: boolean) {
     return this.call<string | null>('export_raw', { mask });
+  }
+  readDrive(diskNumber: number) {
+    return this.call<DriveReport>('read_drive', { diskNumber });
+  }
+  selfTestStart(diskNumber: number, kind: 'short' | 'extended') {
+    return this.call<void>('self_test_start', { diskNumber, kind });
+  }
+  selfTestAbort(diskNumber: number) {
+    return this.call<void>('self_test_abort', { diskNumber });
+  }
+  setNativeStrings(strings: Record<string, string>) {
+    return this.call<void>('set_native_strings', { strings });
+  }
+  getAutostart() {
+    return this.call<boolean>('get_autostart');
+  }
+  setAutostart(enabled: boolean) {
+    return this.call<boolean>('set_autostart', { enabled });
+  }
+  async onReport(cb: (r: ScanReport) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<ScanReport>('report', (e) => cb(e.payload));
   }
 }
 

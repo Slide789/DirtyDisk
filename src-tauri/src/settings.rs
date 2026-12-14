@@ -14,6 +14,12 @@ pub struct Settings {
     pub refresh_seconds: u32,
     /// Experimental: query known NVMe-to-USB bridges.
     pub usb_nvme_bridges: bool,
+    /// Closing the window hides it in the tray instead of quitting.
+    pub close_to_tray: bool,
+    /// Background check interval in minutes (0 = off).
+    pub monitor_minutes: u32,
+    /// Desktop notifications for new problems.
+    pub notifications: bool,
 }
 
 impl Default for Settings {
@@ -23,6 +29,9 @@ impl Default for Settings {
             temperature_unit: "c".into(),
             refresh_seconds: 60,
             usb_nvme_bridges: false,
+            close_to_tray: true,
+            monitor_minutes: 10,
+            notifications: true,
         }
     }
 }
@@ -38,6 +47,9 @@ impl Settings {
         }
         if self.refresh_seconds != 0 {
             self.refresh_seconds = self.refresh_seconds.clamp(15, 3600);
+        }
+        if self.monitor_minutes != 0 {
+            self.monitor_minutes = self.monitor_minutes.clamp(1, 1440);
         }
         self
     }
@@ -100,12 +112,18 @@ mod tests {
             temperature_unit: "k".into(),
             refresh_seconds: 1,
             usb_nvme_bridges: true,
+            close_to_tray: false,
+            monitor_minutes: 99_999,
+            notifications: true,
         }
         .sanitized();
+        assert_eq!(s.monitor_minutes, 1440);
         assert_eq!(s.language, "auto");
         assert_eq!(s.temperature_unit, "c");
         assert_eq!(s.refresh_seconds, 15);
         let s: Settings = serde_json::from_str("{\"language\":\"de\"}").unwrap();
         assert_eq!(s.refresh_seconds, 60);
+        assert_eq!(s.monitor_minutes, 10);
+        assert!(s.close_to_tray);
     }
 }

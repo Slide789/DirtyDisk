@@ -15,6 +15,9 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 - Scans laufen im Hintergrund, das Fenster aktualisiert sich alle 60 Sekunden, solange es sichtbar ist.
 - Ein lokaler Verlauf von Temperatur, Abnutzung, Sektorzählern und geschriebenen Daten, mit Diagrammen für 24 Stunden, 7 Tage, 30 Tage oder alles.
 - Hinweise, wenn sich seit gestern etwas verändert hat, etwa neue schwebende Sektoren.
+- Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird.
+- Auf Wunsch Start mit Windows, direkt in den Infobereich.
+- Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks.
 - USB-Laufwerke hinter einer SAT-Bridge. NVMe-Gehäuse mit ASMedia- oder Realtek-Bridge lassen sich in den Einstellungen einschalten (experimentell).
 - Export der Rohdaten als JSON, auf Wunsch mit maskierten Seriennummern, für Fehlerberichte.
 - Deutsch und Englisch, automatisch nach der Windows-Sprache und in den Einstellungen umschaltbar.
@@ -67,6 +70,18 @@ Windows lässt ATA- und NVMe-Befehle an ein Laufwerk nur von Programmen mit Admi
 - Keine Daten: Das Laufwerk oder sein Controller liefert keine SMART-Daten.
 
 Den Prozentwert gibt es nur bei SSDs: 100 minus die Abnutzung, die das Laufwerk meldet.
+
+### Schreibt DirtyDisk etwas auf meine Laufwerke?
+
+Nein. Es schickt nur lesende Befehle. Einzige Ausnahme ist der Selbsttest, und auch der nur, wenn du ihn anklickst. Ein Selbsttest verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
+
+### Wie funktioniert der Start mit Windows?
+
+DirtyDisk legt in der Windows-Aufgabenplanung eine Aufgabe „DirtyDisk Autostart“ an. Sie läuft bei deiner Anmeldung mit höchsten Rechten, deshalb kommt keine Rückfrage zu Administratorrechten, und startet die App im Infobereich. Wer die Option abschaltet, löscht die Aufgabe wieder.
+
+### Warum kommt keine Benachrichtigung zu Problemen, die schon vorher da waren?
+
+Die erste Prüfung nach dem Start hält nur den aktuellen Stand fest. Benachrichtigungen gibt es für Veränderungen danach, damit ein alter schwebender Sektor nicht bei jeder Anmeldung aufpoppt. Das Fenster zeigt immer den vollständigen Zustand.
 
 ## Verlauf
 
