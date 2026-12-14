@@ -1,18 +1,90 @@
 name: Release
 
+# Runs after CI finished successfully on main. It releases the version in
+# package.json when no release exists for it yet (and release notes are
+# there), plus any tag pinned in .github/release-pins.txt. The tag is created
+# here together with the release, so only commits with green CI get one.
+
 on:
-  push:
-    tags: ['v*']
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: windows-latest
+  plan:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "${HEAD_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Find versions to release
+        id: plan
+        run: |
+          targets='[]'
+          add() {
+            local tag=$1 sha=$2
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag: already released"; return
+            fi
+            local green
+            green=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$sha&status=success&per_page=100" \
+              --jq '[.workflow_runs[] | select(.name == "CI")] | length')
+            if [ "$green" -eq 0 ]; then
+              echo "$tag: no successful CI run for $sha"; return
+            fi
+            echo "$tag: release from $sha"
+            targets=$(jq -c --arg t "$tag" --arg s "$sha" '. + [{tag: $t, sha: $s}]' <<<"$targets")
+          }
+          if [ -f .github/release-pins.txt ]; then
+            while read -r tag sha _; do
+              case "$tag" in ''|'#'*) continue ;; esac
+              add "$tag" "$sha"
+            done < .github/release-pins.txt
+          fi
+          version=$(jq -r .version package.json)
+          if [ -f "docs/release-notes/v$version.md" ]; then
+            add "v$version" "$HEAD_SHA"
+          else
+            echo "v$version: no release notes, not a release"
+          fi
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.targets != '[]' && needs.plan.outputs.targets != ''
+    runs-on: windows-latest
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ matrix.target.tag }}
+      SHA: ${{ matrix.target.sha }}
     steps:
       - name: Checkout (SHA-256 repository)
         shell: bash
@@ -23,7 +95,7 @@ jobs:
           git config core.autocrlf false
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
           AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
-          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "${SHA}"
           git checkout -q --detach FETCH_HEAD
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -60,6 +132,35 @@ jobs:
           } | Set-Content -Encoding ascii SHA256SUMS.txt
           Get-Content SHA256SUMS.txt
           Pop-Location
+
+      - name: Create the tag
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          if git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          target="$SHA"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin main
+          main=$(git rev-parse FETCH_HEAD)
+          if [ "$(git rev-parse "$SHA:.github")" != "$(git rev-parse "$main:.github")" ]; then
+            # GitHub refuses a tag from the workflow token when the tagged
+            # commit's workflow files differ from the current ones on main.
+            # Tag a commit on top of the version that only carries main's
+            # .github folder; the app code stays exactly as built.
+            git rm -rq --cached .github
+            rm -rf .github
+            git checkout "$main" -- .github
+            git add .github
+            git commit -qm "chore(release): $TAG with current CI files"
+            target=$(git rev-parse HEAD)
+          fi
+          git tag "$TAG" "$target"
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" push origin "refs/tags/$TAG"
 
       - name: Create pre-release
         shell: pwsh
