@@ -10,6 +10,7 @@ pub mod assess;
 pub mod ata;
 pub mod attrdb;
 pub mod bytes;
+pub mod forecast;
 #[cfg(feature = "history")]
 pub mod history;
 pub mod mask;

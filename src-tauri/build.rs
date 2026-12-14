@@ -14,6 +14,8 @@ fn main() {
         "set_native_strings",
         "get_autostart",
         "set_autostart",
+        "set_tbw",
+        "save_report",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

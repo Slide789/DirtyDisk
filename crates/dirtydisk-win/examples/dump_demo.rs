@@ -3,9 +3,11 @@
 //! `npm run mock` writes it to src/lib/mock/demo.json.
 
 use dirtydisk_core::analyze_scan;
+use dirtydisk_core::forecast::forecast;
+use dirtydisk_core::model::Media;
 use dirtydisk_core::trend::trends;
 use dirtydisk_win::demo::DemoBackend;
-use dirtydisk_win::demo_history::demo_series;
+use dirtydisk_win::demo_history::{demo_series, demo_tbw};
 use dirtydisk_win::DiskBackend;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -27,6 +29,9 @@ fn main() {
             .filter(|s| s.ts > -12 * 3600)
             .filter_map(|s| s.temperature)
             .max();
+        if d.media == Media::Ssd {
+            d.forecast = Some(forecast(&series, 0, demo_tbw(d)));
+        }
         history.insert(d.identity.clone(), series);
     }
     let out = json!({ "scan": report, "history": history });

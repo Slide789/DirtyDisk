@@ -102,6 +102,11 @@ pub fn demo_series(d: &DriveReport, now: i64) -> Vec<Snapshot> {
     out
 }
 
+/// Endurance rating entered for a demo drive (TB written), if any.
+pub fn demo_tbw(d: &DriveReport) -> Option<f64> {
+    (d.disk_number == 0).then_some(600.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

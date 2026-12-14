@@ -18,6 +18,9 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 - A tray icon in the colour of the worst drive, background checks every 10 minutes (adjustable) and notifications when a status gets worse, new bad sectors appear or a drive runs too hot.
 - Optional start with Windows, straight to the tray.
 - Short and extended self-tests with progress, abort and the drive's own test log.
+- A lifetime forecast for SSDs from the history: when the wear will reach 100 %, and when the rated TBW is reached if you enter it.
+- Reports as a standalone HTML page (printable), JSON or plain text for forums, with masked serial numbers.
+- `dirtydisk-cli.exe` for scripts and terminals.
 - USB drives behind a SAT bridge. NVMe enclosures with an ASMedia or Realtek bridge can be enabled in the settings (experimental).
 - Raw data export as JSON, with serial numbers masked if you want, for bug reports.
 - German and English, picked from the Windows language and switchable in the settings.
@@ -25,10 +28,14 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 | Drive with pending sectors | SSD below its threshold, with details |
 | --- | --- |
 | ![HDD with caution status](docs/screenshots/hdd-caution-de.png) | ![SSD with bad status](docs/screenshots/ssd-bad-details-de.png) |
+| **History of sector counts** | **Lifetime forecast** |
+| ![Chart of reallocated and pending sectors](docs/screenshots/history-sectors-de.png) | ![Forecast for an NVMe SSD](docs/screenshots/forecast-de.png) |
+| **Self-test** | **HTML report** |
+| ![Short self-test running](docs/screenshots/selftest-running-de.png) | ![Exported HTML report](docs/screenshots/report-html-de.png) |
 
 ## Download
 
-Get the installer (`DirtyDisk_<version>_x64-setup.exe`) or the portable exe from the [releases page](https://github.com/Slide789/DirtyDisk/releases). `SHA256SUMS.txt` lists the checksums.
+Get the installer (`DirtyDisk_<version>_x64-setup.exe`), the portable exe or the command line tool (`dirtydisk-cli.exe`) from the [releases page](https://github.com/Slide789/DirtyDisk/releases). `SHA256SUMS.txt` lists the checksums.
 
 All releases are marked as pre-releases until they have been tested on real hardware.
 
@@ -87,6 +94,26 @@ The first check after the start only records the current state. Notifications ar
 
 DirtyDisk keeps the history in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite). It stores a data point whenever a SMART value changes and otherwise at most one per hour while the app runs. Delete the file to start over.
 
+## Command line
+
+`dirtydisk-cli.exe` reads the same data as the app. It needs a terminal with administrator rights; without them it says so and exits with code 3.
+
+```
+dirtydisk-cli list              all drives with their status
+dirtydisk-cli info 0            details and SMART values of disk 0
+dirtydisk-cli health            short status of all drives
+dirtydisk-cli health --json     the same as JSON
+```
+
+Options: `--json`, `--serial` (show serial numbers, masked otherwise), `--lang de|en`, `--demo`.
+
+Exit codes: 0 good, 1 caution, 2 bad, 3 error or missing administrator rights. A drive without SMART data counts as good. That makes a scheduled check simple:
+
+```
+dirtydisk-cli health
+if %errorlevel% geq 1 echo Check your drives!
+```
+
 ## Privacy
 
 DirtyDisk works fully offline. It opens no network connections, has no telemetry and does not check for updates. Settings live in `%APPDATA%\DirtyDisk\settings.json`.
@@ -105,7 +132,7 @@ npm run tauri build        # installer in target/release/bundle/nsis
 The analysis is platform independent and fully tested on any OS:
 
 ```
-cargo test -p dirtydisk-core -p dirtydisk-win
+cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli --features dirtydisk-core/history
 ```
 
 The UI also runs in a normal browser with demo data, which is how the screenshots are made:
@@ -119,7 +146,8 @@ npm run build && npm run screenshots
 
 - `crates/dirtydisk-core`: parsers (ATA IDENTIFY, SMART data and thresholds, device statistics, NVMe identify and health log), attribute table, health rating. No Windows code.
 - `crates/dirtydisk-win`: the `DiskBackend` trait, the Windows IOCTL backend and the demo backend.
-- `src-tauri`: the desktop app.
+- `crates/dirtydisk-cli`: the command line tool.
+- `src-tauri`: the desktop app (tray, monitor, autostart, notifications).
 - `src`: the Svelte frontend, including the `de.json` and `en.json` translations.
 - `fixtures`: raw exports used by the tests.
 

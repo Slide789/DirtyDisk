@@ -1,10 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "src-tauri"]
-default-members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "src-tauri"]
+members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "crates/dirtydisk-cli", "src-tauri"]
+default-members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "crates/dirtydisk-cli", "src-tauri"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
 authors = ["DirtyDisk contributors"]

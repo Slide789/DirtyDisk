@@ -25,7 +25,7 @@ export const app = $state({
   lastScanAt: 0,
   /** Bumped after each scan so open charts reload. */
   scanCount: 0,
-  dialog: null as null | 'settings' | 'about',
+  dialog: null as null | 'settings' | 'about' | 'report',
 });
 
 export function selected(): DriveReport | null {
@@ -57,7 +57,7 @@ export function updateDrive(d: DriveReport) {
   const i = r.drives.findIndex((x) => x.diskNumber === d.diskNumber);
   if (i < 0) return;
   // Keep what only a full scan provides.
-  r.drives[i] = { ...d, trends: r.drives[i].trends, summary: { ...d.summary, temperatureMaxTodayC: r.drives[i].summary.temperatureMaxTodayC } };
+  r.drives[i] = { ...d, trends: r.drives[i].trends, forecast: r.drives[i].forecast, summary: { ...d.summary, temperatureMaxTodayC: r.drives[i].summary.temperatureMaxTodayC } };
 }
 
 const NATIVE_KEYS = [

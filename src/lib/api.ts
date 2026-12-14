@@ -16,6 +16,9 @@ export interface Api {
   selfTestAbort(diskNumber: number): Promise<void>;
   /** Translated texts for the tray menu and notifications. */
   setNativeStrings(strings: Record<string, string>): Promise<void>;
+  setTbw(identity: string, tbwTb: number | null): Promise<void>;
+  /** Asks where to save and writes the file. Returns the path or null. */
+  saveReport(fileName: string, content: string): Promise<string | null>;
   getAutostart(): Promise<boolean>;
   setAutostart(enabled: boolean): Promise<boolean>;
   /** Scans the background monitor made on its own. */
@@ -59,6 +62,12 @@ class TauriApi implements Api {
   }
   setNativeStrings(strings: Record<string, string>) {
     return this.call<void>('set_native_strings', { strings });
+  }
+  setTbw(identity: string, tbwTb: number | null) {
+    return this.call<void>('set_tbw', { identity, tbwTb });
+  }
+  saveReport(fileName: string, content: string) {
+    return this.call<string | null>('save_report', { fileName, content });
   }
   getAutostart() {
     return this.call<boolean>('get_autostart');
