@@ -1,3 +1,5 @@
+![DirtyDisk: SMART-Zustand für jedes Laufwerk in deinem Windows-PC](docs/banner/banner-de.png)
+
 # DirtyDisk
 
 [English](README.md)
