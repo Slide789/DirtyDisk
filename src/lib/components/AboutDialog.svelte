@@ -19,7 +19,7 @@
 
 <Dialog title={t('about.title')} onclose={() => (app.dialog = null)}>
   <div class="top">
-    <Logo size={26} />
+    <Logo size={32} />
     <span class="mono ver">{t('about.version', { v: app.info?.version ?? __APP_VERSION__ })}</span>
   </div>
   <p>{t('about.text')}</p>
