@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-15
+
+### Fixed
+
+- Hard drives that answer SMART RETURN STATUS but abort SMART READ DATA (seen on a WD5000AAKX during and long after its short self-test) now show "drive busy" instead of "no data" and "self-test not supported". The self-test panel keeps an Abort button for them and keeps polling until the drive hands out its values again.
+
 ## [0.4.2] - 2026-12-15
 
 ### Fixed

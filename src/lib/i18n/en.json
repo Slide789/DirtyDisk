@@ -170,7 +170,8 @@
     "smartDisabled": "No SMART data: SMART is switched off on the drive (usually a BIOS setting).",
     "accessDenied": "No SMART data: Windows denied access. Is DirtyDisk running with administrator rights?",
     "notSupported": "No SMART data: the drive does not support SMART.",
-    "noData": "No SMART data: neither the drive nor its driver answered the query."
+    "noData": "No SMART data: neither the drive nor its driver answered the query.",
+    "busy": "No SMART data right now: the drive reports OK but refuses the detailed query. Some hard drives do this while their self-test runs."
   },
   "screens": {
     "loading": "Reading drives …",
@@ -786,6 +787,8 @@
     "runningGeneric": "Self-test running",
     "runningHint": "The test keeps running inside the drive even if you close DirtyDisk. Leave the PC on until it finishes.",
     "busyHint": "The drive is not answering queries while the test runs. Some hard drives do that. DirtyDisk keeps asking and shows the result as soon as it answers again.",
+    "busyTitle": "The drive is busy.",
+    "busyText": "It reports OK but hands out no values right now. Usually a self-test is still running. DirtyDisk keeps asking. If waiting does not help, abort the test or shut the PC down completely once.",
     "abort": "Abort",
     "last": "Last test",
     "log": "Drive's self-test log",

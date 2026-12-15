@@ -704,7 +704,7 @@ dependencies = [
 
 [[package]]
 name = "dirtydisk"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "dirtydisk-core",
  "dirtydisk-win",
@@ -719,7 +719,7 @@ dependencies = [
 
 [[package]]
 name = "dirtydisk-cli"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "dirtydisk-core",
  "dirtydisk-win",
@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "dirtydisk-core"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "rusqlite",
  "serde",
@@ -741,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "dirtydisk-win"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "dirtydisk-core",
  "serde",
