@@ -39,7 +39,7 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 
 Get the installer (`DirtyDisk_<version>_x64-setup.exe`), the portable exe or the command line tool (`dirtydisk-cli.exe`) from the [releases page](https://github.com/Slide789/DirtyDisk/releases). `SHA256SUMS.txt` lists the checksums.
 
-All releases are marked as pre-releases until they have been tested on real hardware.
+Releases from 0.4.5 on are tested on real hardware. Older versions were only tested in CI with synthetic data.
 
 The files are not code-signed, so Windows SmartScreen may warn on first start. Click "More info" and then "Run anyway".
 
