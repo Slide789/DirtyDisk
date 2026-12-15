@@ -1,9 +1,28 @@
 <script lang="ts">
-  let { size = 18 }: { size?: number } = $props();
+  // Sector map on a 16-unit grid: use multiples of 16 for `size` so the pixels stay sharp.
+  let { size = 16 }: { size?: number } = $props();
+  const cells = [1, 6, 11].flatMap((y) => [1, 6, 11].map((x) => ({ x, y })));
 </script>
 
 <span class="logo">
-  <span class="mark stripe" style:width="{size}px" style:height="{size}px" aria-hidden="true"></span>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 16 16"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
+    <rect width="16" height="16" fill="var(--bg)" />
+    {#each cells as c, i (i)}
+      {#if i === 8}
+        <rect x={c.x} y={c.y} width="4" height="4" fill="var(--accent)" />
+      {:else if i === 5}
+        <rect x={c.x + 0.5} y={c.y + 0.5} width="3" height="3" fill="none" stroke="#4a443a" />
+      {:else}
+        <rect x={c.x} y={c.y} width="4" height="4" fill="var(--text)" />
+      {/if}
+    {/each}
+  </svg>
   <span class="word">DIRTYDISK</span>
 </span>
 
@@ -13,9 +32,9 @@
     align-items: center;
     gap: 10px;
   }
-  .mark {
-    display: inline-block;
-    border: 1px solid var(--accent);
+  svg {
+    display: block;
+    flex: none;
   }
   .word {
     font-family: var(--font);
