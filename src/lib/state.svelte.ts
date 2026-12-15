@@ -53,9 +53,9 @@ export interface SelfTestWatch {
 }
 export const selfTestWatch: Record<number, SelfTestWatch> = $state({});
 
-/** The drive answered without any SMART data. */
+/** The drive answered without any SMART data, or refused to hand it out. */
 export function isSilent(d: DriveReport): boolean {
-  return !d.selfTest.supported && d.selfTest.protocol == null;
+  return d.selfTest.busy || (!d.selfTest.supported && d.selfTest.protocol == null);
 }
 
 function apply(r: ScanReport) {

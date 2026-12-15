@@ -227,7 +227,7 @@ pub enum SmartState {
         rows: Vec<SmartRow>,
     },
     Unavailable {
-        /// `raid`, `virtual`, `usbNoPassthrough`, `smartDisabled`,
+        /// `raid`, `virtual`, `usbNoPassthrough`, `smartDisabled`, `busy`,
         /// `accessDenied`, `notSupported` or `noData`.
         reason: String,
     },
@@ -322,6 +322,10 @@ pub struct SelfTestInfo {
     pub running: Option<RunningTest>,
     pub last_status: Option<String>,
     pub log: Vec<SelfTestEntry>,
+    /// The drive answers SMART RETURN STATUS but refuses to hand out SMART
+    /// data, as some hard drives do while their self-test runs.
+    #[serde(default)]
+    pub busy: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

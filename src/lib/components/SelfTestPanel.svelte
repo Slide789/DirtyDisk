@@ -99,9 +99,9 @@
         : null,
   );
 
-  // Poll the drive every 5 seconds while a test runs.
+  // Poll the drive every 5 seconds while a test runs or it is busy.
   $effect(() => {
-    if (!running) return;
+    if (!running && !st.busy) return;
     const id = setInterval(refresh, 5000);
     return () => clearInterval(id);
   });
@@ -141,6 +141,14 @@
             <p class="muted">{t('selftest.busyHint')}</p>
           {/if}
           <p class="muted">{t('selftest.runningHint')}</p>
+          <button class="btn mono" onclick={abort} disabled={busy}>
+            <Square size={13} aria-hidden="true" /> {t('selftest.abort')}
+          </button>
+        </div>
+      {:else if st.busy}
+        <div class="running" role="status">
+          <p>{t('selftest.busyTitle')}</p>
+          <p class="muted">{t('selftest.busyText')}</p>
           <button class="btn mono" onclick={abort} disabled={busy}>
             <Square size={13} aria-hidden="true" /> {t('selftest.abort')}
           </button>
