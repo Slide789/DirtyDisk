@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.4.5] - 2026-12-15
 
+### Fixed
+
+- When a drive aborts SMART READ DATA over ATA pass-through, DirtyDisk tries again with LBA Low = 1 (as Microsoft's SMART IOCTL samples send it) and then over the driver's SMART IOCTLs, which CrystalDiskInfo also uses. CrystalDiskInfo read a WD5000AAKX whose SMART data DirtyDisk had been refused.
+
 ### Added
 
 - If a drive refuses the SMART self-test log (06h), DirtyDisk reads page 0 of the extended self-test log (READ LOG EXT 07h) instead. Raw exports carry it as `selftestLogExt`.

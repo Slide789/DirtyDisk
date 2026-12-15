@@ -95,6 +95,15 @@ impl AtaCommand {
         c
     }
 
+    /// SMART READ DATA with LBA Low = 1, as Microsoft's SMART IOCTL samples
+    /// send it. The standard leaves the field unused; DirtyDisk only tries
+    /// this after the plain command was aborted.
+    pub const fn smart_read_data_lba1() -> Self {
+        let mut c = Self::smart_read_data();
+        c.lba_low = 1;
+        c
+    }
+
     pub const fn smart_read_thresholds() -> Self {
         let mut c = Self::smart(SMART_READ_THRESHOLDS, Protocol::PioIn);
         c.count = 1;
@@ -191,6 +200,7 @@ mod tests {
         for c in [
             AtaCommand::identify(),
             AtaCommand::smart_read_data(),
+            AtaCommand::smart_read_data_lba1(),
             AtaCommand::smart_read_thresholds(),
             AtaCommand::smart_return_status(),
             AtaCommand::smart_read_log(0x06, 1),
