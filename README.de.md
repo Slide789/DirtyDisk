@@ -39,7 +39,7 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 
 Den Installer (`DirtyDisk_<version>_x64-setup.exe`), die portable exe oder das Kommandozeilen-Tool (`dirtydisk-cli.exe`) gibt es auf der [Release-Seite](https://github.com/Slide789/DirtyDisk/releases). Die Prüfsummen stehen in `SHA256SUMS.txt`.
 
-Alle Releases sind als Pre-Release markiert, bis sie auf echter Hardware getestet sind.
+Ab Version 0.4.5 sind die Releases auf echter Hardware getestet. Ältere Versionen wurden nur in der CI mit synthetischen Daten getestet.
 
 Die Dateien sind nicht signiert. Beim ersten Start kann deshalb Windows SmartScreen warnen. Dann auf „Weitere Informationen“ und danach auf „Trotzdem ausführen“ klicken.
 
