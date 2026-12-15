@@ -785,6 +785,7 @@
     "progress": "Self-test progress",
     "runningGeneric": "Self-test running",
     "runningHint": "The test keeps running inside the drive even if you close DirtyDisk. Leave the PC on until it finishes.",
+    "busyHint": "The drive is not answering queries while the test runs. Some hard drives do that. DirtyDisk keeps asking and shows the result as soon as it answers again.",
     "abort": "Abort",
     "last": "Last test",
     "log": "Drive's self-test log",

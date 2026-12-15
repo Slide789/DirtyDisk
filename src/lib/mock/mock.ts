@@ -46,8 +46,22 @@ function withSelfTest(d: DriveReport): DriveReport {
     });
     return d;
   }
+  // ?selftest=silent: the drive stops answering SMART reads mid-test, like
+  // some hard drives do.
+  if (params().get('selftest') === 'silent' && done >= 10 && done < 70) return silentDrive(d);
   d.selfTest.running = { kind: r.kind, progressPercent: done };
   return d;
+}
+
+function silentDrive(d: DriveReport): DriveReport {
+  const n = structuredClone((demo.scan as unknown as ScanReport).drives.find((x) => x.diskNumber === 4)!);
+  return {
+    ...d,
+    assessment: { ...n.assessment, reasons: [{ key: 'no_smart', params: { why: 'noData' }, severity: 'unknown' }] },
+    smart: { state: 'unavailable', reason: 'noData' } as DriveReport['smart'],
+    selfTest: n.selfTest,
+    summary: n.summary,
+  };
 }
 
 function params(): URLSearchParams {

@@ -16,6 +16,14 @@ use dirtydisk_core::nvme::identify::parse_identify_controller;
 /// Device statistics pages DirtyDisk reads.
 pub const DEVSTAT_PAGES: &[u8] = &[1, 3, 4, 5, 7];
 
+/// How often SMART READ DATA is tried before the drive counts as silent.
+pub const SMART_READ_ATTEMPTS: usize = 3;
+/// Pause between two SMART READ DATA attempts.
+#[cfg(not(test))]
+const SMART_RETRY_DELAY: std::time::Duration = std::time::Duration::from_millis(700);
+#[cfg(test)]
+const SMART_RETRY_DELAY: std::time::Duration = std::time::Duration::ZERO;
+
 /// Result of an ATA command.
 #[derive(Debug, Clone, Default)]
 pub struct AtaResult {
@@ -73,7 +81,17 @@ pub fn collect_ata(t: &dyn AtaTransport, notes: &mut Vec<String>) -> Option<AtaR
             None
         }
     };
-    raw.smart_data = read(AtaCommand::smart_read_data(), "smart_data").map(|r| r.data);
+    // Some drives refuse SMART READ DATA for a moment while an off-line
+    // self-test runs (seen on a WD5000AAKX). Try again before giving up.
+    for attempt in 0..SMART_READ_ATTEMPTS {
+        if attempt > 0 {
+            std::thread::sleep(SMART_RETRY_DELAY);
+        }
+        raw.smart_data = read(AtaCommand::smart_read_data(), "smart_data").map(|r| r.data);
+        if raw.smart_data.is_some() {
+            break;
+        }
+    }
     if raw.smart_data.is_some() {
         raw.smart_thresholds =
             read(AtaCommand::smart_read_thresholds(), "smart_thresholds").map(|r| r.data);
@@ -351,6 +369,8 @@ mod tests {
         thr: Vec<u8>,
         pages: Vec<LogPage>,
         gpl: bool,
+        /// SMART READ DATA fails this many times before it answers.
+        data_failures: RefCell<usize>,
         log: RefCell<Vec<AtaCommand>>,
     }
 
@@ -363,7 +383,14 @@ mod tests {
             self.log.borrow_mut().push(*cmd);
             let data = match (cmd.command, cmd.features) {
                 (CMD_IDENTIFY, _) => self.identify.clone(),
-                (CMD_SMART, SMART_READ_DATA) => self.data.clone(),
+                (CMD_SMART, SMART_READ_DATA) => {
+                    let mut left = self.data_failures.borrow_mut();
+                    if *left > 0 {
+                        *left -= 1;
+                        return Err("ata_error=04".into());
+                    }
+                    self.data.clone()
+                }
                 (CMD_SMART, SMART_READ_THRESHOLDS) => self.thr.clone(),
                 (CMD_SMART, 0xda) => {
                     return Ok(AtaResult {
@@ -408,6 +435,7 @@ mod tests {
                 .solid_state(7)
                 .build(),
             gpl,
+            data_failures: RefCell::new(0),
             log: RefCell::new(vec![]),
         }
     }
@@ -430,6 +458,32 @@ mod tests {
             assert!(c.check_allowed().is_ok());
             assert!(!c.is_self_test());
         }
+    }
+
+    #[test]
+    fn smart_data_is_retried_while_drive_is_busy() {
+        let f = fake(true);
+        *f.data_failures.borrow_mut() = SMART_READ_ATTEMPTS - 1;
+        let mut notes = vec![];
+        let raw = collect_ata(&f, &mut notes).unwrap();
+        assert!(raw.smart_data.is_some() && raw.smart_thresholds.is_some());
+        assert_eq!(notes.len(), SMART_READ_ATTEMPTS - 1, "{notes:?}");
+    }
+
+    #[test]
+    fn smart_data_gives_up_after_all_attempts() {
+        let f = fake(true);
+        *f.data_failures.borrow_mut() = SMART_READ_ATTEMPTS;
+        let mut notes = vec![];
+        let raw = collect_ata(&f, &mut notes).unwrap();
+        assert!(raw.smart_data.is_none() && raw.smart_thresholds.is_none());
+        let reads = f
+            .log
+            .borrow()
+            .iter()
+            .filter(|c| c.command == CMD_SMART && c.features == SMART_READ_DATA)
+            .count();
+        assert_eq!(reads, SMART_READ_ATTEMPTS);
     }
 
     #[test]
