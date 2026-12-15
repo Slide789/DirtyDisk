@@ -39,7 +39,31 @@ function asError(e: unknown): CmdError {
   return { code: 'internal', detail: String(e) };
 }
 
+/**
+ * Disks whose self-test this window started or saw running. Some drives
+ * (seen on a WD5000AAKX) stop answering SMART reads during their self-test;
+ * a scan must not swap their last good data for that empty answer.
+ */
+export interface SelfTestWatch {
+  kind: string | null;
+  /** Last progress the drive reported. */
+  progress: number;
+  /** Since when (ms) the drive has answered without SMART data. */
+  silentSince: number | null;
+}
+export const selfTestWatch: Record<number, SelfTestWatch> = $state({});
+
+/** The drive answered without any SMART data. */
+export function isSilent(d: DriveReport): boolean {
+  return !d.selfTest.supported && d.selfTest.protocol == null;
+}
+
 function apply(r: ScanReport) {
+  const old = app.report?.drives ?? [];
+  r.drives = r.drives.map((d) => {
+    if (!selfTestWatch[d.diskNumber] || !isSilent(d)) return d;
+    return old.find((o) => o.id === d.id) ?? d;
+  });
   app.report = r;
   app.error = null;
   app.lastScanAt = Date.now();

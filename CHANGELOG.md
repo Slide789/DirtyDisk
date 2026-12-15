@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Self-test on hard drives that stop answering SMART reads while they test themselves (seen on a WD5000AAKX): the drive no longer jumps to "no data" and "self-test not supported" at 10 %. DirtyDisk keeps the last good values, says that the drive is busy and keeps polling until the result is in. SMART READ DATA is also tried three times before a drive counts as silent.
+
 ## [0.4.1] - 2026-12-15
 
 ### Changed
