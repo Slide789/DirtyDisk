@@ -81,6 +81,10 @@ pub struct AtaRaw {
     pub devstats: Vec<LogPage>,
     #[serde(with = "crate::bytes::hex_opt")]
     pub selftest_log: Option<Vec<u8>>,
+    /// Page 0 of the extended self-test log (READ LOG EXT 07h), read only
+    /// when the SMART self-test log (06h) is refused.
+    #[serde(with = "crate::bytes::hex_opt")]
+    pub selftest_log_ext: Option<Vec<u8>>,
 }
 
 /// NVMe answers.
@@ -322,6 +326,9 @@ pub struct SelfTestInfo {
     pub running: Option<RunningTest>,
     pub last_status: Option<String>,
     pub log: Vec<SelfTestEntry>,
+    /// Self-tests are supported but the drive refused its self-test log.
+    #[serde(default)]
+    pub log_unavailable: bool,
     /// The drive answers SMART RETURN STATUS but refuses to hand out SMART
     /// data, as some hard drives do while their self-test runs.
     #[serde(default)]

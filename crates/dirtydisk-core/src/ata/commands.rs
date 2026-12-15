@@ -151,7 +151,8 @@ impl AtaCommand {
         let smart_sig = self.lba_mid == SMART_LBA_MID && self.lba_high == SMART_LBA_HIGH;
         let ok = match (self.command, self.protocol) {
             (CMD_IDENTIFY, Protocol::PioIn) => true,
-            (CMD_READ_LOG_EXT, Protocol::PioIn) => matches!(self.lba_low, 0x00 | 0x04 | 0x06),
+            // Directory, device statistics, extended self-test log.
+            (CMD_READ_LOG_EXT, Protocol::PioIn) => matches!(self.lba_low, 0x00 | 0x04 | 0x07),
             (CMD_SMART, Protocol::PioIn) if smart_sig => match self.features {
                 SMART_READ_DATA | SMART_READ_THRESHOLDS => true,
                 // Directory, device statistics, self-test log.
@@ -195,6 +196,7 @@ mod tests {
             AtaCommand::smart_read_log(0x06, 1),
             AtaCommand::smart_read_log(0x04, 8),
             AtaCommand::read_log_ext(0x04, 7),
+            AtaCommand::read_log_ext(0x07, 0),
         ] {
             assert!(c.check_allowed().is_ok(), "{c:?}");
             assert!(!c.is_self_test());

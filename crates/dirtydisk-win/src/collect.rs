@@ -167,6 +167,12 @@ fn collect_ata_with(t: &dyn AtaTransport, notes: &mut Vec<String>, quiet: bool) 
     if parsed.self_test_supported {
         raw.selftest_log =
             read(AtaCommand::smart_read_log(0x06, 1), "selftest_log").map(|r| r.data);
+        // Some drives refuse the SMART log (seen on a WD5000AAKX); the
+        // extended log is the same history over GPL.
+        if raw.selftest_log.is_none() && parsed.gpl_supported {
+            raw.selftest_log_ext =
+                read(AtaCommand::read_log_ext(0x07, 0), "selftest_log_ext").map(|r| r.data);
+        }
     }
     Some(raw)
 }
@@ -392,6 +398,8 @@ mod tests {
         gpl: bool,
         /// SMART READ DATA fails this many times before it answers.
         data_failures: RefCell<usize>,
+        /// SMART READ LOG 06h is refused, like on a WD5000AAKX.
+        refuse_selftest_log: bool,
         log: RefCell<Vec<AtaCommand>>,
     }
 
@@ -420,6 +428,7 @@ mod tests {
                         lba_high: 0x2c,
                     })
                 }
+                (CMD_READ_LOG_EXT, _) if self.gpl && cmd.lba_low == 0x07 => vec![1u8; 512],
                 (CMD_READ_LOG_EXT, _) if self.gpl => self
                     .pages
                     .iter()
@@ -433,6 +442,9 @@ mod tests {
                         all[o..o + 512].copy_from_slice(&p.data);
                     }
                     all
+                }
+                (CMD_SMART, SMART_READ_LOG) if self.refuse_selftest_log => {
+                    return Err("ata_error=04".into())
                 }
                 (CMD_SMART, SMART_READ_LOG) => vec![0u8; 512],
                 _ => return Err("unsupported".into()),
@@ -457,6 +469,7 @@ mod tests {
                 .build(),
             gpl,
             data_failures: RefCell::new(0),
+            refuse_selftest_log: false,
             log: RefCell::new(vec![]),
         }
     }
@@ -528,6 +541,17 @@ mod tests {
         d[363] = 0x19;
         assert!(!self_test_in_progress(&d));
         assert!(!self_test_in_progress(&[]));
+    }
+
+    #[test]
+    fn refused_selftest_log_falls_back_to_extended_log() {
+        let mut f = fake(true);
+        f.refuse_selftest_log = true;
+        let mut notes = vec![];
+        let raw = collect_ata(&f, &mut notes).unwrap();
+        assert!(raw.selftest_log.is_none());
+        assert!(raw.selftest_log_ext.is_some());
+        assert_eq!(notes, ["fake:selftest_log:ata_error=04"]);
     }
 
     #[test]

@@ -219,6 +219,9 @@
       {/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
 
+      {#if st.logUnavailable}
+        <p class="muted">{t('selftest.logUnavailable')}</p>
+      {/if}
       {#if st.log.length}
         <table>
           <caption class="label">{t('selftest.log')}</caption>
