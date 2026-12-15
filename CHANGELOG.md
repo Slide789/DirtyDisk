@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- New logo: a sector map of nine sectors, one dirty (yellow) and one dead. App icon, tray icons and the logo in the header and About dialog are drawn on whole pixels from `scripts/icons.py`, so they stay sharp at 16 px. In the tray the dirty sector takes the colour of the worst drive.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
