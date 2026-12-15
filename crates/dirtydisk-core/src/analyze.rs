@@ -3,7 +3,9 @@
 use crate::assess::{assess, temperature_limit, AssessInput};
 use crate::ata::devstats::{parse_device_stats, DeviceStats};
 use crate::ata::identify::{parse_identify, sata_gen_gbps, AtaIdentify};
-use crate::ata::selftest::{parse_self_test_log as parse_ata_log, status_key};
+use crate::ata::selftest::{
+    parse_ext_self_test_log, parse_self_test_log as parse_ata_log, status_key,
+};
 use crate::ata::smart::{decode_self_test_exec, parse_smart_data, AtaSelfTestExec, SmartData};
 use crate::attrdb::{attr_key, lifetime_attribute, raw_kind, RawKind, CAUTION_COUNTERS};
 use crate::bytes::to_hex;
@@ -748,8 +750,20 @@ fn build_self_test(p: &Parsed, raw: &RawDrive) -> SelfTestInfo {
             AtaSelfTestExec::Failed { code } => info.last_status = Some(status_key(code).into()),
             AtaSelfTestExec::Unknown { .. } => {}
         }
-        if let Some(b) = raw.ata.as_ref().and_then(|a| a.selftest_log.as_deref()) {
-            info.log = parse_ata_log(b)
+        let ata = raw.ata.as_ref();
+        let entries = match (
+            ata.and_then(|a| a.selftest_log.as_deref()),
+            ata.and_then(|a| a.selftest_log_ext.as_deref()),
+        ) {
+            (Some(b), _) => Some(parse_ata_log(b)),
+            (None, Some(b)) => Some(parse_ext_self_test_log(b)),
+            (None, None) => None,
+        };
+        info.log_unavailable = info.supported
+            && entries.is_none()
+            && raw.notes.iter().any(|n| n.contains(":selftest_log"));
+        if let Some(entries) = entries {
+            info.log = entries
                 .into_iter()
                 .map(|e| SelfTestEntry {
                     failed: (3..=8).contains(&e.status),
@@ -812,6 +826,19 @@ mod tests {
         assert!(r.self_test.supported);
         assert_eq!(r.self_test.protocol.as_deref(), Some("ata"));
         assert!(r.self_test.running.is_none());
+    }
+
+    #[test]
+    fn refused_selftest_log_is_reported() {
+        let (d, t) = SmartBuilder::new().attr(9, 0x32, 100, 100, 0, 100).build();
+        let mut raw = busy_drive(&["ata_pass_through:selftest_log:ata_error=04"]);
+        let a = raw.ata.as_mut().unwrap();
+        a.smart_data = Some(d);
+        a.smart_thresholds = Some(t);
+        let r = analyze(&raw);
+        assert!(!r.self_test.busy);
+        assert!(r.self_test.log_unavailable);
+        assert!(r.self_test.log.is_empty());
     }
 
     #[test]

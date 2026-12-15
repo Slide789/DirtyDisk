@@ -796,6 +796,7 @@
     "abort": "Abort",
     "last": "Last test",
     "log": "Drive's self-test log",
+    "logUnavailable": "This drive does not hand out its test log, so the list of earlier tests is missing here. The result of the last test still shows above under \"Last test\".",
     "colKind": "TEST",
     "colResult": "RESULT",
     "colHours": "POWER-ON HOUR",

@@ -132,15 +132,25 @@ impl WindowsBackend {
                         } else {
                             collect_ata
                         };
-                    d.ata = collect(&AtaPassThrough { handle: &h }, &mut d.notes).or_else(|| {
-                        collect(
-                            &SmartIoctl {
-                                handle: &h,
-                                drive: (disk_number & 0xff) as u8,
-                            },
-                            &mut d.notes,
-                        )
-                    });
+                    let ioctl = SmartIoctl {
+                        handle: &h,
+                        drive: (disk_number & 0xff) as u8,
+                    };
+                    d.ata = collect(&AtaPassThrough { handle: &h }, &mut d.notes);
+                    match &d.ata {
+                        None => d.ata = collect(&ioctl, &mut d.notes),
+                        // Pass-through reached the drive but SMART data was
+                        // refused: the driver's own SMART path may still get
+                        // it (CrystalDiskInfo read a WD5000AAKX that way).
+                        Some(a) if a.smart_data.is_none() => {
+                            if let Some(b) =
+                                collect(&ioctl, &mut d.notes).filter(|b| b.smart_data.is_some())
+                            {
+                                d.ata = Some(b);
+                            }
+                        }
+                        Some(_) => {}
+                    }
                     if quiet {
                         let done = d
                             .ata

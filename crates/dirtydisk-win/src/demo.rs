@@ -323,6 +323,7 @@ fn hdd_caution() -> RawDrive {
             smart_status: Some(SmartStatus::Passed),
             devstats,
             selftest_log: None,
+            selftest_log_ext: None,
         }),
         ..Default::default()
     }
@@ -373,6 +374,7 @@ fn ssd_bad() -> RawDrive {
             smart_status: Some(SmartStatus::Failing),
             devstats: Vec::new(),
             selftest_log: None,
+            selftest_log_ext: None,
         }),
         ..Default::default()
     }
@@ -426,6 +428,7 @@ fn usb_ssd() -> RawDrive {
             smart_status: Some(SmartStatus::Passed),
             devstats,
             selftest_log: None,
+            selftest_log_ext: None,
         }),
         ..Default::default()
     }
