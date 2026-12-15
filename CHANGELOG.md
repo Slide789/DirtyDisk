@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-15
+
+### Added
+
+- When a drive stays busy far longer than the self-test DirtyDisk started should take (twice the drive's own estimate plus 10 minutes), the self-test panel says the test most likely hangs and explains how to switch the PC off completely (Shift + Shut down, unplug). A restart is not enough: the WD5000AAKX that showed this only recovered after a real power-off, and then reported its short test as passed.
+- DirtyDisk remembers per drive that it got stuck and asks for confirmation before the next self-test on it.
+
 ## [0.4.3] - 2026-12-15
 
 ### Fixed

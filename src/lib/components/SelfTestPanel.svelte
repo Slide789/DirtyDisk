@@ -7,12 +7,19 @@
   import { num } from '../format';
   import { api } from '../api';
   import { isSilent, selfTestWatch, updateDrive, type SelfTestWatch } from '../state.svelte';
+  import { hungBefore, lastStart, noteHung, noteStarted } from '../selftestMemory';
 
   let { drive }: { drive: DriveReport } = $props();
   const st = $derived(drive.selfTest);
   let error = $state('');
   let busy = $state(false);
   let confirmExtended = $state(false);
+  /** Test waiting for the 'this drive hung before' confirmation. */
+  let confirmHung = $state<null | 'short' | 'extended'>(null);
+  /** Set once this window saw the drive hang. */
+  let hungNow = $state(false);
+  const hung = $derived(hungNow || hungBefore(drive.identity));
+  let now = $state(Date.now());
 
   function errText(e: unknown): string {
     const code = (e as { code?: string })?.code;
@@ -64,10 +71,12 @@
 
   async function start(kind: 'short' | 'extended') {
     confirmExtended = false;
+    confirmHung = null;
     busy = true;
     error = '';
     try {
       await (await api()).selfTestStart(drive.diskNumber, kind);
+      noteStarted(drive.identity, kind);
       setWatch({ kind, progress: 0, silentSince: null });
       await refresh();
     } catch (e) {
@@ -98,6 +107,37 @@
         ? { kind: watch.kind, progressPercent: watch.progress }
         : null,
   );
+
+  /** Expected length of a test on this drive, in minutes. */
+  function expectedMinutes(kind: 'short' | 'extended'): number {
+    return kind === 'extended' ? st.extendedMinutes ?? 24 * 60 : st.shortMinutes ?? 2;
+  }
+
+  // Busy for much longer than the test DirtyDisk started should take: the
+  // drive most likely hangs until it is switched off completely.
+  const overdue = $derived.by(() => {
+    if (!st.busy) return false;
+    const s = lastStart(drive.identity);
+    if (!s) return false;
+    return now - s.at > (expectedMinutes(s.kind) * 2 + 10) * 60_000;
+  });
+  $effect(() => {
+    if (overdue) {
+      noteHung(drive.identity);
+      hungNow = true;
+    }
+  });
+  $effect(() => {
+    if (!st.busy) return;
+    const id = setInterval(() => (now = Date.now()), 30_000);
+    return () => clearInterval(id);
+  });
+
+  function requestStart(kind: 'short' | 'extended') {
+    if (hung) confirmHung = kind;
+    else if (kind === 'extended') confirmExtended = true;
+    else void start('short');
+  }
 
   // Poll the drive every 5 seconds while a test runs or it is busy.
   $effect(() => {
@@ -147,8 +187,13 @@
         </div>
       {:else if st.busy}
         <div class="running" role="status">
-          <p>{t('selftest.busyTitle')}</p>
-          <p class="muted">{t('selftest.busyText')}</p>
+          {#if overdue}
+            <p>{t('selftest.hungTitle')}</p>
+            <p class="muted">{t('selftest.hungText')}</p>
+          {:else}
+            <p>{t('selftest.busyTitle')}</p>
+            <p class="muted">{t('selftest.busyText')}</p>
+          {/if}
           <button class="btn mono" onclick={abort} disabled={busy}>
             <Square size={13} aria-hidden="true" /> {t('selftest.abort')}
           </button>
@@ -156,12 +201,12 @@
       {:else}
         <p class="muted">{t('selftest.intro')}</p>
         <div class="actions">
-          <button class="btn mono" onclick={() => start('short')} disabled={busy}>
+          <button class="btn mono" onclick={() => requestStart('short')} disabled={busy}>
             <Play size={13} aria-hidden="true" />
             {t('selftest.startShort')}
             {#if st.shortMinutes}<span class="dur">{minutes(st.shortMinutes)}</span>{/if}
           </button>
-          <button class="btn mono" onclick={() => (confirmExtended = true)} disabled={busy}>
+          <button class="btn mono" onclick={() => requestStart('extended')} disabled={busy}>
             <Play size={13} aria-hidden="true" />
             {t('selftest.startExtended')}
             {#if st.extendedMinutes}<span class="dur">{minutes(st.extendedMinutes)}</span>{/if}
@@ -208,6 +253,22 @@
     <div class="actions">
       <button class="btn primary mono" onclick={() => start('extended')}>{t('selftest.confirmStart')}</button>
       <button class="btn mono" onclick={() => (confirmExtended = false)}>{t('selftest.cancel')}</button>
+    </div>
+  </Dialog>
+{/if}
+
+{#if confirmHung}
+  {@const kind = confirmHung}
+  <Dialog title={t('selftest.hungConfirmTitle')} onclose={() => (confirmHung = null)}>
+    <p class="warn">{t('selftest.hungConfirmText')}</p>
+    {#if kind === 'extended'}
+      <p class="warn">
+        {t('selftest.confirmText', { duration: minutes(st.extendedMinutes) || t('selftest.severalHours') })}
+      </p>
+    {/if}
+    <div class="actions">
+      <button class="btn primary mono" onclick={() => start(kind)}>{t('selftest.confirmStart')}</button>
+      <button class="btn mono" onclick={() => (confirmHung = null)}>{t('selftest.cancel')}</button>
     </div>
   </Dialog>
 {/if}
