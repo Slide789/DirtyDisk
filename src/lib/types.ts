@@ -92,6 +92,8 @@ export interface SelfTestInfo {
   running: { kind: string | null; progressPercent: number } | null;
   lastStatus: string | null;
   log: SelfTestEntry[];
+  /** Answers SMART status but refuses SMART data, as some HDDs do mid-test. */
+  busy: boolean;
 }
 
 export interface DriveReport {

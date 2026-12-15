@@ -30,6 +30,8 @@ function shiftForecast(d: DriveReport): DriveReport {
 }
 
 function withSelfTest(d: DriveReport): DriveReport {
+  // ?selftest=busy: the hard drive refuses SMART reads from the start.
+  if (params().get('selftest') === 'busy' && d.media === 'hdd') return silentDrive(d);
   const r = running.get(d.diskNumber);
   if (!r) return d;
   const total = r.kind === 'short' ? 20_000 : 90_000;
@@ -46,8 +48,8 @@ function withSelfTest(d: DriveReport): DriveReport {
     });
     return d;
   }
-  // ?selftest=silent: the drive stops answering SMART reads mid-test, like
-  // some hard drives do.
+  // ?selftest=silent: the drive refuses SMART reads mid-test, like some
+  // hard drives do.
   if (params().get('selftest') === 'silent' && done >= 10 && done < 70) return silentDrive(d);
   d.selfTest.running = { kind: r.kind, progressPercent: done };
   return d;
@@ -57,9 +59,9 @@ function silentDrive(d: DriveReport): DriveReport {
   const n = structuredClone((demo.scan as unknown as ScanReport).drives.find((x) => x.diskNumber === 4)!);
   return {
     ...d,
-    assessment: { ...n.assessment, reasons: [{ key: 'no_smart', params: { why: 'noData' }, severity: 'unknown' }] },
-    smart: { state: 'unavailable', reason: 'noData' } as DriveReport['smart'],
-    selfTest: n.selfTest,
+    assessment: { ...n.assessment, reasons: [{ key: 'no_smart', params: { why: 'busy' }, severity: 'unknown' }] },
+    smart: { state: 'unavailable', reason: 'busy' } as DriveReport['smart'],
+    selfTest: { ...n.selfTest, supported: true, protocol: 'ata', busy: true },
     summary: n.summary,
   };
 }

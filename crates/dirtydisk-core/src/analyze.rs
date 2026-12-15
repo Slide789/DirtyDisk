@@ -305,9 +305,24 @@ pub fn identity_key(model: &str, serial: &str, capacity: Option<u64>) -> String 
     }
 }
 
+/// True if the drive answered SMART RETURN STATUS but aborted SMART READ
+/// DATA. Some hard drives (seen on a WD5000AAKX) do that while their
+/// self-test runs.
+fn ata_busy(raw: &RawDrive) -> bool {
+    raw.ata
+        .as_ref()
+        .is_some_and(|a| a.smart_data.is_none() && a.smart_status.is_some())
+        && raw.notes.iter().any(|n| {
+            n.contains(":smart_data:ata_error=") || n.contains(":smart_data:driver_error=")
+        })
+}
+
 fn unavailable_reason(raw: &RawDrive, p: &Parsed, bus: Bus) -> Option<&'static str> {
     if p.nvme_health.is_some() || p.ata_smart.is_some() || raw.wmi.is_some() {
         return None;
+    }
+    if ata_busy(raw) {
+        return Some("busy");
     }
     let denied = raw.notes.iter().any(|n| n.contains("access_denied"));
     Some(match bus {
@@ -707,6 +722,14 @@ fn build_self_test(p: &Parsed, raw: &RawDrive) -> SelfTestInfo {
         }
         return info;
     }
+    if let (Some(id), None) = (&p.ata_id, &p.ata_smart) {
+        if ata_busy(raw) {
+            info.protocol = Some("ata".into());
+            info.supported = id.self_test_supported;
+            info.busy = true;
+        }
+        return info;
+    }
     if let (Some(id), Some(s)) = (&p.ata_id, &p.ata_smart) {
         info.protocol = Some("ata".into());
         info.supported = id.self_test_supported || s.self_test_supported();
@@ -748,5 +771,60 @@ pub fn analyze_scan(raw: &RawScan, demo: bool) -> ScanReport {
         elevated: raw.elevated,
         demo,
         drives: raw.drives.iter().map(analyze).collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ata::smart::SmartStatus;
+    use crate::synth::*;
+
+    /// IDENTIFY and SMART RETURN STATUS answer, SMART READ DATA is aborted:
+    /// what a WD5000AAKX reported during its short self-test.
+    fn busy_drive(notes: &[&str]) -> RawDrive {
+        RawDrive {
+            disk_number: 1,
+            ata: Some(AtaRaw {
+                transport: "ata_pass_through".into(),
+                identify: Some(AtaIdentifyBuilder::new("M", "S", "F").hdd(7200).build()),
+                smart_status: Some(SmartStatus::Passed),
+                ..Default::default()
+            }),
+            notes: notes.iter().map(|n| n.to_string()).collect(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn aborted_smart_read_counts_as_busy() {
+        let r = analyze(&busy_drive(&[
+            "ata_pass_through:smart_data:ata_error=04",
+            "ata_pass_through:selftest_log:ata_error=04",
+        ]));
+        assert_eq!(
+            r.smart,
+            SmartState::Unavailable {
+                reason: "busy".into()
+            }
+        );
+        assert!(r.self_test.busy);
+        assert!(r.self_test.supported);
+        assert_eq!(r.self_test.protocol.as_deref(), Some("ata"));
+        assert!(r.self_test.running.is_none());
+    }
+
+    #[test]
+    fn missing_status_is_not_busy() {
+        let mut raw = busy_drive(&["ata_pass_through:smart_data:ata_error=04"]);
+        raw.ata.as_mut().unwrap().smart_status = None;
+        let r = analyze(&raw);
+        assert!(!r.self_test.busy && !r.self_test.supported);
+        assert_ne!(
+            r.smart,
+            SmartState::Unavailable {
+                reason: "busy".into()
+            }
+        );
     }
 }
