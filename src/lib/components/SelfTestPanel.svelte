@@ -139,10 +139,11 @@
     else void start('short');
   }
 
-  // Poll the drive every 5 seconds while a test runs or it is busy.
+  // Poll the drive every 15 seconds while a test runs or it is busy. Less
+  // often disturbs the test less; the backend then reads SMART data only.
   $effect(() => {
     if (!running && !st.busy) return;
-    const id = setInterval(refresh, 5000);
+    const id = setInterval(refresh, 15_000);
     return () => clearInterval(id);
   });
 

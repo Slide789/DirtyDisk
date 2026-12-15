@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.4.4] - 2026-12-15
 
+### Changed
+
+- While a self-test DirtyDisk started is running on an ATA drive, scans and progress polls read only IDENTIFY, SMART data, thresholds and status, no logs or device statistics, and the self-test panel polls every 15 s instead of 5 s. A WD5000AAKX, which refuses those logs anyway, aborted its extended test at 10 % ("aborted by host") while DirtyDisk polled with them. smartctl also polls with SMART READ DATA only.
+
 ### Added
 
 - When a drive stays busy far longer than the self-test DirtyDisk started should take (twice the drive's own estimate plus 10 minutes), the self-test panel says the test most likely hangs and explains how to switch the PC off completely (Shift + Shut down, unplug). A restart is not enough: the WD5000AAKX that showed this only recovered after a real power-off, and then reported its short test as passed.
