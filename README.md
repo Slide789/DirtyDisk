@@ -1,3 +1,5 @@
+![DirtyDisk: SMART health for every drive in your Windows PC](docs/banner/banner-en.png)
+
 # DirtyDisk
 
 [Deutsch](README.de.md)
