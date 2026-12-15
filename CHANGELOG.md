@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.1] - 2026-12-15
 
 ### Changed
 
@@ -53,6 +53,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Settings for language, °C/°F and refresh interval; an about dialog with the licenses.
 - Demo mode (`--demo`) with five invented drives, also used by the browser preview.
 
+[0.4.1]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Slide789/DirtyDisk/releases/tag/v0.2.0
