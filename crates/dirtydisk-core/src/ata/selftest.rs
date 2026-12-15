@@ -1,6 +1,7 @@
-//! Parser for the SMART self-test log (log address 06h).
+//! Parsers for the SMART self-test log (06h) and page 0 of the extended
+//! self-test log (07h).
 
-use crate::bytes::{le_u16, le_u32};
+use crate::bytes::{le_u16, le_u32, le_uint};
 use serde::{Deserialize, Serialize};
 
 /// One entry of the self-test log.
@@ -89,6 +90,46 @@ pub fn parse_self_test_log(b: &[u8]) -> Vec<AtaSelfTestEntry> {
     out
 }
 
+/// Parses page 0 of the extended self-test log (READ LOG EXT 07h), newest
+/// entry first. Its 19 descriptors are 26 bytes each, from byte 4; bytes
+/// 2-3 hold the index of the most recent one. An index beyond page 0 (more
+/// than 19 tests ever) is not followed: only page 0 is read.
+pub fn parse_ext_self_test_log(b: &[u8]) -> Vec<AtaSelfTestEntry> {
+    const N: usize = 19;
+    if b.len() < 512 {
+        return Vec::new();
+    }
+    let index = le_u16(b, 2) as usize;
+    if index == 0 || index > N {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for n in 0..N {
+        let slot = (index + N - 1 - n) % N;
+        let off = 4 + slot * 26;
+        let d = &b[off..off + 26];
+        if d.iter().all(|&x| x == 0) {
+            continue;
+        }
+        let (k, captive) = kind(d[0]);
+        let status = d[1] >> 4;
+        let lba = le_uint(d, 5, 6);
+        out.push(AtaSelfTestEntry {
+            kind: k.to_string(),
+            captive,
+            status,
+            remaining_percent: ((d[1] & 0xf) * 10).min(100),
+            power_on_hours: le_u16(d, 2),
+            failing_lba: if (3..=8).contains(&status) && lba != 0xffff_ffff_ffff {
+                u32::try_from(lba).ok()
+            } else {
+                None
+            },
+        });
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -105,6 +146,32 @@ mod tests {
         }
         b[508] = entries.len() as u8;
         b
+    }
+
+    #[test]
+    fn parses_extended_log_page_0() {
+        let mut b = vec![0u8; 512];
+        b[0] = 1;
+        for (i, (sub, st, hours)) in [(0x01u8, 0x00u8, 21000u16), (0x02, 0x19, 21278)]
+            .iter()
+            .enumerate()
+        {
+            let off = 4 + i * 26;
+            b[off] = *sub;
+            b[off + 1] = *st;
+            b[off + 2..off + 4].copy_from_slice(&hours.to_le_bytes());
+        }
+        b[2] = 2;
+        let e = parse_ext_self_test_log(&b);
+        assert_eq!(e.len(), 2);
+        assert_eq!(
+            (e[0].kind.as_str(), e[0].status, e[0].power_on_hours),
+            ("extended", 1, 21278)
+        );
+        assert_eq!(e[0].remaining_percent, 90);
+        assert_eq!((e[1].kind.as_str(), e[1].status), ("short", 0));
+        b[2] = 0;
+        assert!(parse_ext_self_test_log(&b).is_empty());
     }
 
     #[test]

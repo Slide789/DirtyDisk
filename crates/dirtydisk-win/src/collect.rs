@@ -109,6 +109,10 @@ fn collect_ata_with(t: &dyn AtaTransport, notes: &mut Vec<String>, quiet: bool) 
             break;
         }
     }
+    if raw.smart_data.is_none() {
+        raw.smart_data =
+            read(AtaCommand::smart_read_data_lba1(), "smart_data_lba1").map(|r| r.data);
+    }
     if raw.smart_data.is_some() {
         raw.smart_thresholds =
             read(AtaCommand::smart_read_thresholds(), "smart_thresholds").map(|r| r.data);
@@ -167,6 +171,12 @@ fn collect_ata_with(t: &dyn AtaTransport, notes: &mut Vec<String>, quiet: bool) 
     if parsed.self_test_supported {
         raw.selftest_log =
             read(AtaCommand::smart_read_log(0x06, 1), "selftest_log").map(|r| r.data);
+        // Some drives refuse the SMART log (seen on a WD5000AAKX); the
+        // extended log is the same history over GPL.
+        if raw.selftest_log.is_none() && parsed.gpl_supported {
+            raw.selftest_log_ext =
+                read(AtaCommand::read_log_ext(0x07, 0), "selftest_log_ext").map(|r| r.data);
+        }
     }
     Some(raw)
 }
@@ -392,6 +402,10 @@ mod tests {
         gpl: bool,
         /// SMART READ DATA fails this many times before it answers.
         data_failures: RefCell<usize>,
+        /// SMART READ LOG 06h is refused, like on a WD5000AAKX.
+        refuse_selftest_log: bool,
+        /// SMART READ DATA with LBA Low = 1 answers even while the plain one fails.
+        lba1_works: bool,
         log: RefCell<Vec<AtaCommand>>,
     }
 
@@ -404,6 +418,9 @@ mod tests {
             self.log.borrow_mut().push(*cmd);
             let data = match (cmd.command, cmd.features) {
                 (CMD_IDENTIFY, _) => self.identify.clone(),
+                (CMD_SMART, SMART_READ_DATA) if cmd.lba_low == 1 && self.lba1_works => {
+                    self.data.clone()
+                }
                 (CMD_SMART, SMART_READ_DATA) => {
                     let mut left = self.data_failures.borrow_mut();
                     if *left > 0 {
@@ -420,6 +437,7 @@ mod tests {
                         lba_high: 0x2c,
                     })
                 }
+                (CMD_READ_LOG_EXT, _) if self.gpl && cmd.lba_low == 0x07 => vec![1u8; 512],
                 (CMD_READ_LOG_EXT, _) if self.gpl => self
                     .pages
                     .iter()
@@ -433,6 +451,9 @@ mod tests {
                         all[o..o + 512].copy_from_slice(&p.data);
                     }
                     all
+                }
+                (CMD_SMART, SMART_READ_LOG) if self.refuse_selftest_log => {
+                    return Err("ata_error=04".into())
                 }
                 (CMD_SMART, SMART_READ_LOG) => vec![0u8; 512],
                 _ => return Err("unsupported".into()),
@@ -457,6 +478,8 @@ mod tests {
                 .build(),
             gpl,
             data_failures: RefCell::new(0),
+            refuse_selftest_log: false,
+            lba1_works: false,
             log: RefCell::new(vec![]),
         }
     }
@@ -494,7 +517,7 @@ mod tests {
     #[test]
     fn smart_data_gives_up_after_all_attempts() {
         let f = fake(true);
-        *f.data_failures.borrow_mut() = SMART_READ_ATTEMPTS;
+        *f.data_failures.borrow_mut() = SMART_READ_ATTEMPTS + 1;
         let mut notes = vec![];
         let raw = collect_ata(&f, &mut notes).unwrap();
         assert!(raw.smart_data.is_none() && raw.smart_thresholds.is_none());
@@ -504,7 +527,18 @@ mod tests {
             .iter()
             .filter(|c| c.command == CMD_SMART && c.features == SMART_READ_DATA)
             .count();
-        assert_eq!(reads, SMART_READ_ATTEMPTS);
+        // Plain attempts plus one with LBA Low = 1.
+        assert_eq!(reads, SMART_READ_ATTEMPTS + 1);
+    }
+
+    #[test]
+    fn smart_data_falls_back_to_lba_low_1() {
+        let mut f = fake(true);
+        *f.data_failures.borrow_mut() = SMART_READ_ATTEMPTS;
+        f.lba1_works = true;
+        let mut notes = vec![];
+        let raw = collect_ata(&f, &mut notes).unwrap();
+        assert!(raw.smart_data.is_some() && raw.smart_thresholds.is_some());
     }
 
     #[test]
@@ -528,6 +562,17 @@ mod tests {
         d[363] = 0x19;
         assert!(!self_test_in_progress(&d));
         assert!(!self_test_in_progress(&[]));
+    }
+
+    #[test]
+    fn refused_selftest_log_falls_back_to_extended_log() {
+        let mut f = fake(true);
+        f.refuse_selftest_log = true;
+        let mut notes = vec![];
+        let raw = collect_ata(&f, &mut notes).unwrap();
+        assert!(raw.selftest_log.is_none());
+        assert!(raw.selftest_log_ext.is_some());
+        assert_eq!(notes, ["fake:selftest_log:ata_error=04"]);
     }
 
     #[test]

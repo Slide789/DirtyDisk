@@ -796,6 +796,7 @@
     "abort": "Abbrechen",
     "last": "Letzter Test",
     "log": "Protokoll des Laufwerks",
+    "logUnavailable": "Dieses Laufwerk gibt sein Testprotokoll nicht heraus, deshalb fehlt hier die Liste früherer Tests. Das Ergebnis des letzten Tests steht trotzdem oben unter „Letzter Test“.",
     "colKind": "TEST",
     "colResult": "ERGEBNIS",
     "colHours": "BETRIEBSSTUNDE",
