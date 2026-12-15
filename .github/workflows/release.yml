@@ -162,11 +162,62 @@ jobs:
           git tag "$TAG" "$target"
           git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" push origin "refs/tags/$TAG"
 
-      - name: Create pre-release
+      - name: Create release
         shell: pwsh
         run: |
           $v = $env:TAG.TrimStart('v')
-          gh release create $env:TAG --verify-tag --prerelease `
+          gh release create $env:TAG --verify-tag --latest=false `
             --title "DirtyDisk $v" `
             --notes-file "docs/release-notes/$($env:TAG).md" `
             (Get-ChildItem out -File | ForEach-Object { $_.FullName })
+
+  # Keeps the existing releases in step with docs/release-notes: no release
+  # stays a pre-release, the notes match the file, and the highest version is
+  # marked as latest. Runs after the release job, also when nothing was built.
+  sync:
+    needs: [plan, release]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=AUTHORIZATION: basic ${AUTH}" fetch -q --depth 1 origin "${HEAD_SHA}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Promote pre-releases and sync notes
+        run: |
+          gh api "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | [.tag_name, .prerelease] | @tsv' > releases.tsv
+          while IFS=$'\t' read -r tag pre; do
+            notes="docs/release-notes/$tag.md"
+            args=()
+            if [ "$pre" = "true" ]; then args+=(--prerelease=false); fi
+            if [ -f "$notes" ]; then
+              gh release view "$tag" --json body --jq .body | tr -d '\r' > current.md
+              if ! diff -q <(sed -e 's/[[:space:]]*$//' current.md) <(tr -d '\r' < "$notes" | sed -e 's/[[:space:]]*$//') >/dev/null; then
+                args+=(--notes-file "$notes")
+              fi
+            fi
+            if [ ${#args[@]} -gt 0 ]; then
+              echo "$tag: ${args[*]}"
+              gh release edit "$tag" --latest=false "${args[@]}"
+            else
+              echo "$tag: up to date"
+            fi
+          done < releases.tsv
+          newest=$(cut -f1 releases.tsv | sed 's/^v//' | sort -V | tail -n1)
+          if [ -n "$newest" ]; then
+            latest=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>/dev/null || true)
+            if [ "$latest" != "v$newest" ]; then
+              echo "marking v$newest as latest (was: ${latest:-none})"
+              gh release edit "v$newest" --latest
+            fi
+          fi
