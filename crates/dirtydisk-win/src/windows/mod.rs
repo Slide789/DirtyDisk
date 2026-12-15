@@ -6,19 +6,24 @@ mod handle;
 mod scsi;
 mod storage;
 
-use crate::collect::{bridge_for, collect_ata, collect_nvme, BridgeNvme, Sat};
+use crate::collect::{
+    bridge_for, collect_ata, collect_ata_quiet, collect_nvme, self_test_in_progress, AtaTransport,
+    BridgeNvme, Sat,
+};
 use crate::{now_unix, BackendError, BackendOptions, DiskBackend, SelfTestKind};
 use ata::{AtaPassThrough, SmartIoctl};
 use dirtydisk_core::ata::commands::{
     AtaCommand, SELF_TEST_ABORT, SELF_TEST_EXTENDED, SELF_TEST_SHORT,
 };
-use dirtydisk_core::model::{RawDrive, RawScan, RAW_FORMAT};
+use dirtydisk_core::model::{AtaRaw, RawDrive, RawScan, RAW_FORMAT};
 use dirtydisk_core::nvme::commands as nvmecmd;
 use dirtydisk_core::winstructs::{parse_device_descriptor, Bus};
 use enumerate::{disk_interfaces, letters_by_disk, pcie_link, usb_ids};
 use handle::{err_note, Handle};
 use scsi::ScsiPassThrough;
+use std::collections::HashMap;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use storage::StorageQueryNvme;
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
 use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_QUERY};
@@ -28,13 +33,20 @@ pub struct WindowsBackend {
     options: BackendOptions,
     /// Serialises device access: one scan or command at a time.
     lock: Mutex<()>,
+    /// ATA disks with a self-test DirtyDisk started, polled quietly until
+    /// SMART data says the test is over.
+    testing: Mutex<HashMap<u32, Instant>>,
 }
+
+/// Longest time a disk is polled quietly after a test start.
+const QUIET_MAX: Duration = Duration::from_secs(24 * 3600);
 
 impl WindowsBackend {
     pub fn new(options: BackendOptions) -> Self {
         WindowsBackend {
             options,
             lock: Mutex::new(()),
+            testing: Mutex::new(HashMap::new()),
         }
     }
 
@@ -47,6 +59,24 @@ impl WindowsBackend {
             }
         }
         Err(BackendError::NotFound(disk_number))
+    }
+
+    fn quiet(&self, disk_number: u32) -> bool {
+        let Ok(mut t) = self.testing.lock() else {
+            return false;
+        };
+        t.retain(|_, at| at.elapsed() < QUIET_MAX);
+        t.contains_key(&disk_number)
+    }
+
+    fn set_testing(&self, disk_number: u32, on: bool) {
+        if let Ok(mut t) = self.testing.lock() {
+            if on {
+                t.insert(disk_number, Instant::now());
+            } else {
+                t.remove(&disk_number);
+            }
+        }
     }
 
     fn read_one(&self, path: &str, devinst: u32, letters: &[String]) -> Option<RawDrive> {
@@ -95,16 +125,32 @@ impl WindowsBackend {
                     d.nvme = collect_nvme(&StorageQueryNvme { handle: &h }, &mut d.notes);
                 }
                 if d.nvme.is_none() {
-                    d.ata =
-                        collect_ata(&AtaPassThrough { handle: &h }, &mut d.notes).or_else(|| {
-                            collect_ata(
-                                &SmartIoctl {
-                                    handle: &h,
-                                    drive: (disk_number & 0xff) as u8,
-                                },
-                                &mut d.notes,
-                            )
-                        });
+                    let quiet = self.quiet(disk_number);
+                    let collect: fn(&dyn AtaTransport, &mut Vec<String>) -> Option<AtaRaw> =
+                        if quiet {
+                            collect_ata_quiet
+                        } else {
+                            collect_ata
+                        };
+                    d.ata = collect(&AtaPassThrough { handle: &h }, &mut d.notes).or_else(|| {
+                        collect(
+                            &SmartIoctl {
+                                handle: &h,
+                                drive: (disk_number & 0xff) as u8,
+                            },
+                            &mut d.notes,
+                        )
+                    });
+                    if quiet {
+                        let done = d
+                            .ata
+                            .as_ref()
+                            .and_then(|a| a.smart_data.as_deref())
+                            .is_some_and(|s| !self_test_in_progress(s));
+                        if done {
+                            self.set_testing(disk_number, false);
+                        }
+                    }
                 }
             }
         }
@@ -274,7 +320,9 @@ impl DiskBackend for WindowsBackend {
                 SelfTestKind::Short => SELF_TEST_SHORT,
                 SelfTestKind::Extended => SELF_TEST_EXTENDED,
             };
-            self.ata_self_test(h, d, sub)
+            self.ata_self_test(h, d, sub)?;
+            self.set_testing(disk_number, true);
+            Ok(())
         })
     }
 
@@ -285,7 +333,9 @@ impl DiskBackend for WindowsBackend {
                     .map_err(|e| BackendError::Other(e.to_string()))?;
                 return storage::nvme_protocol_command(h, &cmd).map_err(BackendError::Unsupported);
             }
-            self.ata_self_test(h, d, SELF_TEST_ABORT)
+            self.ata_self_test(h, d, SELF_TEST_ABORT)?;
+            self.set_testing(disk_number, false);
+            Ok(())
         })
     }
 }

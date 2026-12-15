@@ -49,6 +49,23 @@ pub trait NvmeTransport {
 /// Reads IDENTIFY, SMART data, thresholds, status, device statistics and the
 /// self-test log. Returns `None` if the device does not answer IDENTIFY.
 pub fn collect_ata(t: &dyn AtaTransport, notes: &mut Vec<String>) -> Option<AtaRaw> {
+    collect_ata_with(t, notes, false)
+}
+
+/// Like [`collect_ata`], but while a self-test runs: skips the log reads
+/// (device statistics, self-test log). A WD5000AAKX, which refuses those
+/// logs anyway, aborted its extended self-test at 10 % while DirtyDisk
+/// polled with them; smartctl also polls with SMART READ DATA only.
+pub fn collect_ata_quiet(t: &dyn AtaTransport, notes: &mut Vec<String>) -> Option<AtaRaw> {
+    collect_ata_with(t, notes, true)
+}
+
+/// True if SMART READ DATA says a self-test is in progress.
+pub fn self_test_in_progress(smart_data: &[u8]) -> bool {
+    smart_data.len() > 363 && smart_data[363] >> 4 == 0x0f
+}
+
+fn collect_ata_with(t: &dyn AtaTransport, notes: &mut Vec<String>, quiet: bool) -> Option<AtaRaw> {
     let name = t.name();
     let id = match t.exec(&AtaCommand::identify()) {
         Ok(r) => r.data,
@@ -98,6 +115,10 @@ pub fn collect_ata(t: &dyn AtaTransport, notes: &mut Vec<String>) -> Option<AtaR
     }
     raw.smart_status = read(AtaCommand::smart_return_status(), "smart_status")
         .map(|r| smart_status_from_registers(r.lba_mid, r.lba_high));
+
+    if quiet {
+        return Some(raw);
+    }
 
     // Device statistics: GPL first, SMART READ LOG as fallback.
     let mut pages = Vec::new();
@@ -484,6 +505,29 @@ mod tests {
             .filter(|c| c.command == CMD_SMART && c.features == SMART_READ_DATA)
             .count();
         assert_eq!(reads, SMART_READ_ATTEMPTS);
+    }
+
+    #[test]
+    fn quiet_collection_reads_no_logs() {
+        let f = fake(true);
+        let mut notes = vec![];
+        let raw = collect_ata_quiet(&f, &mut notes).unwrap();
+        assert!(raw.smart_data.is_some() && raw.smart_status.is_some());
+        assert!(raw.devstats.is_empty() && raw.selftest_log.is_none());
+        for c in f.log.borrow().iter() {
+            assert!(c.command != CMD_READ_LOG_EXT);
+            assert!(!(c.command == CMD_SMART && c.features == SMART_READ_LOG));
+        }
+    }
+
+    #[test]
+    fn detects_running_self_test() {
+        let mut d = vec![0u8; 512];
+        d[363] = 0xf9;
+        assert!(self_test_in_progress(&d));
+        d[363] = 0x19;
+        assert!(!self_test_in_progress(&d));
+        assert!(!self_test_in_progress(&[]));
     }
 
     #[test]
