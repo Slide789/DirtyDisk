@@ -6,7 +6,7 @@
   import { t } from '../i18n/index.svelte';
   import { num } from '../format';
   import { api } from '../api';
-  import { updateDrive } from '../state.svelte';
+  import { isSilent, selfTestWatch, updateDrive, type SelfTestWatch } from '../state.svelte';
 
   let { drive }: { drive: DriveReport } = $props();
   const st = $derived(drive.selfTest);
@@ -21,9 +21,42 @@
     return t('selftest.failedToStart', { detail: String((e as { detail?: string })?.detail ?? e) });
   }
 
+  /**
+   * The test this window started or saw running. Some drives (seen on a
+   * WD5000AAKX) stop answering SMART reads while their self-test runs. Such
+   * an empty answer must not replace the drive's data or end the watch.
+   */
+  const watch = $derived(selfTestWatch[drive.diskNumber] ?? null);
+  function setWatch(w: SelfTestWatch | null) {
+    if (w) selfTestWatch[drive.diskNumber] = w;
+    else delete selfTestWatch[drive.diskNumber];
+  }
+
+  /** How long a running test may stay silent before DirtyDisk stops waiting. */
+  function patienceMs(kind: string | null): number {
+    const m = kind === 'extended' ? st.extendedMinutes ?? 24 * 60 : st.shortMinutes ?? 2;
+    return (m + 5) * 60_000;
+  }
+
   async function refresh() {
     try {
-      updateDrive(await (await api()).readDrive(drive.diskNumber));
+      const d = await (await api()).readDrive(drive.diskNumber);
+      if (watch && isSilent(d)) {
+        const since = watch.silentSince ?? Date.now();
+        setWatch({ ...watch, silentSince: since });
+        if (Date.now() - since < patienceMs(watch.kind)) return;
+        // Silent for far longer than the test takes: show what is there.
+        setWatch(null);
+      } else if (d.selfTest.running) {
+        setWatch({
+          kind: d.selfTest.running.kind ?? watch?.kind ?? null,
+          progress: d.selfTest.running.progressPercent,
+          silentSince: null,
+        });
+      } else {
+        setWatch(null);
+      }
+      updateDrive(d);
     } catch {
       // The next full scan will show the state.
     }
@@ -35,6 +68,7 @@
     error = '';
     try {
       await (await api()).selfTestStart(drive.diskNumber, kind);
+      setWatch({ kind, progress: 0, silentSince: null });
       await refresh();
     } catch (e) {
       error = errText(e);
@@ -48,6 +82,7 @@
     error = '';
     try {
       await (await api()).selfTestAbort(drive.diskNumber);
+      setWatch(null);
       await refresh();
     } catch (e) {
       error = errText(e);
@@ -56,9 +91,17 @@
     }
   }
 
+  const running = $derived(
+    st.running
+      ? { kind: st.running.kind ?? watch?.kind ?? null, progressPercent: st.running.progressPercent }
+      : watch
+        ? { kind: watch.kind, progressPercent: watch.progress }
+        : null,
+  );
+
   // Poll the drive every 5 seconds while a test runs.
   $effect(() => {
-    if (!st.running) return;
+    if (!running) return;
     const id = setInterval(refresh, 5000);
     return () => clearInterval(id);
   });
@@ -75,25 +118,28 @@
     <h2 id="selftest-title" class="label">{t('selftest.title')}</h2>
   </div>
   <div class="body">
-    {#if !st.supported}
+    {#if !st.supported && !running}
       <p class="muted">{t('selftest.unsupported')}</p>
     {:else}
-      {#if st.running}
+      {#if running}
         <div class="running" role="status">
           <div class="line">
-            <span>{st.running.kind ? t(`selftest.kind.${st.running.kind}`) : t('selftest.runningGeneric')}</span>
-            <span class="mono">{st.running.progressPercent} %</span>
+            <span>{running.kind ? t(`selftest.kind.${running.kind}`) : t('selftest.runningGeneric')}</span>
+            <span class="mono">{running.progressPercent} %</span>
           </div>
           <div
             class="meter"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={st.running.progressPercent}
+            aria-valuenow={running.progressPercent}
             aria-label={t('selftest.progress')}
           >
-            <div class="fill" style:width="{st.running.progressPercent}%"></div>
+            <div class="fill" style:width="{running.progressPercent}%"></div>
           </div>
+          {#if watch?.silentSince != null}
+            <p class="muted">{t('selftest.busyHint')}</p>
+          {/if}
           <p class="muted">{t('selftest.runningHint')}</p>
           <button class="btn mono" onclick={abort} disabled={busy}>
             <Square size={13} aria-hidden="true" /> {t('selftest.abort')}

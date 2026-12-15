@@ -785,6 +785,7 @@
     "progress": "Fortschritt des Selbsttests",
     "runningGeneric": "Selbsttest läuft",
     "runningHint": "Der Test läuft im Laufwerk weiter, auch wenn du DirtyDisk schließt. Der PC sollte bis zum Ende eingeschaltet bleiben.",
+    "busyHint": "Das Laufwerk beantwortet während des Tests gerade keine Abfragen. Das machen manche Festplatten so. DirtyDisk fragt weiter nach und zeigt das Ergebnis, sobald es wieder antwortet.",
     "abort": "Abbrechen",
     "last": "Letzter Test",
     "log": "Protokoll des Laufwerks",
