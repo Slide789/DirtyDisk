@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.7] - 2026-12-16
+
+### Added
+
+- Easter egg: click the caretaker on the self-test progress bar ten times (with at most 2.5 s between clicks) and he runs at the screen with his broom raised, screaming. From the seventh click on he twitches as a warning. A click or Esc ends it early. Footsteps and scream are made with Web Audio, no sound files. With "reduce motion" on he only stands there, close up, without sound, flash or shaking.
+
 ## [0.4.6] - 2026-12-16
 
 ### Changed
