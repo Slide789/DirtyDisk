@@ -1,11 +1,38 @@
+<script lang="ts" module>
+  import { FRAMES, PALETTE, SPRITE_H, SPRITE_W } from './cleaner-sprite';
+
+  /** One SVG path per colour and frame, built from the pixel rows once. */
+  const frames = FRAMES.map((rows) => {
+    const paths: Record<string, string> = {}; // colour -> path
+    rows.forEach((row, y) => {
+      let x = 0;
+      while (x < row.length) {
+        const ch = row[x];
+        let end = x + 1;
+        while (end < row.length && row[end] === ch) end++;
+        if (ch !== '.') {
+          const fill = PALETTE[ch];
+          paths[fill] = (paths[fill] ?? '') + `M${x} ${y}h${end - x}v1h${x - end}z`;
+        }
+        x = end;
+      }
+    });
+    return Object.entries(paths).map(([fill, d]) => ({ fill, d }));
+  });
+  const walkFrames = frames.slice(0, 4);
+  const waitFrame = frames[4];
+</script>
+
 <script lang="ts">
   /**
-   * Self-test progress as a floor that a small cleaner sweeps. The yellow
-   * strip is the real progress. Every few seconds the cleaner walks in from
-   * the left and pulls a fresh, bright strip along to the progress edge,
-   * then sweeps the dust off the part still to do.
+   * Self-test progress as a floor that a cleaner sweeps. The yellow strip is
+   * the real progress. Every few seconds the cleaner (a chubby, bald caretaker
+   * with a street broom) walks in from the left and pulls a fresh, bright
+   * strip along to the progress edge, then sweeps the dust off the part still
+   * to do.
    *
-   * The sprite is drawn on a whole-pixel grid (like the logo) and shown at 3x.
+   * The sprite comes from scripts/cleaner-sprite.py and is shown at 2x on
+   * whole pixels: four walk frames plus a waiting pose.
    */
   let {
     progress,
@@ -31,48 +58,23 @@
     <div class="fresh"></div>
   </div>
   <div class="walker" aria-hidden="true">
-    <svg width="54" height="48" viewBox="0 0 18 16" shape-rendering="crispEdges">
-      <!-- cap -->
-      <rect x="3" y="0" width="5" height="2" fill="var(--accent)" />
-      <rect x="8" y="1" width="2" height="1" fill="var(--accent)" />
-      <!-- head -->
-      <rect x="3" y="2" width="5" height="4" fill="var(--text)" />
-      <rect x="3" y="2" width="1" height="2" fill="var(--muted)" />
-      <rect x="6" y="3" width="1" height="1" fill="var(--bg)" />
-      <!-- body -->
-      <rect x="3" y="6" width="5" height="5" fill="var(--muted)" />
-      <rect x="4" y="6" width="1" height="2" fill="var(--text)" />
-      <rect x="6" y="6" width="1" height="2" fill="var(--text)" />
-      <!-- legs, two frames -->
-      <g class="legs a">
-        <rect x="3" y="11" width="2" height="4" fill="#4a443a" />
-        <rect x="6" y="11" width="2" height="4" fill="#4a443a" />
-        <rect x="3" y="15" width="2" height="1" fill="var(--text)" />
-        <rect x="6" y="15" width="3" height="1" fill="var(--text)" />
-      </g>
-      <g class="legs b">
-        <rect x="4" y="11" width="2" height="4" fill="#4a443a" />
-        <rect x="5" y="11" width="2" height="3" fill="#4a443a" />
-        <rect x="2" y="14" width="3" height="1" fill="#4a443a" />
-        <rect x="2" y="15" width="2" height="1" fill="var(--text)" />
-        <rect x="6" y="15" width="3" height="1" fill="var(--text)" />
-      </g>
-      <!-- broom, two frames: pulled back and pushed forward -->
-      <g class="broom a">
-        <rect x="7" y="8" width="2" height="1" fill="var(--text)" />
-        <rect x="9" y="8" width="1" height="2" fill="var(--caution)" />
-        <rect x="10" y="10" width="1" height="2" fill="var(--caution)" />
-        <rect x="11" y="12" width="1" height="2" fill="var(--caution)" />
-        <rect x="10" y="14" width="4" height="2" fill="var(--accent)" />
-      </g>
-      <g class="broom b">
-        <rect x="7" y="8" width="3" height="1" fill="var(--text)" />
-        <rect x="10" y="8" width="1" height="1" fill="var(--caution)" />
-        <rect x="11" y="9" width="1" height="1" fill="var(--caution)" />
-        <rect x="12" y="10" width="1" height="1" fill="var(--caution)" />
-        <rect x="13" y="11" width="1" height="2" fill="var(--caution)" />
-        <rect x="14" y="13" width="1" height="1" fill="var(--caution)" />
-        <rect x="13" y="14" width="5" height="2" fill="var(--accent)" />
+    <svg
+      width={SPRITE_W * 2}
+      height={SPRITE_H * 2}
+      viewBox="0 0 {SPRITE_W} {SPRITE_H}"
+      shape-rendering="crispEdges"
+    >
+      {#each walkFrames as frame, i (i)}
+        <g class="frame walk f{i}">
+          {#each frame as part (part.fill)}
+            <path fill={part.fill} d={part.d} />
+          {/each}
+        </g>
+      {/each}
+      <g class="frame wait">
+        {#each waitFrame as part (part.fill)}
+          <path fill={part.fill} d={part.d} />
+        {/each}
       </g>
     </svg>
     <span class="dust d1"></span>
@@ -95,11 +97,11 @@
 
   .sweep {
     --edge: calc(var(--p) * 1%);
-    /* The walker's broom tip sits 51px into the sprite. */
-    --tip: 51px;
+    /* The front of the broom sits 66px into the sprite. */
+    --tip: 66px;
     position: relative;
     width: 100%;
-    height: 58px;
+    height: 78px;
     /* A new reading walks the cleaner over instead of teleporting him. */
     transition: --p 2.4s linear;
     animation: walk 9s linear infinite;
@@ -146,36 +148,39 @@
     position: absolute;
     bottom: 9px;
     left: max(0px, calc(var(--edge) * var(--walk) - var(--tip)));
-    width: 54px;
-    height: 48px;
+    width: 72px;
+    height: 68px;
     animation: appear 9s linear infinite;
   }
   .walker svg {
     display: block;
   }
 
-  /* Legs shuffle and the broom swishes all the time; steps() keeps it pixel-like. */
-  .legs.b,
-  .broom.b {
+  /* Four walk frames, 0.15 s each; steps(1) keeps the change pixel-sharp. */
+  .walk {
     visibility: hidden;
+    animation: frame 0.6s steps(1) infinite;
   }
-  .legs.a {
-    animation: frame-a 0.36s steps(1) infinite;
+  .f0 {
+    animation-delay: -0.6s;
   }
-  .legs.b {
-    animation: frame-b 0.36s steps(1) infinite;
+  .f1 {
+    animation-delay: -0.45s;
   }
-  .broom.a {
-    animation: frame-a 0.5s steps(1) infinite;
+  .f2 {
+    animation-delay: -0.3s;
   }
-  .broom.b {
-    animation: frame-b 0.5s steps(1) infinite;
+  .f3 {
+    animation-delay: -0.15s;
+  }
+  .wait {
+    visibility: hidden;
   }
 
   .dust {
     position: absolute;
     bottom: 0;
-    left: 50px;
+    left: 62px;
     width: 3px;
     height: 3px;
     background: var(--muted);
@@ -227,20 +232,13 @@
       opacity: 0;
     }
   }
-  @keyframes frame-a {
+  @keyframes frame {
     0% {
       visibility: visible;
     }
-    50% {
+    25%,
+    100% {
       visibility: hidden;
-    }
-  }
-  @keyframes frame-b {
-    0% {
-      visibility: hidden;
-    }
-    50% {
-      visibility: visible;
     }
   }
   @keyframes dust {
@@ -275,6 +273,12 @@
   .paused .fresh {
     opacity: 0;
   }
+  .paused .walk {
+    visibility: hidden;
+  }
+  .paused .wait {
+    visibility: visible;
+  }
   .paused .dust {
     display: none;
   }
@@ -290,6 +294,12 @@
     }
     .dust {
       display: none;
+    }
+    .walk {
+      visibility: hidden;
+    }
+    .wait {
+      visibility: visible;
     }
   }
 </style>

@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- The self-test progress bar is now a floor that a small pixel cleaner sweeps. Every few seconds he walks in from the left, pulls a fresh yellow strip along to the current progress and sweeps the dust off the part still to do. When the progress moves on, he walks over to the new mark. If the drive stops answering mid-test, he waits at the edge. With "reduce motion" switched on in Windows, the bar stays still.
+- The self-test progress bar is now a floor that a pixel caretaker sweeps: a chubby, bald man in a white vest who pushes a street broom. Every few seconds he walks in from the left, pulls a fresh yellow strip along to the current progress and sweeps the dust off the part still to do. When the progress moves on, he walks over to the new mark. If the drive stops answering mid-test, he waits at the edge, leaning on his broom. With "reduce motion" switched on in Windows, the bar stays still.
 
 ## [0.4.5] - 2026-12-15
 
