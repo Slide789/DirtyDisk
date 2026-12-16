@@ -1,26 +1,17 @@
 <script lang="ts" module>
   import { FRAMES, PALETTE, SPRITE_H, SPRITE_W } from './cleaner-sprite';
+  import { spritePaths } from './spritePaths';
+  import JumpScare from './JumpScare.svelte';
 
   /** One SVG path per colour and frame, built from the pixel rows once. */
-  const frames = FRAMES.map((rows) => {
-    const paths: Record<string, string> = {}; // colour -> path
-    rows.forEach((row, y) => {
-      let x = 0;
-      while (x < row.length) {
-        const ch = row[x];
-        let end = x + 1;
-        while (end < row.length && row[end] === ch) end++;
-        if (ch !== '.') {
-          const fill = PALETTE[ch];
-          paths[fill] = (paths[fill] ?? '') + `M${x} ${y}h${end - x}v1h${x - end}z`;
-        }
-        x = end;
-      }
-    });
-    return Object.entries(paths).map(([fill, d]) => ({ fill, d }));
-  });
+  const frames = FRAMES.map((rows) => spritePaths(rows, PALETTE));
   const walkFrames = frames.slice(0, 4);
   const waitFrame = frames[4];
+
+  /** Clicks on the cleaner that set off the easter egg. */
+  const SCARE_CLICKS = 10;
+  /** A pause longer than this between two clicks starts the count again. */
+  const CLICK_GAP_MS = 2500;
 </script>
 
 <script lang="ts">
@@ -41,6 +32,23 @@
   }: { progress: number; paused?: boolean; label: string } = $props();
 
   const p = $derived(Math.max(0, Math.min(100, progress)));
+
+  // Easter egg: click the cleaner ten times and he has had enough.
+  let clicks = $state(0);
+  let lastClick = 0;
+  let scared = $state(false);
+  // From the 7th click on he gets twitchy, as a warning.
+  const twitchy = $derived(clicks >= SCARE_CLICKS - 3);
+
+  function poke() {
+    const now = performance.now();
+    clicks = now - lastClick > CLICK_GAP_MS ? 1 : clicks + 1;
+    lastClick = now;
+    if (clicks >= SCARE_CLICKS) {
+      clicks = 0;
+      scared = true;
+    }
+  }
 </script>
 
 <div
@@ -57,7 +65,8 @@
     <div class="clean"></div>
     <div class="fresh"></div>
   </div>
-  <div class="walker" aria-hidden="true">
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="walker" class:twitchy aria-hidden="true" onclick={poke}>
     <svg
       width={SPRITE_W * 2}
       height={SPRITE_H * 2}
@@ -82,6 +91,10 @@
     <span class="dust d3"></span>
   </div>
 </div>
+
+{#if scared}
+  <JumpScare onclose={() => (scared = false)} />
+{/if}
 
 <style>
   @property --p {
@@ -154,6 +167,25 @@
   }
   .walker svg {
     display: block;
+  }
+  /* Only the cleaner himself takes clicks (the easter egg), not the dust around him. */
+  .walker {
+    pointer-events: none;
+  }
+  .walker svg {
+    pointer-events: visiblePainted;
+    cursor: pointer;
+  }
+  .twitchy svg {
+    animation: twitch 0.18s steps(2) infinite;
+  }
+  @keyframes twitch {
+    0% {
+      transform: translate(-1px, 0);
+    }
+    100% {
+      transform: translate(1px, -1px);
+    }
   }
 
   /* Four walk frames, 0.15 s each; steps(1) keeps the change pixel-sharp. */

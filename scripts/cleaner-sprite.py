@@ -6,7 +6,9 @@
 # Writes src/lib/components/cleaner-sprite.ts: a palette and one string per pixel row
 # for every frame. Frames 0-3 are the walk cycle (contact, passing, contact, passing),
 # the last frame is the waiting pose (leaning on the broom).
-# Usage: python3 scripts/cleaner-sprite.py [preview.png]  (preview needs Pillow)
+# CHARGE_FRAMES hold the easter egg: the caretaker running at the viewer.
+# Usage: python3 scripts/cleaner-sprite.py [preview.png]  (preview needs Pillow;
+# also writes preview-charge.png)
 import math
 import sys
 from pathlib import Path
@@ -31,6 +33,9 @@ DETAIL = {
     "mouth": "#8a4c33",
     "buckle": "#f2c230",
     "stubble": "#b98a6a",
+    "white": "#f4efe3",
+    "maw": "#2a0d08",
+    "tongue": "#b5423a",
 }
 
 LIGHT = (-0.55, -0.65, 0.53)  # from the top left, a bit in front
@@ -57,22 +62,23 @@ def tone(nx, ny, nz, ramp_len):
 
 
 class Canvas:
-    def __init__(self):
+    def __init__(self, w=W, h=H):
         # Per pixel: (material, tone index) or a detail colour name, plus a part id for outlines.
-        self.px = [[None] * W for _ in range(H)]
-        self.part = [[0] * W for _ in range(H)]
+        self.w, self.h = w, h
+        self.px = [[None] * w for _ in range(h)]
+        self.part = [[0] * w for _ in range(h)]
         self.next_part = 1
 
     def put(self, x, y, value, part):
-        if 0 <= x < W and 0 <= y < H:
+        if 0 <= x < self.w and 0 <= y < self.h:
             self.px[y][x] = value
             self.part[y][x] = part
 
     def ellipse(self, cx, cy, rx, ry, mat, clip=None, flat=0.0):
         part = self.next_part
         self.next_part += 1
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 px, py = x + 0.5, y + 0.5
                 u, v = (px - cx) / rx, (py - cy) / ry
                 d = u * u + v * v
@@ -88,8 +94,8 @@ class Canvas:
         normal of the ellipse it sits deepest in, so the seams do not show."""
         part = self.next_part
         self.next_part += 1
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 px, py = x + 0.5, y + 0.5
                 best = None
                 for cx, cy, rx, ry in ellipses:
@@ -110,8 +116,8 @@ class Canvas:
             self.next_part += 1
         dx, dy = x2 - x1, y2 - y1
         L2 = dx * dx + dy * dy or 1e-9
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 px, py = x + 0.5, y + 0.5
                 t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / L2))
                 qx, qy = x1 + t * dx - px, y1 + t * dy - py
@@ -139,8 +145,8 @@ class Canvas:
         """Silhouette pixels take the darkest tone of their material (no black lines); where a
         part lies behind another one it gets its shadow tone instead."""
         out = [row[:] for row in self.px]
-        for y in range(H):
-            for x in range(W):
+        for y in range(self.h):
+            for x in range(self.w):
                 v = self.px[y][x]
                 if not isinstance(v, tuple):
                     continue
@@ -148,7 +154,7 @@ class Canvas:
                 edge = None
                 for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     nx, ny = x + ex, y + ey
-                    if not (0 <= nx < W and 0 <= ny < H) or self.px[ny][nx] is None:
+                    if not (0 <= nx < self.w and 0 <= ny < self.h) or self.px[ny][nx] is None:
                         edge = 0  # silhouette: darkest tone
                         break
                     n = self.px[ny][nx]
@@ -268,6 +274,109 @@ def figure(step, idle=False):
     return c.px
 
 
+CW, CH = 44, 54  # the charging caretaker, seen from the front
+
+
+def charge(step):
+    """The easter egg: the caretaker runs straight at the viewer, broom raised over his
+    head, screaming. Two frames, one per stride; the app scales this one up to fill the
+    screen, so it is drawn bigger than the walking sprite."""
+    c = Canvas(CW, CH)
+    g = CH - 1
+    bob = (0, -1)[step]
+    cx = 22.0
+
+    # --- legs: one knee comes up towards the viewer, the other foot stays down ---------
+    hip_y = 41.5 + bob
+
+    def leg(hx, fx, foot_y, knee):
+        if knee:
+            c.capsule(hx, hip_y, fx, foot_y - 2.0, 3.2, "pants")
+        else:
+            c.capsule(hx, hip_y, fx, foot_y - 2.2, 2.7, "pants")
+        c.ellipse(fx, foot_y - 0.6, 3.4 if knee else 3.0, 2.0, "shoe")
+
+    if step == 0:
+        leg(26.5, 28.0, g, False)
+        leg(17.5, 16.5, g - 4, True)
+    else:
+        leg(17.5, 16.0, g, False)
+        leg(26.5, 27.5, g - 4, True)
+    c.ellipse(cx, 41.0 + bob, 10.0, 4.2, "pants")
+
+    # --- arms up: shoulders, elbows out wide, hands on the handle over the head -------
+    lh, rh = (8.5, 7.5 + bob), (35.0, 4.5 + bob)
+    c.capsule(13.0, 27.5 + bob, 6.5, 19.0 + bob, 2.4, "skin")
+    c.capsule(6.5, 19.0 + bob, lh[0], lh[1], 2.0, "skin")
+    c.capsule(31.0, 27.5 + bob, 37.5, 17.5 + bob, 2.4, "skin")
+    c.capsule(37.5, 17.5 + bob, rh[0], rh[1], 2.0, "skin")
+
+    # --- broom over the head: handle from top left to the block on the right --------
+    c.capsule(1.5, 9.0 + bob, 37.5, 3.8 + bob, 0.9, "wood")
+    c.rect(37, 0, 3, 11, "block", 2)
+    c.rect(37, 0, 1, 11, "block", 3)
+    c.rect(40, 0, 3, 11, "bristle", 2)
+    for i in range(0, 11, 2):
+        c.dot(43, i, ("bristle", 1))
+    c.dot(40, 0, ("bristle", 3))
+    c.dot(40, 1, ("bristle", 3))
+
+    # --- torso: white vest over the belly, shoulders bare ---------------------------
+    c.ellipse(13.5, 27.5 + bob, 3.6, 3.0, "skin")
+    c.ellipse(30.5, 27.5 + bob, 3.6, 3.0, "skin")
+    c.blob([(cx, 30.5 + bob, 8.6, 6.4), (cx, 35.5 + bob, 10.6, 6.6)], "vest")
+    c.ellipse(cx, 26.6 + bob, 3.4, 2.2, "skin", flat=-0.1)
+    y = round(41.2 + bob)
+    for x in range(12, 33):
+        if c.px[y][x] is not None and c.px[y][x][0] == "pants":
+            c.put(x, y, ("belt", 2), -1)
+    c.dot(21, y, "buckle")
+    c.dot(22, y, "buckle")
+
+    # --- head: big, bald, furious ---------------------------------------------------
+    c.ellipse(cx, 24.0 + bob, 5.4, 2.4, "skin")  # double chin
+    c.ellipse(13.4, 15.5 + bob, 1.7, 2.5, "skin")  # ears
+    c.ellipse(30.6, 15.5 + bob, 1.7, 2.5, "skin")
+    c.ellipse(cx, 14.6 + bob, 8.2, 9.2, "skin")
+    c.dot(13, 15 + bob, ("skin", 1))
+    c.dot(30, 15 + bob, ("skin", 1))
+    for x, y in ((17, 7), (18, 7), (17, 8), (19, 6)):  # bald shine
+        c.dot(x, y + bob, ("skin", 4))
+    # brows slanting down to the middle
+    for x, y in ((16, 11), (17, 11), (18, 12), (19, 12), (20, 13)):
+        c.dot(x, y + bob, "brow")
+        c.dot(43 - x, y + bob, "brow")
+    # wide eyes, small pupils staring at you
+    for x in (17, 18, 19):
+        c.dot(x, 14 + bob, "white")
+        c.dot(43 - x, 14 + bob, "white")
+    c.dot(18, 15 + bob, "white")
+    c.dot(25, 15 + bob, "white")
+    c.dot(19, 14 + bob, "eye")
+    c.dot(24, 14 + bob, "eye")
+    # nose
+    c.ellipse(cx, 17.6 + bob, 1.7, 1.5, "skin")
+    # mouth wide open, top teeth and a tongue
+    mouth = (cx, 21.2 + bob, 3.6, 2.3)
+    for y in range(c.h):
+        for x in range(c.w):
+            u, v = (x + 0.5 - mouth[0]) / mouth[2], (y + 0.5 - mouth[1]) / mouth[3]
+            if u * u + v * v <= 1:
+                c.dot(x, y, "maw")
+    top = round(mouth[1] - mouth[3] + 0.5)
+    for x in range(19, 25):
+        if c.px[top][x] == "maw":
+            c.dot(x, top, "white")
+    c.dot(21, top + 3, "tongue")
+    c.dot(22, top + 3, "tongue")
+    # stubble on the chin
+    for x, y in ((18, 24), (20, 25), (23, 25), (25, 24)):
+        c.dot(x, y + bob, "stubble")
+
+    c.outline()
+    return c.px
+
+
 def char_table():
     keys = []
     for mat, ramp in RAMPS.items():
@@ -298,11 +407,13 @@ def encode(frames):
 def main():
     frames = [figure(s) for s in range(4)] + [figure(0, idle=True)]
     rows, colours = encode(frames)
-    used = sorted({ch for f in rows for r in f for ch in r if ch != "."})
+    charge_rows, _ = encode([charge(s) for s in range(2)])
+    used = sorted({ch for f in rows + charge_rows for r in f for ch in r if ch != "."})
     palette = {ch: colours[ch] for ch in used}
     lines = [
         "// Generated by scripts/cleaner-sprite.py. Do not edit by hand.",
         "// One string per pixel row; '.' is transparent. Frames 0-3: walk cycle, 4: waiting.",
+        "// CHARGE_FRAMES: the easter egg, two strides running at the viewer.",
         f"export const SPRITE_W = {W};",
         f"export const SPRITE_H = {H};",
         "export const PALETTE: Record<string, string> = {",
@@ -311,6 +422,14 @@ def main():
     lines.append("};")
     lines.append("export const FRAMES: string[][] = [")
     for f in rows:
+        lines.append("  [")
+        lines += [f"    '{r}'," for r in f]
+        lines.append("  ],")
+    lines.append("];")
+    lines.append(f"export const CHARGE_W = {CW};")
+    lines.append(f"export const CHARGE_H = {CH};")
+    lines.append("export const CHARGE_FRAMES: string[][] = [")
+    for f in charge_rows:
         lines.append("  [")
         lines += [f"    '{r}'," for r in f]
         lines.append("  ],")
@@ -330,6 +449,14 @@ def main():
                         x0 = (i * (W + 2) + x) * s
                         im.paste(palette[ch], (x0, y * s, x0 + s, y * s + s))
         im.save(sys.argv[1])
+        im = Image.new("RGB", (len(charge_rows) * (CW + 2) * s, CH * s), "#16140f")
+        for i, f in enumerate(charge_rows):
+            for y, r in enumerate(f):
+                for x, ch in enumerate(r):
+                    if ch != ".":
+                        x0 = (i * (CW + 2) + x) * s
+                        im.paste(palette[ch], (x0, y * s, x0 + s, y * s + s))
+        im.save(sys.argv[1].replace(".png", "-charge.png"))
 
 
 if __name__ == "__main__":
