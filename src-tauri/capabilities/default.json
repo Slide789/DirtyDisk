@@ -18,6 +18,9 @@
     "allow-set-autostart",
     "allow-set-tbw",
     "allow-save-report",
+    "allow-benchmark-run",
+    "allow-benchmark-cancel",
+    "allow-benchmarks",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

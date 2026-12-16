@@ -20,6 +20,7 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 - Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird.
 - Auf Wunsch Start mit Windows, direkt in den Infobereich.
 - Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks.
+- Ein Lesetest (etwa 15 Sekunden, nur lesend): Geschwindigkeit am Stück an fünf Stellen vom Anfang bis zum Ende der Platte und Zugriffszeit bei zufälligen 4K-Lesezugriffen. Die Ergebnisse bleiben gespeichert, so siehst du, ob ein Laufwerk mit der Zeit langsamer wird.
 - Eine Lebensdauer-Prognose für SSDs aus dem Verlauf: wann die Abnutzung 100 % erreicht und, wenn du die TBW-Angabe einträgst, wann diese erreicht ist.
 - Berichte als eigenständige HTML-Seite (druckbar), als JSON oder als Text für Foren, mit maskierten Seriennummern.
 - `dirtydisk-cli.exe` für Skripte und die Kommandozeile.
@@ -34,6 +35,8 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 | ![Diagramm umgelagerter und schwebender Sektoren](docs/screenshots/history-sectors-de.png) | ![Prognose für eine NVMe-SSD](docs/screenshots/forecast-de.png) |
 | **Selbsttest** | **HTML-Bericht** |
 | ![Laufender Kurztest](docs/screenshots/selftest-running-de.png) | ![Exportierter HTML-Bericht](docs/screenshots/report-html-de.png) |
+| **Lesetest** | |
+| ![Lesetest einer Festplatte, die langsamer geworden ist](docs/screenshots/readtest-de.png) | |
 
 ## Download
 
@@ -83,6 +86,8 @@ Den Prozentwert gibt es nur bei SSDs: 100 minus die Abnutzung, die das Laufwerk 
 ### Schreibt DirtyDisk etwas auf meine Laufwerke?
 
 Nein. Es schickt nur lesende Befehle. Einzige Ausnahme ist der Selbsttest, und auch der nur, wenn du ihn anklickst. Ein Selbsttest verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
+
+Auch der Lesetest liest nur. Er öffnet das Laufwerk ausschließlich mit Lesezugriff, Windows selbst würde also jeden Schreibversuch darüber ablehnen.
 
 ### Wie funktioniert der Start mit Windows?
 

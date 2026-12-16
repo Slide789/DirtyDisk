@@ -16,6 +16,9 @@ fn main() {
         "set_autostart",
         "set_tbw",
         "save_report",
+        "benchmark_run",
+        "benchmark_cancel",
+        "benchmarks",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

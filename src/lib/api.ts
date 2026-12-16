@@ -1,7 +1,7 @@
 // One interface, two implementations: the Tauri commands, or a mock that
 // serves the demo data when the UI runs in a normal browser.
 
-import type { AppInfo, DriveReport, ScanReport, Settings, Snapshot } from './types';
+import type { AppInfo, BenchProgress, BenchResult, DriveReport, ScanReport, Settings, Snapshot } from './types';
 
 export interface Api {
   appInfo(): Promise<AppInfo>;
@@ -23,6 +23,13 @@ export interface Api {
   setAutostart(enabled: boolean): Promise<boolean>;
   /** Scans the background monitor made on its own. */
   onReport(cb: (r: ScanReport) => void): Promise<void>;
+  /** Runs the read test (reads only) and stores the result. */
+  benchmarkRun(diskNumber: number, identity: string, model: string): Promise<BenchResult>;
+  benchmarkCancel(): Promise<void>;
+  /** All read tests of a drive, oldest first. */
+  benchmarks(identity: string): Promise<BenchResult[]>;
+  /** Returns a function that stops listening. */
+  onBenchmarkProgress(cb: (p: BenchProgress) => void): Promise<() => void>;
 }
 
 export const isTauri = (): boolean =>
@@ -78,6 +85,19 @@ class TauriApi implements Api {
   async onReport(cb: (r: ScanReport) => void) {
     const { listen } = await import('@tauri-apps/api/event');
     await listen<ScanReport>('report', (e) => cb(e.payload));
+  }
+  benchmarkRun(diskNumber: number, identity: string, model: string) {
+    return this.call<BenchResult>('benchmark_run', { diskNumber, identity, model });
+  }
+  benchmarkCancel() {
+    return this.call<void>('benchmark_cancel');
+  }
+  benchmarks(identity: string) {
+    return this.call<BenchResult[]>('benchmarks', { identity });
+  }
+  async onBenchmarkProgress(cb: (p: BenchProgress) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    return listen<BenchProgress>('benchmark-progress', (e) => cb(e.payload));
   }
 }
 
