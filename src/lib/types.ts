@@ -203,3 +203,21 @@ export interface Snapshot {
   bytesWritten: number | null;
   powerOnHours: number | null;
 }
+
+/** One read speed test (crates/dirtydisk-core/src/benchmark.rs). */
+export interface BenchResult {
+  ts: number;
+  /** MB/s, average over the five places. */
+  seqMbps: number;
+  seqMinMbps: number;
+  zones: { position: number; mbps: number }[];
+  randomIops: number;
+  randomLatencyMs: number;
+  randomMaxMs: number;
+}
+
+export interface BenchProgress {
+  diskNumber: number;
+  phase: 'sequential' | 'random';
+  percent: number;
+}

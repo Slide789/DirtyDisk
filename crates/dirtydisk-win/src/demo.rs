@@ -7,12 +7,14 @@
 //! * F: USB SSD via SAT, good
 //! * G: USB flash drive without SMART
 
-use crate::{now_unix, BackendError, DiskBackend, SelfTestKind};
+use crate::{bench_error, now_unix, BackendError, DiskBackend, SelfTestKind};
 use dirtydisk_core::ata::smart::SmartStatus;
+use dirtydisk_core::benchmark::{self, BenchResult, Plan, Progress, SimulatedReader};
 use dirtydisk_core::model::{AtaRaw, NvmeRaw, PcieLink, RawDrive, RawScan, UsbIds, RAW_FORMAT};
 use dirtydisk_core::synth::*;
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 const BUS_ATA_SATA: u32 = 0x0b;
 const BUS_NVME: u32 = 0x11;
@@ -166,6 +168,44 @@ impl DiskBackend for DemoBackend {
         }
         Ok(())
     }
+
+    fn read_benchmark(
+        &self,
+        disk_number: u32,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(Progress),
+    ) -> Result<BenchResult, BackendError> {
+        if self.progress(disk_number).is_some() {
+            return Err(BackendError::Busy("self_test".into()));
+        }
+        let d = self
+            .drive(disk_number)
+            .ok_or(BackendError::NotFound(disk_number))?;
+        let size = d.size_bytes.unwrap_or(0);
+        let mut reader = demo_reader(disk_number, size, true);
+        benchmark::run(
+            &mut reader,
+            size,
+            512,
+            &Plan::STANDARD,
+            now_unix(),
+            cancel,
+            progress,
+        )
+        .map_err(bench_error)
+    }
+}
+
+/// Invented speeds: sequential at start and end in MB/s, access time.
+pub fn demo_reader(disk: u32, size: u64, sleep: bool) -> SimulatedReader {
+    let (a, b, us) = match disk {
+        0 => (2900.0, 2900.0, 70),
+        1 => (185.0, 92.0, 13_500),
+        2 => (480.0, 470.0, 110),
+        3 => (390.0, 390.0, 180),
+        _ => (28.0, 28.0, 900),
+    };
+    SimulatedReader::new(size, a, b, Duration::from_micros(us), sleep)
 }
 
 fn nvme_self_test_log(

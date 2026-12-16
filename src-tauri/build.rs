@@ -19,6 +19,9 @@ fn main() {
         "check_update",
         "install_update",
         "open_release_page",
+        "benchmark_run",
+        "benchmark_cancel",
+        "benchmarks",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

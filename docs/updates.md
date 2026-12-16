@@ -1,6 +1,6 @@
 # Updates and the signing key
 
-From 0.5.0 on, the installed DirtyDisk looks for a new release once a day (Settings → Updates, on by default) and offers to install it. It asks for `https://github.com/Slide789/DirtyDisk/releases/latest/download/latest.json`, the small file that every release carries. Nothing about the drives is sent.
+From 0.5.1 on, the installed DirtyDisk looks for a new release once a day (Settings → Updates, on by default) and offers to install it. It asks for `https://github.com/Slide789/DirtyDisk/releases/latest/download/latest.json`, the small file that every release carries. Nothing about the drives is sent.
 
 The installer of each release is signed with a private key. The app holds the matching public key (`plugins.updater.pubkey` in `src-tauri/tauri.conf.json`) and refuses any download whose signature does not match it. That is why the repository can be public: the public key is meant to be seen, and the private key never enters the repository.
 

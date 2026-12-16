@@ -862,6 +862,52 @@
       "other": "Sonstiges Ergebnis"
     }
   },
+  "bench": {
+    "title": "Lesetest",
+    "intro": "Misst, wie schnell das Laufwerk liest: am Stück an fünf Stellen vom Anfang bis zum Ende und in kleinen Häppchen an zufälligen Stellen. DirtyDisk liest dabei nur und schreibt nichts. Das dauert etwa 15 Sekunden. Lass andere Programme währenddessen möglichst nicht auf das Laufwerk zugreifen, sonst fallen die Werte niedriger aus.",
+    "start": "Lesetest starten",
+    "again": "Erneut messen",
+    "cancel": "Abbrechen",
+    "progress": "Fortschritt des Lesetests",
+    "phase": {
+      "sequential": "Liest am Stück …",
+      "random": "Liest an zufälligen Stellen …"
+    },
+    "seq": "Am Stück Ø",
+    "seqMin": "Langsamste Stelle",
+    "iops": "Zufällig 4K",
+    "latency": "Zugriffszeit",
+    "iopsUnit": "{n} IOPS",
+    "zones": "Lesegeschwindigkeit nach Position",
+    "zone": {
+      "0": "Anfang",
+      "25": "25 %",
+      "50": "Mitte",
+      "75": "75 %",
+      "100": "Ende"
+    },
+    "measured": "Gemessen am {date}",
+    "runs": "{n} Messungen gespeichert",
+    "compareBase": "Verglichen mit den ersten Messungen ({date}):",
+    "seqChange": "am Stück {pct} % {dir}",
+    "latChange": "Zugriffszeit {pct} % {dir}",
+    "faster": "schneller",
+    "slower": "langsamer",
+    "longer": "länger",
+    "shorter": "kürzer",
+    "same": "Kaum verändert seit den ersten Messungen ({date}). Unterschiede bis etwa 10 % sind normal.",
+    "slowWarn": "Das Laufwerk liest deutlich langsamer als früher. Das kann an Programmen liegen, die gerade aufs Laufwerk zugreifen. Bleibt es bei einer zweiten Messung so, ist das ein Warnzeichen: Sichere deine Daten und behalte die SMART-Werte im Auge.",
+    "chart": "Verlauf",
+    "chartSeq": "Am Stück",
+    "chartLatency": "Zugriffszeit",
+    "chartLabel": "Diagramm {metric} aller Lesetests",
+    "needTwo": "Ab zwei Messungen zeigt DirtyDisk hier den Verlauf. Miss am besten ab und zu, zum Beispiel einmal im Monat.",
+    "busySelfTest": "Während eines Selbsttests ist kein Lesetest möglich.",
+    "busyOther": "Es läuft schon ein Lesetest auf einem anderen Laufwerk.",
+    "cancelled": "Lesetest abgebrochen.",
+    "tooSmall": "Das Laufwerk ist zu klein für den Lesetest.",
+    "failed": "Der Lesetest ist fehlgeschlagen: {detail}"
+  },
   "report": {
     "open": "Bericht exportieren",
     "dialogTitle": "BERICHT",
