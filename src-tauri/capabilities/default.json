@@ -18,6 +18,9 @@
     "allow-set-autostart",
     "allow-set-tbw",
     "allow-save-report",
+    "allow-check-update",
+    "allow-install-update",
+    "allow-open-release-page",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

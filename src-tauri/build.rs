@@ -16,6 +16,9 @@ fn main() {
         "set_autostart",
         "set_tbw",
         "save_report",
+        "check_update",
+        "install_update",
+        "open_release_page",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

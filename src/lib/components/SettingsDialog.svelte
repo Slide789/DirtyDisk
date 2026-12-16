@@ -116,6 +116,15 @@
       <p class="hint">{t('settings.usbBridgesHint')}</p>
     </div>
 
+    <span class="label">{t('settings.updates')}</span>
+    <div>
+      <label class="check">
+        <input type="checkbox" checked={draft.updateCheck} onchange={(e) => commit({ updateCheck: e.currentTarget.checked })} />
+        {t('settings.updateCheck')}
+      </label>
+      <p class="hint">{t('settings.updateCheckHint')}</p>
+    </div>
+
     <span class="label">{t('settings.diagnostics')}</span>
     <div>
       <div class="row">

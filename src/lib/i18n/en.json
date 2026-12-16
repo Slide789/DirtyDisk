@@ -199,6 +199,9 @@
     "usb": "USB",
     "usbBridges": "Query NVMe USB adapters (experimental)",
     "usbBridgesHint": "Sends known ASMedia and Realtek chips their read command for NVMe data. Only switch it on if an NVMe enclosure shows no values otherwise.",
+    "updates": "Updates",
+    "updateCheck": "Look for updates once a day",
+    "updateCheckHint": "Asks github.com for the newest version. No drive data is sent. Nothing is installed without your OK, and only with a valid signature.",
     "diagnostics": "Diagnostics",
     "export": "Export raw data",
     "exportMask": "Mask serial numbers",
@@ -218,13 +221,33 @@
   "about": {
     "title": "ABOUT DIRTYDISK",
     "version": "Version {v}",
-    "text": "DirtyDisk reads the health of hard drives and SSDs. It works fully offline, sends no data and does not check for updates.",
+    "text": "DirtyDisk reads the health of hard drives and SSDs. It sends no data. Only the update check asks GitHub once a day, and you can switch it off in the settings.",
     "license": "License",
     "fonts": "Fonts",
     "icons": "Icons",
     "fontLicense": "Chakra Petch and JetBrains Mono, SIL Open Font License 1.1",
     "iconLicense": "Lucide, ISC license",
-    "showLicense": "Show license text"
+    "showLicense": "Show license text",
+    "check": "Check for updates",
+    "checking": "Checking …",
+    "upToDate": "DirtyDisk is up to date.",
+    "checkFailed": "The update check failed: {detail}",
+    "notConfigured": "This build has no update key and cannot update itself."
+  },
+  "update": {
+    "title": "UPDATE AVAILABLE",
+    "badge": "Update {version}",
+    "available": "Version {version} is out. You have {current}.",
+    "notes": "What's new",
+    "install": "Install now",
+    "installHint": "DirtyDisk downloads the installer, checks its signature and runs it. The app closes and then starts again in the new version. Your settings and history stay.",
+    "downloading": "Downloading …",
+    "downloadingPct": "Downloading … {pct} %",
+    "portable": "You are using the portable version. It does not update itself: get the new file from the download page.",
+    "openPage": "Open download page",
+    "later": "Later",
+    "failed": "The update failed: {detail}",
+    "progress": "Download progress"
   },
   "smart": {
     "ata.1": {
@@ -771,6 +794,10 @@
     "temperature": {
       "title": "{drive} {model}: running hot",
       "body": "The drive reached {celsius} °C; its limit is {limit} °C. Give it more airflow."
+    },
+    "update": {
+      "title": "DirtyDisk {version} is out",
+      "body": "Open DirtyDisk to install the update."
     }
   },
   "selftest": {
