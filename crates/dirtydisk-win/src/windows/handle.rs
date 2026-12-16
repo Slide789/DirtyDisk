@@ -5,9 +5,9 @@ use windows_sys::Win32::Foundation::{
     CloseHandle, GetLastError, GENERIC_READ, GENERIC_WRITE, HANDLE,
 };
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
+    CreateFileW, ReadFile, FILE_FLAG_NO_BUFFERING, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
 };
-use windows_sys::Win32::System::IO::DeviceIoControl;
+use windows_sys::Win32::System::IO::{DeviceIoControl, OVERLAPPED};
 
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -32,6 +32,10 @@ impl Drop for Handle {
 unsafe impl Send for Handle {}
 
 fn create(path: &[u16], access: u32) -> Result<HANDLE, u32> {
+    create_with(path, access, 0)
+}
+
+fn create_with(path: &[u16], access: u32, flags: u32) -> Result<HANDLE, u32> {
     let h = unsafe {
         CreateFileW(
             path.as_ptr(),
@@ -39,7 +43,7 @@ fn create(path: &[u16], access: u32) -> Result<HANDLE, u32> {
             FILE_SHARE_READ | FILE_SHARE_WRITE,
             std::ptr::null(),
             OPEN_EXISTING,
-            0,
+            flags,
             std::ptr::null_mut(),
         )
     };
@@ -77,6 +81,41 @@ impl Handle {
             raw,
             read_write: false,
         })
+    }
+
+    /// Opens a disk for the read test: read access only, so Windows refuses
+    /// any write through this handle, and without the file cache, so the
+    /// test measures the drive and not the RAM.
+    pub fn open_read_only_unbuffered(path: &str) -> Result<Handle, u32> {
+        create_with(&wide(path), GENERIC_READ, FILE_FLAG_NO_BUFFERING).map(|raw| Handle {
+            raw,
+            read_write: false,
+        })
+    }
+
+    /// Reads `buf.len()` bytes at `offset`. With an unbuffered handle,
+    /// offset, length and buffer address must be sector aligned.
+    pub fn read_at(&self, offset: u64, buf: &mut [u8]) -> Result<usize, u32> {
+        // SAFETY: a zeroed OVERLAPPED is valid; the handle is synchronous,
+        // so ReadFile returns only once the read is complete.
+        let mut ov: OVERLAPPED = unsafe { std::mem::zeroed() };
+        ov.Anonymous.Anonymous.Offset = offset as u32;
+        ov.Anonymous.Anonymous.OffsetHigh = (offset >> 32) as u32;
+        let mut read = 0u32;
+        let ok = unsafe {
+            ReadFile(
+                self.raw,
+                buf.as_mut_ptr(),
+                buf.len() as u32,
+                &mut read,
+                &mut ov,
+            )
+        };
+        if ok == 0 {
+            Err(unsafe { GetLastError() })
+        } else {
+            Ok(read as usize)
+        }
     }
 
     /// `DeviceIoControl` with separate input and output buffers.

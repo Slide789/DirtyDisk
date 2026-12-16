@@ -20,6 +20,7 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 - A tray icon in the colour of the worst drive, background checks every 10 minutes (adjustable) and notifications when a status gets worse, new bad sectors appear or a drive runs too hot.
 - Optional start with Windows, straight to the tray.
 - Short and extended self-tests with progress, abort and the drive's own test log.
+- A read test (about 15 seconds, reads only): sequential speed at five places from start to end of the disk and random 4K access time. Results are kept, so you can see if a drive gets slower over the months.
 - A lifetime forecast for SSDs from the history: when the wear will reach 100 %, and when the rated TBW is reached if you enter it.
 - Reports as a standalone HTML page (printable), JSON or plain text for forums, with masked serial numbers.
 - `dirtydisk-cli.exe` for scripts and terminals.
@@ -34,6 +35,8 @@ DirtyDisk shows the health of the hard drives and SSDs in a Windows PC. It reads
 | ![Chart of reallocated and pending sectors](docs/screenshots/history-sectors-de.png) | ![Forecast for an NVMe SSD](docs/screenshots/forecast-de.png) |
 | **Self-test** | **HTML report** |
 | ![Short self-test running](docs/screenshots/selftest-running-de.png) | ![Exported HTML report](docs/screenshots/report-html-de.png) |
+| **Read test** | |
+| ![Read test of a hard drive that got slower](docs/screenshots/readtest-de.png) | |
 
 ## Download
 
@@ -83,6 +86,8 @@ The percentage is only shown for SSDs: 100 minus the wear the drive reports.
 ### Does DirtyDisk write anything to my drives?
 
 No. It only sends reading commands. The one exception is a self-test, and only when you click the button for it. A self-test does not change any data; the drive reads its own surface and records the result in its log.
+
+The read test only reads, too. It opens the disk with read access only, so Windows itself would refuse any write through it.
 
 ### How does the start with Windows work?
 

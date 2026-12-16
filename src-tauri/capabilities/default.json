@@ -21,6 +21,9 @@
     "allow-check-update",
     "allow-install-update",
     "allow-open-release-page",
+    "allow-benchmark-run",
+    "allow-benchmark-cancel",
+    "allow-benchmarks",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]
