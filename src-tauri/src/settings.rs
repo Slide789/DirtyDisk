@@ -20,6 +20,8 @@ pub struct Settings {
     pub monitor_minutes: u32,
     /// Desktop notifications for new problems.
     pub notifications: bool,
+    /// Looks for a new release on GitHub once a day.
+    pub update_check: bool,
 }
 
 impl Default for Settings {
@@ -32,6 +34,7 @@ impl Default for Settings {
             close_to_tray: true,
             monitor_minutes: 10,
             notifications: true,
+            update_check: true,
         }
     }
 }
@@ -115,6 +118,7 @@ mod tests {
             close_to_tray: false,
             monitor_minutes: 99_999,
             notifications: true,
+            update_check: false,
         }
         .sanitized();
         assert_eq!(s.monitor_minutes, 1440);
@@ -125,5 +129,6 @@ mod tests {
         assert_eq!(s.refresh_seconds, 60);
         assert_eq!(s.monitor_minutes, 10);
         assert!(s.close_to_tray);
+        assert!(s.update_check);
     }
 }

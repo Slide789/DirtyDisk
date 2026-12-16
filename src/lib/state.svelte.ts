@@ -2,7 +2,7 @@
 
 import { api } from './api';
 import { resolveLang, setLang, t } from './i18n/index.svelte';
-import type { AppInfo, CmdError, DriveReport, ScanReport, Settings } from './types';
+import type { AppInfo, CmdError, DriveReport, ScanReport, Settings, UpdateInfo } from './types';
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -18,6 +18,7 @@ export const app = $state({
     closeToTray: true,
     monitorMinutes: 10,
     notifications: true,
+    updateCheck: true,
   } as Settings,
   report: null as ScanReport | null,
   selectedId: null as string | null,
@@ -25,7 +26,9 @@ export const app = $state({
   lastScanAt: 0,
   /** Bumped after each scan so open charts reload. */
   scanCount: 0,
-  dialog: null as null | 'settings' | 'about' | 'report',
+  dialog: null as null | 'settings' | 'about' | 'report' | 'update',
+  /** A newer release, once the update check found one. */
+  update: null as UpdateInfo | null,
 });
 
 export function selected(): DriveReport | null {
@@ -92,6 +95,7 @@ const NATIVE_KEYS = [
   'notify.reallocated.title', 'notify.reallocated.body',
   'notify.mediaErrors.title', 'notify.mediaErrors.body',
   'notify.temperature.title', 'notify.temperature.body',
+  'notify.update.title', 'notify.update.body',
 ];
 
 /** Sends the texts the tray and the notifications need in the current language. */
@@ -148,6 +152,7 @@ export async function init() {
   setLang(resolveLang(settings.language));
   await sendNativeStrings().catch(() => {});
   await a.onReport((r) => apply(r)).catch(() => {});
+  await a.onUpdate((u) => (app.update = u)).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     // Coming back after a long time: refresh right away.
     const secs = app.settings.refreshSeconds;
