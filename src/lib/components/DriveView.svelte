@@ -8,6 +8,7 @@
   import HistoryPanel from './HistoryPanel.svelte';
   import SelfTestPanel from './SelfTestPanel.svelte';
   import ForecastCard from './ForecastCard.svelte';
+  import BenchmarkPanel from './BenchmarkPanel.svelte';
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { bytes, driveLine, maskSerial } from '../format';
@@ -70,6 +71,10 @@
 
   {#if drive.protocol}
     <SelfTestPanel {drive} />
+  {/if}
+
+  {#if drive.capacityBytes}
+    <BenchmarkPanel {drive} />
   {/if}
 </article>
 

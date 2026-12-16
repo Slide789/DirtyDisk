@@ -6,6 +6,7 @@ mod settings;
 mod strings;
 mod tray;
 
+use dirtydisk_core::benchmark::BenchResult;
 use dirtydisk_core::history::HistoryStore;
 use dirtydisk_core::mask::mask_raw_scan;
 use dirtydisk_core::model::{DriveReport, Health, RawScan, ScanReport};
@@ -18,7 +19,7 @@ use settings::Settings;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{mpsc, Arc, Mutex, RwLock};
-use tauri::{Manager, State, WindowEvent};
+use tauri::{Emitter, Manager, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 
 pub(crate) struct AppState {
@@ -39,6 +40,10 @@ pub(crate) struct AppState {
     tray_health: Mutex<Health>,
     monitor_tx: Mutex<mpsc::Sender<()>>,
     demo_autostart: AtomicBool,
+    /// A read test is running (only one at a time).
+    bench_running: AtomicBool,
+    /// Set to stop the running read test.
+    bench_cancel: Arc<AtomicBool>,
 }
 
 impl AppState {
@@ -100,6 +105,8 @@ impl From<dirtydisk_win::BackendError> for CmdError {
             dirtydisk_win::BackendError::NotElevated => "notElevated",
             dirtydisk_win::BackendError::NotFound(_) => "notFound",
             dirtydisk_win::BackendError::Unsupported(_) => "unsupported",
+            dirtydisk_win::BackendError::Busy(_) => "busy",
+            dirtydisk_win::BackendError::Cancelled => "cancelled",
             _ => "backend",
         };
         CmdError::new(code, e)
@@ -164,6 +171,82 @@ async fn self_test_abort(app: tauri::AppHandle, disk_number: u32) -> Result<(), 
         .await
         .map_err(|e| CmdError::new("internal", e))?
         .map_err(CmdError::from)
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct BenchProgressEvent {
+    disk_number: u32,
+    #[serde(flatten)]
+    progress: dirtydisk_core::benchmark::Progress,
+}
+
+/// Clears the running flag when the read test ends, however it ends.
+struct BenchGuard<'a>(&'a AtomicBool);
+
+impl Drop for BenchGuard<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Runs the read speed test on one drive and stores the result in the
+/// history. Reads only; only ever after the user clicked for it.
+#[tauri::command]
+async fn benchmark_run(
+    app: tauri::AppHandle,
+    disk_number: u32,
+    identity: String,
+    model: String,
+) -> Result<BenchResult, CmdError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        if state.bench_running.swap(true, Ordering::SeqCst) {
+            return Err(CmdError::new("busy", "benchmark"));
+        }
+        let _guard = BenchGuard(&state.bench_running);
+        state.bench_cancel.store(false, Ordering::SeqCst);
+        let backend = state.backend();
+        let cancel = state.bench_cancel.clone();
+        let mut last = None;
+        let result = backend.read_benchmark(disk_number, &cancel, &mut |p| {
+            if last != Some(p) {
+                last = Some(p);
+                let _ = app.emit(
+                    "benchmark-progress",
+                    BenchProgressEvent {
+                        disk_number,
+                        progress: p,
+                    },
+                );
+            }
+        })?;
+        if let Ok(guard) = state.history.lock() {
+            if let Some(h) = guard.as_ref() {
+                h.add_benchmark(&identity, &model, &result)
+                    .map_err(|e| CmdError::new("io", e))?;
+            }
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| CmdError::new("internal", e))?
+}
+
+#[tauri::command]
+fn benchmark_cancel(state: State<'_, AppState>) {
+    state.bench_cancel.store(true, Ordering::SeqCst);
+}
+
+/// All read tests of a drive, oldest first.
+#[tauri::command]
+fn benchmarks(state: State<'_, AppState>, identity: String) -> Vec<BenchResult> {
+    state
+        .history
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().and_then(|h| h.benchmarks(&identity).ok()))
+        .unwrap_or_default()
 }
 
 /// Translated texts for the tray and notifications, sent by the window.
@@ -335,6 +418,8 @@ pub fn run() {
         tray_health: Mutex::new(Health::Unknown),
         monitor_tx: Mutex::new(tx),
         demo_autostart: AtomicBool::new(false),
+        bench_running: AtomicBool::new(false),
+        bench_cancel: Arc::new(AtomicBool::new(false)),
     };
     tauri::Builder::default()
         // A second start (autostart plus a click on the shortcut) only
@@ -383,7 +468,10 @@ pub fn run() {
             get_autostart,
             set_autostart,
             set_tbw,
-            save_report
+            save_report,
+            benchmark_run,
+            benchmark_cancel,
+            benchmarks
         ])
         .run(tauri::generate_context!())
         .expect("error while running DirtyDisk");

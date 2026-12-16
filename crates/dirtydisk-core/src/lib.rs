@@ -9,6 +9,7 @@ pub mod analyze;
 pub mod assess;
 pub mod ata;
 pub mod attrdb;
+pub mod benchmark;
 pub mod bytes;
 pub mod forecast;
 #[cfg(feature = "history")]

@@ -1,5 +1,6 @@
 //! Drive history in SQLite (feature `history`).
 
+use crate::benchmark::{BenchResult, ZoneSpeed};
 use crate::model::{Health, ScanReport};
 use crate::trend::{should_record, Snapshot};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -39,7 +40,18 @@ CREATE TABLE IF NOT EXISTS temperatures (
     celsius  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS temperatures_identity_ts ON temperatures(identity, ts);
-PRAGMA user_version = 1;
+CREATE TABLE IF NOT EXISTS benchmarks (
+    identity           TEXT NOT NULL,
+    ts                 INTEGER NOT NULL,
+    seq_mbps           REAL NOT NULL,
+    seq_min_mbps       REAL NOT NULL,
+    zones              TEXT NOT NULL,
+    random_iops        REAL NOT NULL,
+    random_latency_ms  REAL NOT NULL,
+    random_max_ms      REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS benchmarks_identity_ts ON benchmarks(identity, ts);
+PRAGMA user_version = 2;
 ";
 
 /// Temperature samples are kept this long (for "max today").
@@ -179,6 +191,74 @@ impl HistoryStore {
     }
 }
 
+/// Zones as `position:mbps` pairs, e.g. `0:180.5,25:171.2`.
+fn zones_to_text(z: &[ZoneSpeed]) -> String {
+    z.iter()
+        .map(|z| format!("{}:{}", z.position, z.mbps))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn zones_from_text(s: &str) -> Vec<ZoneSpeed> {
+    s.split(',')
+        .filter_map(|p| {
+            let (a, b) = p.split_once(':')?;
+            Some(ZoneSpeed {
+                position: a.parse().ok()?,
+                mbps: b.parse().ok()?,
+            })
+        })
+        .collect()
+}
+
+impl HistoryStore {
+    /// Stores a finished read test.
+    pub fn add_benchmark(
+        &self,
+        identity: &str,
+        model: &str,
+        r: &BenchResult,
+    ) -> rusqlite::Result<()> {
+        self.ensure_drive(identity, model, r.ts)?;
+        self.conn.execute(
+            "INSERT INTO benchmarks(identity, ts, seq_mbps, seq_min_mbps, zones, random_iops,
+                                    random_latency_ms, random_max_ms)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![
+                identity,
+                r.ts,
+                r.seq_mbps,
+                r.seq_min_mbps,
+                zones_to_text(&r.zones),
+                r.random_iops,
+                r.random_latency_ms,
+                r.random_max_ms,
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// All read tests of a drive, oldest first.
+    pub fn benchmarks(&self, identity: &str) -> rusqlite::Result<Vec<BenchResult>> {
+        let mut st = self.conn.prepare(
+            "SELECT ts, seq_mbps, seq_min_mbps, zones, random_iops, random_latency_ms, random_max_ms
+             FROM benchmarks WHERE identity = ?1 ORDER BY ts",
+        )?;
+        let rows = st.query_map(params![identity], |r| {
+            Ok(BenchResult {
+                ts: r.get(0)?,
+                seq_mbps: r.get(1)?,
+                seq_min_mbps: r.get(2)?,
+                zones: zones_from_text(&r.get::<_, String>(3)?),
+                random_iops: r.get(4)?,
+                random_latency_ms: r.get(5)?,
+                random_max_ms: r.get(6)?,
+            })
+        })?;
+        rows.collect()
+    }
+}
+
 fn insert_snapshot(conn: &Connection, identity: &str, s: &Snapshot) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT INTO snapshots(identity, ts, health, percent, temperature, wear, reallocated, pending,
@@ -268,5 +348,44 @@ mod tests {
         h.set_tbw(id, Some(600.0)).unwrap();
         assert_eq!(h.tbw(id).unwrap(), Some(600.0));
         assert_eq!(h.tbw("nope").unwrap(), None);
+    }
+
+    #[test]
+    fn stores_benchmarks() {
+        let h = HistoryStore::in_memory().unwrap();
+        let r = BenchResult {
+            ts: 500,
+            seq_mbps: 150.5,
+            seq_min_mbps: 98.0,
+            zones: vec![
+                ZoneSpeed {
+                    position: 0,
+                    mbps: 190.0,
+                },
+                ZoneSpeed {
+                    position: 100,
+                    mbps: 98.0,
+                },
+            ],
+            random_iops: 82.3,
+            random_latency_ms: 12.15,
+            random_max_ms: 40.0,
+        };
+        h.add_benchmark("id1", "WD", &r).unwrap();
+        h.add_benchmark(
+            "id1",
+            "WD",
+            &BenchResult {
+                ts: 400,
+                ..r.clone()
+            },
+        )
+        .unwrap();
+        h.add_benchmark("id2", "X", &r).unwrap();
+        let got = h.benchmarks("id1").unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0].ts, 400);
+        assert_eq!(got[1], r);
+        assert!(h.benchmarks("none").unwrap().is_empty());
     }
 }

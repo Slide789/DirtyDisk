@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Read test in the drive view: sequential reads in 8 MiB blocks at five places from the start to the end of the disk (up to 512 MiB or 2 s each) and random 4 KiB reads one at a time for 4 s. Shows the average and slowest sequential speed, random IOPS and access time, and the speed by position. Takes about 15 seconds and can be cancelled. The disk is opened with `GENERIC_READ` only and without the file cache (`FILE_FLAG_NO_BUFFERING`), so nothing can be written and the numbers come from the drive, not from RAM. Not possible while a self-test runs.
+- Every read test is stored in the history (new `benchmarks` table). The panel compares the latest run with the first measurements and shows a chart of sequential speed or access time over time. If a drive reads 20 % slower or takes 50 % longer per access than at first, it says so.
+
 ## [0.4.7] - 2026-12-16
 
 ### Added
