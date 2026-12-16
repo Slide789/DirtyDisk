@@ -2,6 +2,7 @@
   import Play from '@lucide/svelte/icons/play';
   import Square from '@lucide/svelte/icons/square';
   import Dialog from './Dialog.svelte';
+  import SweepMeter from './SweepMeter.svelte';
   import type { DriveReport } from '../types';
   import { t } from '../i18n/index.svelte';
   import { num } from '../format';
@@ -168,16 +169,11 @@
             <span>{running.kind ? t(`selftest.kind.${running.kind}`) : t('selftest.runningGeneric')}</span>
             <span class="mono">{running.progressPercent} %</span>
           </div>
-          <div
-            class="meter"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={running.progressPercent}
-            aria-label={t('selftest.progress')}
-          >
-            <div class="fill" style:width="{running.progressPercent}%"></div>
-          </div>
+          <SweepMeter
+            progress={running.progressPercent}
+            paused={watch?.silentSince != null}
+            label={t('selftest.progress')}
+          />
           {#if watch?.silentSince != null}
             <p class="muted">{t('selftest.busyHint')}</p>
           {/if}
@@ -338,16 +334,6 @@
     justify-content: space-between;
     width: 100%;
     font-size: 14px;
-  }
-  .meter {
-    width: 100%;
-    height: 10px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .fill {
-    height: 100%;
-    background: var(--accent);
   }
   .last {
     margin: 0;
