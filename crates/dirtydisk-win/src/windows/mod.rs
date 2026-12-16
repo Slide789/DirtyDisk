@@ -10,11 +10,12 @@ use crate::collect::{
     bridge_for, collect_ata, collect_ata_quiet, collect_nvme, self_test_in_progress, AtaTransport,
     BridgeNvme, Sat,
 };
-use crate::{now_unix, BackendError, BackendOptions, DiskBackend, SelfTestKind};
+use crate::{bench_error, now_unix, BackendError, BackendOptions, DiskBackend, SelfTestKind};
 use ata::{AtaPassThrough, SmartIoctl};
 use dirtydisk_core::ata::commands::{
     AtaCommand, SELF_TEST_ABORT, SELF_TEST_EXTENDED, SELF_TEST_SHORT,
 };
+use dirtydisk_core::benchmark::{self, BenchResult, BlockReader, Plan, Progress};
 use dirtydisk_core::model::{AtaRaw, RawDrive, RawScan, RAW_FORMAT};
 use dirtydisk_core::nvme::commands as nvmecmd;
 use dirtydisk_core::winstructs::{parse_device_descriptor, Bus};
@@ -22,6 +23,7 @@ use enumerate::{disk_interfaces, letters_by_disk, pcie_link, usb_ids};
 use handle::{err_note, Handle};
 use scsi::ScsiPassThrough;
 use std::collections::HashMap;
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use storage::StorageQueryNvme;
@@ -347,6 +349,65 @@ impl DiskBackend for WindowsBackend {
             self.set_testing(disk_number, false);
             Ok(())
         })
+    }
+
+    fn read_benchmark(
+        &self,
+        disk_number: u32,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(Progress),
+    ) -> Result<BenchResult, BackendError> {
+        if !self.is_elevated() {
+            return Err(BackendError::NotElevated);
+        }
+        // A self-test DirtyDisk started is still running: reading now would
+        // slow it down and give wrong numbers.
+        if self.quiet(disk_number) {
+            return Err(BackendError::Busy("self_test".into()));
+        }
+        // No device lock: scans may run meanwhile, they only send a few
+        // small queries. GENERIC_READ only, never write access.
+        let path = format!(r"\\.\PhysicalDrive{disk_number}");
+        let h = Handle::open_read_only_unbuffered(&path).map_err(|c| match c {
+            2 | 3 => BackendError::NotFound(disk_number),
+            c => BackendError::Os {
+                context: "open".into(),
+                code: c,
+            },
+        })?;
+        let (size, sector) = storage::size_and_sector(&h)
+            .filter(|(s, _)| *s > 0)
+            .ok_or_else(|| BackendError::Unsupported("size".into()))?;
+        let sector = if sector.is_power_of_two() && sector >= 512 {
+            sector
+        } else {
+            512
+        };
+        benchmark::run(
+            &mut DiskReader { handle: &h },
+            size,
+            sector,
+            &Plan::STANDARD,
+            now_unix(),
+            cancel,
+            progress,
+        )
+        .map_err(bench_error)
+    }
+}
+
+/// Reads raw sectors through a read-only handle.
+struct DiskReader<'a> {
+    handle: &'a Handle,
+}
+
+impl BlockReader for DiskReader<'_> {
+    fn read_at(&mut self, offset: u64, buf: &mut [u8]) -> Result<(), String> {
+        match self.handle.read_at(offset, buf) {
+            Ok(n) if n == buf.len() => Ok(()),
+            Ok(n) => Err(format!("short read ({n} of {} bytes)", buf.len())),
+            Err(c) => Err(err_note(c)),
+        }
     }
 }
 

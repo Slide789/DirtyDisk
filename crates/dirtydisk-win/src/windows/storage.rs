@@ -71,6 +71,18 @@ pub fn disk_size(h: &Handle) -> Option<u64> {
     Some(le_u64(&out, 24))
 }
 
+/// `DISK_GEOMETRY_EX`: disk size and logical sector size.
+pub fn size_and_sector(h: &Handle) -> Option<(u64, u32)> {
+    let mut out = [0u8; 256];
+    let n = h
+        .ioctl(IOCTL_DISK_GET_DRIVE_GEOMETRY_EX, &[], &mut out)
+        .ok()?;
+    if n < 32 {
+        return None;
+    }
+    Some((le_u64(&out, 24), le_u32(&out, 20)))
+}
+
 // --- NVMe via StorNVMe ------------------------------------------------------
 
 /// Offset of `AdditionalParameters` in `STORAGE_PROPERTY_QUERY`.

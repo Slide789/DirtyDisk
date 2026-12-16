@@ -835,6 +835,52 @@
       "other": "Other result"
     }
   },
+  "bench": {
+    "title": "Read test",
+    "intro": "Measures how fast the drive reads: in one go at five places from start to end, and in small pieces at random places. DirtyDisk only reads and writes nothing. It takes about 15 seconds. Keep other programs from using the drive meanwhile, or the numbers come out lower.",
+    "start": "Start read test",
+    "again": "Measure again",
+    "cancel": "Cancel",
+    "progress": "Read test progress",
+    "phase": {
+      "sequential": "Reading in one go …",
+      "random": "Reading at random places …"
+    },
+    "seq": "Sequential avg",
+    "seqMin": "Slowest place",
+    "iops": "Random 4K",
+    "latency": "Access time",
+    "iopsUnit": "{n} IOPS",
+    "zones": "Read speed by position",
+    "zone": {
+      "0": "Start",
+      "25": "25 %",
+      "50": "Middle",
+      "75": "75 %",
+      "100": "End"
+    },
+    "measured": "Measured on {date}",
+    "runs": "{n} measurements stored",
+    "compareBase": "Compared with the first measurements ({date}):",
+    "seqChange": "sequential {pct} % {dir}",
+    "latChange": "access time {pct} % {dir}",
+    "faster": "faster",
+    "slower": "slower",
+    "longer": "longer",
+    "shorter": "shorter",
+    "same": "Hardly changed since the first measurements ({date}). Differences up to about 10 % are normal.",
+    "slowWarn": "The drive reads much slower than it used to. Programs using the drive right now can cause this. If a second measurement shows the same, take it as a warning sign: back up your data and keep an eye on the SMART values.",
+    "chart": "History",
+    "chartSeq": "Sequential",
+    "chartLatency": "Access time",
+    "chartLabel": "Chart of {metric} for all read tests",
+    "needTwo": "From two measurements on, DirtyDisk shows the history here. Measure now and then, for example once a month.",
+    "busySelfTest": "A read test is not possible while a self-test runs.",
+    "busyOther": "A read test is already running on another drive.",
+    "cancelled": "Read test cancelled.",
+    "tooSmall": "The drive is too small for the read test.",
+    "failed": "The read test failed: {detail}"
+  },
   "report": {
     "open": "Export report",
     "dialogTitle": "REPORT",

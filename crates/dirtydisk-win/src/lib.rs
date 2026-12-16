@@ -11,8 +11,10 @@ pub mod demo_history;
 #[cfg(windows)]
 mod windows;
 
+use dirtydisk_core::benchmark::{BenchResult, Progress};
 use dirtydisk_core::{RawDrive, RawScan};
 use serde::{Deserialize, Serialize};
+use std::sync::atomic::AtomicBool;
 
 #[cfg(windows)]
 pub use windows::WindowsBackend;
@@ -36,6 +38,11 @@ pub enum BackendError {
     /// The device or driver does not support the request.
     #[error("not supported: {0}")]
     Unsupported(String),
+    /// The drive is busy with something that must not be disturbed.
+    #[error("busy: {0}")]
+    Busy(String),
+    #[error("cancelled")]
+    Cancelled,
     #[error("{context} failed (Windows error {code})")]
     Os { context: String, code: u32 },
     #[error("{0}")]
@@ -61,6 +68,26 @@ pub trait DiskBackend: Send + Sync {
 
     /// Aborts a running self-test.
     fn abort_self_test(&self, disk_number: u32) -> Result<(), BackendError>;
+
+    /// Measures the read speed. Only reads: the disk is opened without
+    /// write access, so Windows itself would refuse a write. Only called
+    /// after an explicit user action.
+    fn read_benchmark(
+        &self,
+        disk_number: u32,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(Progress),
+    ) -> Result<BenchResult, BackendError>;
+}
+
+/// Maps a read test error to a backend error.
+pub fn bench_error(e: dirtydisk_core::benchmark::BenchError) -> BackendError {
+    use dirtydisk_core::benchmark::BenchError;
+    match e {
+        BenchError::Cancelled => BackendError::Cancelled,
+        BenchError::TooSmall => BackendError::Unsupported("too_small".into()),
+        e @ BenchError::Read { .. } => BackendError::Other(e.to_string()),
+    }
 }
 
 /// Current Unix time in seconds.

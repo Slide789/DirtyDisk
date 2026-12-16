@@ -3,7 +3,16 @@
 // history. History timestamps are stored relative to the scan (0 = now).
 
 import type { Api } from '../api';
-import type { AppInfo, DriveReport, Estimate, ScanReport, Settings, Snapshot } from '../types';
+import type {
+  AppInfo,
+  BenchProgress,
+  BenchResult,
+  DriveReport,
+  Estimate,
+  ScanReport,
+  Settings,
+  Snapshot,
+} from '../types';
 import demo from './demo.json';
 
 const SETTINGS_KEY = 'dirtydisk.mock.settings';
@@ -64,6 +73,63 @@ function silentDrive(d: DriveReport): DriveReport {
     selfTest: { ...n.selfTest, supported: true, protocol: 'ata', busy: true },
     summary: n.summary,
   };
+}
+
+/** Invented read speeds like the Rust demo: start, end (MB/s), access (ms). */
+const BENCH_SPEEDS: Record<number, [number, number, number]> = {
+  0: [2900, 2900, 0.07],
+  1: [185, 92, 13.5],
+  2: [480, 470, 0.11],
+  3: [390, 390, 0.18],
+  4: [28, 28, 0.9],
+};
+
+function benchResult(disk: number, ts: number, slower = 1, jitter = 0): BenchResult {
+  const [a, b, ms] = BENCH_SPEEDS[disk] ?? BENCH_SPEEDS[4];
+  const zones = [0, 25, 50, 75, 100].map((position) => ({
+    position,
+    mbps: Math.round(((a + ((b - a) * position) / 100) / slower) * (1 + jitter) * 10) / 10,
+  }));
+  const lat = ms * slower * (1 - jitter);
+  return {
+    ts,
+    seqMbps: Math.round((zones.reduce((s, z) => s + z.mbps, 0) / zones.length) * 10) / 10,
+    seqMinMbps: Math.min(...zones.map((z) => z.mbps)),
+    zones,
+    randomIops: Math.round((1000 / lat) * 10) / 10,
+    randomLatencyMs: Math.round(lat * 100) / 100,
+    randomMaxMs: Math.round(lat * 4 * 100) / 100,
+  };
+}
+
+/** Demo read test history: the hard drive gets slower, the NVMe SSD does not. */
+function demoBenchmarks(disk: number): BenchResult[] {
+  const now = Math.floor(Date.now() / 1000);
+  const day = 86_400;
+  if (disk === 1)
+    return [
+      benchResult(1, now - 150 * day, 1, 0.01),
+      benchResult(1, now - 120 * day, 1.02, -0.01),
+      benchResult(1, now - 90 * day, 1.04, 0.0),
+      benchResult(1, now - 60 * day, 1.1, 0.01),
+      benchResult(1, now - 30 * day, 1.19, -0.01),
+      benchResult(1, now - 3 * day, 1.31, 0.0),
+    ];
+  if (disk === 0)
+    return [
+      benchResult(0, now - 80 * day, 1, 0.01),
+      benchResult(0, now - 40 * day, 1, -0.02),
+      benchResult(0, now - 5 * day, 1, 0.0),
+    ];
+  return [];
+}
+
+const benchRuns = new Map<string, BenchResult[]>();
+const benchListeners = new Set<(p: BenchProgress) => void>();
+let benchCancel = false;
+
+function driveByIdentity(identity: string): DriveReport | undefined {
+  return (demo.scan as unknown as ScanReport).drives.find((d) => d.identity === identity);
 }
 
 function params(): URLSearchParams {
@@ -140,6 +206,41 @@ export class MockApi implements Api {
   }
 
   async onReport(): Promise<void> {}
+
+  async benchmarks(identity: string): Promise<BenchResult[]> {
+    if (!benchRuns.has(identity)) {
+      const d = driveByIdentity(identity);
+      benchRuns.set(identity, d ? demoBenchmarks(d.diskNumber) : []);
+    }
+    return structuredClone(benchRuns.get(identity) ?? []);
+  }
+
+  async benchmarkRun(diskNumber: number, identity: string): Promise<BenchResult> {
+    if (running.has(diskNumber)) throw { code: 'busy', detail: 'self_test' };
+    benchCancel = false;
+    const steps = 30;
+    for (let i = 1; i <= steps; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      if (benchCancel) throw { code: 'cancelled', detail: '' };
+      const percent = Math.round((i / steps) * 100);
+      for (const cb of benchListeners)
+        cb({ diskNumber, phase: percent <= 70 ? 'sequential' : 'random', percent });
+    }
+    const prev = await this.benchmarks(identity);
+    const slower = diskNumber === 1 ? 1.33 : 1;
+    const r = benchResult(diskNumber, Math.floor(Date.now() / 1000), slower, (Math.random() - 0.5) * 0.04);
+    benchRuns.set(identity, [...prev, r]);
+    return r;
+  }
+
+  async benchmarkCancel(): Promise<void> {
+    benchCancel = true;
+  }
+
+  async onBenchmarkProgress(cb: (p: BenchProgress) => void): Promise<() => void> {
+    benchListeners.add(cb);
+    return () => benchListeners.delete(cb);
+  }
 
   async getSettings(): Promise<Settings> {
     const stored = localStorage.getItem(SETTINGS_KEY);
