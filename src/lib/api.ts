@@ -2,6 +2,7 @@
 // serves the demo data when the UI runs in a normal browser.
 
 import type {
+  Analysis,
   AppInfo,
   BenchProgress,
   BenchResult,
@@ -12,6 +13,9 @@ import type {
   Snapshot,
   UpdateInfo,
   UpdateProgress,
+  Volume,
+  VolumeJob,
+  OptimizeAction,
 } from './types';
 
 export interface Api {
@@ -51,6 +55,20 @@ export interface Api {
   benchmarks(identity: string): Promise<BenchResult[]>;
   /** Returns a function that stops listening. */
   onBenchmarkProgress(cb: (p: BenchProgress) => void): Promise<() => void>;
+  /** Volumes with a drive letter, with what the safety rules allow. */
+  volumes(): Promise<Volume[]>;
+  /** Whether Windows' own weekly optimization is on (null: unknown). */
+  optimizeSchedule(): Promise<boolean | null>;
+  /** The running analysis or optimization, if any. */
+  volumeJob(): Promise<VolumeJob | null>;
+  /** The last analysis of a volume in this session. */
+  volumeAnalysis(letter: string): Promise<Analysis | null>;
+  /** Analyses a volume (reads only). */
+  volumeAnalyze(letter: string): Promise<Analysis>;
+  /** Lets Windows defragment or retrim a volume. */
+  volumeOptimize(letter: string, action: OptimizeAction, confirmed: boolean): Promise<void>;
+  volumeCancel(): Promise<void>;
+  onVolumeProgress(cb: (j: VolumeJob) => void): Promise<() => void>;
 }
 
 export const isTauri = (): boolean =>
@@ -140,6 +158,31 @@ class TauriApi implements Api {
   async onBenchmarkProgress(cb: (p: BenchProgress) => void) {
     const { listen } = await import('@tauri-apps/api/event');
     return listen<BenchProgress>('benchmark-progress', (e) => cb(e.payload));
+  }
+  volumes() {
+    return this.call<Volume[]>('volumes');
+  }
+  optimizeSchedule() {
+    return this.call<boolean | null>('optimize_schedule');
+  }
+  volumeJob() {
+    return this.call<VolumeJob | null>('volume_job');
+  }
+  volumeAnalysis(letter: string) {
+    return this.call<Analysis | null>('volume_analysis', { letter });
+  }
+  volumeAnalyze(letter: string) {
+    return this.call<Analysis>('volume_analyze', { letter });
+  }
+  volumeOptimize(letter: string, action: OptimizeAction, confirmed: boolean) {
+    return this.call<void>('volume_optimize', { letter, action, confirmed });
+  }
+  volumeCancel() {
+    return this.call<void>('volume_cancel');
+  }
+  async onVolumeProgress(cb: (j: VolumeJob) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    return listen<VolumeJob>('volume-progress', (e) => cb(e.payload));
   }
 }
 

@@ -3,6 +3,8 @@
   import Settings from '@lucide/svelte/icons/settings';
   import FileText from '@lucide/svelte/icons/file-text';
   import Download from '@lucide/svelte/icons/download';
+  import HeartPulse from '@lucide/svelte/icons/heart-pulse';
+  import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import Logo from './Logo.svelte';
   import { app, scan } from '../state.svelte';
   import { t } from '../i18n/index.svelte';
@@ -14,6 +16,16 @@
   {#if app.info?.demo}
     <span class="demo mono">{t('app.demo')}</span>
   {/if}
+  <nav class="tabs" aria-label={t('app.views')}>
+    <button class="tab" class:on={app.view === 'health'} aria-current={app.view === 'health' ? 'page' : undefined} onclick={() => (app.view = 'health')}>
+      <HeartPulse size={15} strokeWidth={2.25} aria-hidden="true" />
+      <span>{t('app.tab.health')}</span>
+    </button>
+    <button class="tab" class:on={app.view === 'optimize'} aria-current={app.view === 'optimize' ? 'page' : undefined} onclick={() => (app.view = 'optimize')}>
+      <LayoutGrid size={15} strokeWidth={2.25} aria-hidden="true" />
+      <span>{t('app.tab.optimize')}</span>
+    </button>
+  </nav>
   {#if app.update}
     <button class="upd" onclick={() => (app.dialog = 'update')}>
       <Download size={13} strokeWidth={2.25} aria-hidden="true" />
@@ -81,6 +93,33 @@
   }
   .grow {
     flex: 1;
+  }
+  .tabs {
+    display: flex;
+    align-self: stretch;
+    margin-left: 18px;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tab:hover {
+    color: var(--text);
+  }
+  .tab.on {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
   .rescan {
     display: inline-flex;

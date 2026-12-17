@@ -5,6 +5,7 @@ mod enumerate;
 mod handle;
 mod scsi;
 mod storage;
+mod volume;
 
 use crate::collect::{
     bridge_for, collect_ata, collect_ata_quiet, collect_nvme, self_test_in_progress, AtaTransport,
@@ -18,6 +19,7 @@ use dirtydisk_core::ata::commands::{
 use dirtydisk_core::benchmark::{self, BenchResult, BlockReader, Plan, Progress};
 use dirtydisk_core::model::{AtaRaw, RawDrive, RawScan, RAW_FORMAT};
 use dirtydisk_core::nvme::commands as nvmecmd;
+use dirtydisk_core::optimize::{self, Action, Analysis, VolumeInfo};
 use dirtydisk_core::winstructs::{parse_device_descriptor, Bus};
 use enumerate::{disk_interfaces, letters_by_disk, pcie_link, usb_ids};
 use handle::{err_note, Handle};
@@ -393,6 +395,45 @@ impl DiskBackend for WindowsBackend {
             progress,
         )
         .map_err(bench_error)
+    }
+
+    fn volumes(&self) -> Result<Vec<VolumeInfo>, BackendError> {
+        Ok(volume::volumes())
+    }
+
+    fn analyze_volume(
+        &self,
+        letter: &str,
+        cells: usize,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(u8),
+    ) -> Result<Analysis, BackendError> {
+        if !self.is_elevated() {
+            return Err(BackendError::NotElevated);
+        }
+        volume::analyze(letter, cells, cancel, progress)
+    }
+
+    fn optimize_volume(
+        &self,
+        letter: &str,
+        action: Action,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(optimize::Progress),
+    ) -> Result<(), BackendError> {
+        if !self.is_elevated() {
+            return Err(BackendError::NotElevated);
+        }
+        // A self-test DirtyDisk started is still running on that disk.
+        let disk = letter.chars().next().map(enumerate::disks_of_volume);
+        if disk.unwrap_or_default().iter().any(|d| self.quiet(*d)) {
+            return Err(BackendError::Busy("self_test".into()));
+        }
+        volume::optimize(letter, action, cancel, progress)
+    }
+
+    fn windows_optimize_schedule(&self) -> Option<bool> {
+        volume::schedule_enabled()
     }
 }
 

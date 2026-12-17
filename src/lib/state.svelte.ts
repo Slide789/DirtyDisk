@@ -21,6 +21,8 @@ export const app = $state({
   dialog: null as null | 'settings' | 'about' | 'report' | 'update',
   /** A newer release, once the update check found one. */
   update: null as UpdateInfo | null,
+  /** Which tab of the header is open. */
+  view: 'health' as 'health' | 'optimize',
 });
 
 export function selected(): DriveReport | null {
@@ -90,6 +92,8 @@ const NATIVE_KEYS = [
   'notify.update.title', 'notify.update.body',
   'notify.scheduled.short.title', 'notify.scheduled.short.body',
   'notify.scheduled.extended.title', 'notify.scheduled.extended.body',
+  'notify.optimize.done.title', 'notify.optimize.done.body',
+  'notify.optimize.failed.title', 'notify.optimize.failed.body',
 ];
 
 /** Sends the texts the tray and the notifications need in the current language. */

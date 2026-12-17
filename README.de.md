@@ -4,57 +4,86 @@
 
 [English](README.md)
 
-DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es liest die SMART-Daten, die die Laufwerke über sich selbst führen, bewertet jedes Laufwerk mit Gut, Vorsicht oder Schlecht und erklärt in normalen Worten, warum.
+DirtyDisk ist eine Windows-App für die Festplatten und SSDs in deinem PC. Oben gibt es zwei Reiter:
+
+- **Gesundheit** liest die SMART-Daten, die die Laufwerke über sich selbst führen, bewertet jedes Laufwerk mit Gut, Vorsicht oder Schlecht und erklärt in normalen Worten, warum.
+- **Optimieren** zeigt auf einer Blockkarte, wie stark jede Partition fragmentiert ist, und lässt Windows Festplatten defragmentieren oder SSDs trimmen. Vorher prüft DirtyDisk den Zustand des Laufwerks und lehnt ab, wenn es schlecht dasteht.
 
 ![DirtyDisk mit ausgewählter NVMe-SSD](docs/screenshots/overview-de.png)
 
-## Funktionen
+## Gesundheit
 
 - Alle physischen Laufwerke mit Modell, Seriennummer, Firmware, Kapazität, Bus, Übertragungsmodus, unterstützten Funktionen und Laufwerksbuchstaben.
 - SMART für NVMe- und SATA-Laufwerke (HDD und SSD), mit einer Erklärung in Klartext neben jedem Wert.
 - Eine Bewertung mit Begründung und bei SSDs die Restlebensdauer in Prozent.
 - Ein eigener Temperaturhinweis (HDD ab 55 °C, SSD ab 70 °C), der die Bewertung nicht verändert.
 - Scans laufen im Hintergrund, das Fenster aktualisiert sich alle 60 Sekunden, solange es sichtbar ist.
-- Ein lokaler Verlauf von Temperatur, Abnutzung, Sektorzählern und geschriebenen Daten, mit Diagrammen für 24 Stunden, 7 Tage, 30 Tage oder alles.
-- Hinweise, wenn sich seit gestern etwas verändert hat, etwa neue schwebende Sektoren.
-- Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird.
-- Auf Wunsch Start mit Windows, direkt in den Infobereich.
-- Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks, per Klick oder nach einem Plan, den du selbst festlegst (ab Werk aus).
+- Ein lokaler Verlauf von Temperatur, Abnutzung, Sektorzählern und geschriebenen Daten, mit Diagrammen für 24 Stunden, 7 Tage, 30 Tage oder alles, dazu ein Hinweis, wenn sich seit gestern etwas verändert hat.
+- Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks. Du startest ihn per Klick oder planst ihn in den Einstellungen ein (täglich, wöchentlich oder monatlich, zu jeder Uhrzeit, etwa 15:15). Ab Werk ist kein Plan gesetzt.
 - Ein Lesetest (etwa 15 Sekunden, nur lesend): Geschwindigkeit am Stück an fünf Stellen vom Anfang bis zum Ende der Platte und Zugriffszeit bei zufälligen 4K-Lesezugriffen. Die Ergebnisse bleiben gespeichert, so siehst du, ob ein Laufwerk mit der Zeit langsamer wird.
-- Eine Lebensdauer-Prognose für SSDs aus dem Verlauf: wann die Abnutzung 100 % erreicht und, wenn du die TBW-Angabe einträgst, wann diese erreicht ist.
+- Eine Lebensdauer-Prognose für SSDs: wann die Abnutzung 100 % erreicht und, wenn du die TBW-Angabe einträgst, wann diese erreicht ist.
 - Berichte als eigenständige HTML-Seite (druckbar), als JSON oder als Text für Foren, mit maskierten Seriennummern.
-- `dirtydisk-cli.exe` für Skripte und die Kommandozeile.
-- USB-Laufwerke hinter einer SAT-Bridge. NVMe-Gehäuse mit ASMedia- oder Realtek-Bridge lassen sich in den Einstellungen einschalten (experimentell).
-- Export der Rohdaten als JSON, auf Wunsch mit maskierten Seriennummern, für Fehlerberichte.
-- Deutsch und Englisch, automatisch nach der Windows-Sprache und in den Einstellungen umschaltbar.
 
 | Laufwerk mit schwebenden Sektoren | SSD unter der Schwelle, mit Details |
 | --- | --- |
 | ![HDD mit Status Vorsicht](docs/screenshots/hdd-caution-de.png) | ![SSD mit Status Schlecht](docs/screenshots/ssd-bad-details-de.png) |
 | **Verlauf der Sektorzähler** | **Lebensdauer-Prognose** |
 | ![Diagramm umgelagerter und schwebender Sektoren](docs/screenshots/history-sectors-de.png) | ![Prognose für eine NVMe-SSD](docs/screenshots/forecast-de.png) |
-| **Selbsttest** | **HTML-Bericht** |
-| ![Laufender Kurztest](docs/screenshots/selftest-running-de.png) | ![Exportierter HTML-Bericht](docs/screenshots/report-html-de.png) |
-| **Lesetest** | |
-| ![Lesetest einer Festplatte, die langsamer geworden ist](docs/screenshots/readtest-de.png) | |
+| **Selbsttest** | **Lesetest** |
+| ![Laufender Kurztest](docs/screenshots/selftest-running-de.png) | ![Lesetest einer Festplatte, die langsamer geworden ist](docs/screenshots/readtest-de.png) |
+| **HTML-Bericht** | |
+| ![Exportierter HTML-Bericht](docs/screenshots/report-html-de.png) | |
+
+## Optimieren
+
+Der Reiter Optimieren listet die Partitionen des gewählten Laufwerks. Was geht, hängt vom Laufwerk ab:
+
+| Laufwerk | Was DirtyDisk anbietet |
+| --- | --- |
+| Festplatte (HDD), NTFS | Analyse mit Blockkarte, Defragmentieren, auf Wunsch mit Zusammenfassen des freien Platzes |
+| SSD (NVMe oder SATA), NTFS oder ReFS | ReTrim: Windows meldet der SSD die freien Bereiche. SSDs werden nie defragmentiert |
+| Laufwerk auf VORSICHT | Wie oben, aber erst, wenn du ankreuzt, dass du eine aktuelle Sicherung hast |
+| Laufwerk auf SCHLECHT | Kein Defragmentieren und kein ReTrim (Festplatten lassen sich noch analysieren). Defragmentieren würde ein sterbendes Laufwerk stark belasten |
+| FAT32, exFAT, Partitionen über mehrere Laufwerke, unbekannter Laufwerkstyp | Nichts oder nur die Analyse |
+
+Die Analyse liest, wo die Dateien einer Partition liegen, und zeichnet daraus eine Karte: frei, belegt, fragmentiert und der Systembereich (MFT). Sie zeigt den fragmentierten Anteil, die Zahl der zerstückelten Dateien und Fragmente und die Dateien mit den meisten Teilen. Sie liest nur und dauert meist ein bis drei Minuten.
+
+Das Verschieben übernimmt Windows, mit demselben Optimierer, den auch „Laufwerke defragmentieren und optimieren“ benutzt (`defrag.exe`). DirtyDisk startet ihn, zeigt den Fortschritt und kann abbrechen. Nach dem Defragmentieren analysiert DirtyDisk noch einmal und zeigt vorher und nachher. Es wird immer nur eine Partition auf einmal optimiert, nie während eines Selbst- oder Lesetests und nicht, solange ein Laptop auf Akku läuft. Der PC bleibt so lange wach.
+
+Einen eigenen Zeitplan dafür hat DirtyDisk nicht. Windows optimiert die Laufwerke ohnehin einmal pro Woche; der Reiter zeigt, ob das eingeschaltet ist.
+
+| Festplatte nach der Analyse | Nach dem Defragmentieren |
+| --- | --- |
+| ![Blockkarte einer fragmentierten Festplatte](docs/screenshots/optimize-hdd-de.png) | ![Blockkarte nach dem Defragmentieren](docs/screenshots/optimize-done-de.png) |
+| **SSD** | |
+| ![SSD mit ReTrim](docs/screenshots/optimize-ssd-en.png) | |
+
+## Außerdem
+
+- Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen, eine Platte zu heiß wird oder eine Optimierung fertig ist.
+- Auf Wunsch Start mit Windows, direkt in den Infobereich.
+- `dirtydisk-cli.exe` für Skripte und die Kommandozeile, auch mit `optimize`.
+- USB-Laufwerke hinter einer SAT-Bridge. NVMe-Gehäuse mit ASMedia- oder Realtek-Bridge lassen sich in den Einstellungen einschalten (experimentell).
+- Export der Rohdaten als JSON für Fehlerberichte, auf Wunsch mit maskierten Seriennummern.
+- Deutsch und Englisch, automatisch nach der Windows-Sprache und in den Einstellungen umschaltbar.
 
 ## Download
 
-Den Installer (`DirtyDisk_<version>_x64-setup.exe`), die portable exe oder das Kommandozeilen-Tool (`dirtydisk-cli.exe`) gibt es auf der [Release-Seite](https://github.com/Slide789/DirtyDisk/releases). Die Prüfsummen stehen in `SHA256SUMS.txt`.
+Installer (`DirtyDisk_<Version>_x64-setup.exe`), portable Exe und Kommandozeilen-Tool (`dirtydisk-cli.exe`) gibt es auf der [Release-Seite](https://github.com/Slide789/DirtyDisk/releases). `SHA256SUMS.txt` enthält die Prüfsummen.
 
-Ab Version 0.4.5 sind die Releases auf echter Hardware getestet. Ältere Versionen wurden nur in der CI mit synthetischen Daten getestet.
+Der Gesundheitsteil ist ab 0.4.5 auf echter Hardware getestet. Der Reiter Optimieren ist neu in 1.0.0 und bisher nur in der CI und mit simulierten Laufwerken getestet.
 
-Die Dateien sind nicht signiert. Beim ersten Start kann deshalb Windows SmartScreen warnen. Dann auf „Weitere Informationen“ und danach auf „Trotzdem ausführen“ klicken.
+Die Dateien sind nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen. Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.
 
 ## Voraussetzungen
 
 - Windows 10 oder 11, 64 Bit (x64)
-- Microsoft Edge WebView2 Runtime. Windows 11 bringt sie mit, unter Windows 10 installiert der Installer sie bei Bedarf nach. Die portable exe setzt sie voraus.
+- Microsoft Edge WebView2 Runtime. Windows 11 bringt sie mit, unter Windows 10 richtet der Installer sie bei Bedarf ein. Die portable Exe braucht sie schon installiert.
 - Administratorrechte (siehe FAQ)
 
 ## Unterstützte Laufwerke und Grenzen
 
-| Laufwerk | Stand |
+| Laufwerk | SMART |
 | --- | --- |
 | NVMe-SSDs am Windows-NVMe-Treiber | Unterstützt (Identify-Daten und SMART/Health-Log) |
 | SATA-HDDs und -SSDs am AHCI-Controller | Unterstützt (ATA-Pass-Through, die älteren SMART-IOCTLs als Rückfallebene) |
@@ -66,13 +95,11 @@ Die Dateien sind nicht signiert. Beim ersten Start kann deshalb Windows SmartScr
 
 Das Attribut 241 („geschriebene Daten“) hat bei SATA-Laufwerken je nach Hersteller eine andere Einheit. DirtyDisk rechnet nur bei Herstellern um, deren Einheit bekannt ist, und zeigt sonst die rohe Zahl.
 
-DirtyDisk schickt nur lesende Befehle an die Laufwerke. Jeder Befehl läuft durch eine Positivliste in `dirtydisk-core`, bevor er ein Gerät erreicht.
-
 ## FAQ
 
 ### Warum braucht DirtyDisk Administratorrechte?
 
-Windows lässt ATA- und NVMe-Befehle an ein Laufwerk nur von Programmen mit Administratorrechten zu. Ohne diese Rechte lassen sich die SMART-Werte nicht lesen. Die App fragt beim Start danach.
+Windows lässt ATA- und NVMe-Befehle an ein Laufwerk und das Lesen der Belegung einer Partition nur von Programmen mit Administratorrechten zu. Ohne diese Rechte funktionieren weder die SMART-Werte noch die Analyse. Die App fragt beim Start danach.
 
 ### Was bedeuten die Statusstufen?
 
@@ -85,9 +112,20 @@ Den Prozentwert gibt es nur bei SSDs: 100 minus die Abnutzung, die das Laufwerk 
 
 ### Schreibt DirtyDisk etwas auf meine Laufwerke?
 
-Nein. Es schickt nur lesende Befehle. Einzige Ausnahme ist der Selbsttest, und auch der nur, wenn du ihn anklickst oder in den Einstellungen einplanst. Ein Selbsttest verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
+DirtyDisk selbst schickt nur lesende Befehle an die Laufwerke. Jeder Befehl läuft durch eine Positivliste in `dirtydisk-core`, bevor er ein Gerät erreicht. Auch der Lesetest und die Analyse im Reiter Optimieren lesen nur.
 
-Auch der Lesetest liest nur. Er öffnet das Laufwerk ausschließlich mit Lesezugriff, Windows selbst würde also jeden Schreibversuch darüber ablehnen.
+Zwei Dinge verändern etwas, und beide nur, wenn du dafür klickst:
+
+- Ein Selbsttest (oder ein Plan, den du dafür festlegst). Er verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
+- Defragmentieren oder ReTrim im Reiter Optimieren. Dabei verschiebt Windows Dateien oder meldet der SSD die freien Bereiche. DirtyDisk selbst verschiebt keine Daten.
+
+### Soll ich meine SSD defragmentieren?
+
+Nein, und DirtyDisk bietet es auch nicht an. Fragmentierung bremst eine SSD kaum, und Dateien zu verschieben nutzt sie nur ab. Für SSDs gibt es ReTrim, das Windows auch selbst einmal pro Woche ausführt.
+
+### Kann ich das Defragmentieren gefahrlos abbrechen?
+
+Ja. Windows verschiebt eine Datei nach der anderen und schaltet erst um, wenn die Kopie fertig ist. Brichst du ab, bleiben die schon verschobenen Dateien an ihrem neuen Platz und der Rest, wo er war.
 
 ### Wie funktioniert der Start mit Windows?
 
@@ -99,27 +137,35 @@ Die erste Prüfung nach dem Start hält nur den aktuellen Stand fest. Benachrich
 
 ## Verlauf
 
-DirtyDisk speichert den Verlauf in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite). Ändert sich ein SMART-Wert, kommt ein Messpunkt dazu, sonst höchstens einer pro Stunde, solange die App läuft. Wer neu anfangen will, löscht die Datei.
+DirtyDisk speichert den Verlauf in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite): SMART-Werte (bei jeder Änderung, sonst höchstens einmal pro Stunde, solange die App läuft), Lesetests sowie die Analysen und Optimierungen jeder Partition. Wer neu anfangen will, löscht die Datei.
 
 ## Kommandozeile
 
 `dirtydisk-cli.exe` liest dieselben Daten wie die App. Es braucht eine Eingabeaufforderung mit Administratorrechten. Fehlen die Rechte, sagt es das und endet mit Code 3.
 
 ```
-dirtydisk-cli list              alle Laufwerke mit Status
-dirtydisk-cli info 0            Details und SMART-Werte von Laufwerk 0
-dirtydisk-cli health            kurzer Zustand aller Laufwerke
-dirtydisk-cli health --json     dasselbe als JSON
+dirtydisk-cli list                      alle Laufwerke mit Status
+dirtydisk-cli info 0                    Details und SMART-Werte von Laufwerk 0
+dirtydisk-cli health                    kurzer Zustand aller Laufwerke
+dirtydisk-cli health --json             dasselbe als JSON
+
+dirtydisk-cli optimize                  Partitionen und was sich damit machen lässt
+dirtydisk-cli optimize D: --analyze     D: analysieren (nur lesend)
+dirtydisk-cli optimize D: --defrag      D: defragmentieren (Festplatten)
+dirtydisk-cli optimize D: --consolidate defragmentieren und freien Platz zusammenfassen
+dirtydisk-cli optimize C: --retrim      ReTrim auf C: (SSDs)
 ```
 
-Optionen: `--json`, `--serial` (Seriennummern zeigen, sonst maskiert), `--lang de|en`, `--demo`.
+Optionen: `--json`, `--serial` (Seriennummern zeigen, sonst maskiert), `--lang de|en`, `--demo`. Bei `optimize` auf einem Laufwerk mit VORSICHT bestätigst du mit `--yes`, dass du eine Sicherung hast. Strg+C bricht eine laufende Optimierung ab.
 
-Exit-Codes: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder fehlende Administratorrechte. Ein Laufwerk ohne SMART-Daten zählt als gut. So lässt sich eine geplante Prüfung einfach bauen:
+Exit-Codes bei `list`, `info` und `health`: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder fehlende Administratorrechte. Ein Laufwerk ohne SMART-Daten zählt als gut. So lässt sich eine geplante Prüfung einfach bauen:
 
 ```
 dirtydisk-cli health
 if %errorlevel% geq 1 echo Laufwerke pruefen!
 ```
+
+Exit-Codes bei `optimize`: 0 fertig, 3 Fehler, 4 abgelehnt (Zustand, Dateisystem, fehlendes `--yes`), 5 abgebrochen.
 
 ## Datenschutz
 
@@ -142,7 +188,7 @@ Die Auswertung ist plattformunabhängig und auf jedem Betriebssystem testbar:
 cargo test -p dirtydisk-core -p dirtydisk-win -p dirtydisk-cli --features dirtydisk-core/history
 ```
 
-Die Oberfläche läuft auch im normalen Browser mit Demo-Daten. So entstehen die Screenshots:
+Die Oberfläche läuft auch im normalen Browser mit Demo-Daten. So entstehen die Screenshots. Mit `?fast` in der Adresse laufen die simulierten Optimierungen schneller.
 
 ```
 npm run dev                # http://localhost:5173
@@ -151,10 +197,10 @@ npm run build && npm run screenshots
 
 ## Aufbau
 
-- `crates/dirtydisk-core`: Parser (ATA IDENTIFY, SMART-Daten und -Schwellen, Gerätestatistik, NVMe Identify und Health-Log), Attributtabelle, Bewertung. Kein Windows-Code.
-- `crates/dirtydisk-win`: der Trait `DiskBackend`, das Windows-Backend mit IOCTLs und das Demo-Backend.
+- `crates/dirtydisk-core`: Parser (ATA IDENTIFY, SMART-Daten und -Schwellen, Gerätestatistik, NVMe Identify und Health-Log), Attributtabelle, Bewertung, die Regeln, was optimiert werden darf, die Blockkarte und der Parser für den Fortschritt des Optimierers. Kein Windows-Code.
+- `crates/dirtydisk-win`: der Trait `DiskBackend`, das Windows-Backend (IOCTLs, Belegung und Dateistücke der Partition, `defrag.exe`) und das Demo-Backend.
 - `crates/dirtydisk-cli`: das Kommandozeilen-Tool.
-- `src-tauri`: die Desktop-App (Infobereich, Überwachung, Autostart, Benachrichtigungen).
+- `src-tauri`: die Desktop-App (Infobereich, Überwachung, Autostart, Benachrichtigungen, geplante Selbsttests).
 - `src`: das Svelte-Frontend mit den Übersetzungen `de.json` und `en.json`.
 - `fixtures`: Rohdaten-Exporte für die Tests.
 

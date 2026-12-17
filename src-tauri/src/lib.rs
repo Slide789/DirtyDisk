@@ -2,6 +2,7 @@
 
 mod autostart;
 mod monitor;
+mod optimize;
 mod schedule;
 mod settings;
 mod strings;
@@ -50,6 +51,12 @@ pub(crate) struct AppState {
     bench_cancel: Arc<AtomicBool>,
     /// When the planned self-tests last ran.
     schedule_runs: Mutex<schedule::Runs>,
+    /// The running volume analysis or optimization (one at a time).
+    volume_job: Mutex<Option<optimize::Job>>,
+    /// Set to stop it.
+    volume_cancel: Arc<AtomicBool>,
+    /// Last analysis per volume letter in this session.
+    analyses: Mutex<HashMap<String, dirtydisk_core::optimize::Analysis>>,
 }
 
 impl AppState {
@@ -208,6 +215,9 @@ async fn benchmark_run(
 ) -> Result<BenchResult, CmdError> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
+        if state.volume_job.lock().is_ok_and(|j| j.is_some()) {
+            return Err(CmdError::new("busy", "volume"));
+        }
         if state.bench_running.swap(true, Ordering::SeqCst) {
             return Err(CmdError::new("busy", "benchmark"));
         }
@@ -460,6 +470,9 @@ pub fn run() {
         bench_running: AtomicBool::new(false),
         bench_cancel: Arc::new(AtomicBool::new(false)),
         schedule_runs: Mutex::new(schedule::load_runs(demo)),
+        volume_job: Mutex::new(None),
+        volume_cancel: Arc::new(AtomicBool::new(false)),
+        analyses: Mutex::new(HashMap::new()),
     };
     tauri::Builder::default()
         // A second start (autostart plus a click on the shortcut) only
@@ -516,7 +529,14 @@ pub fn run() {
             open_release_page,
             benchmark_run,
             benchmark_cancel,
-            benchmarks
+            benchmarks,
+            optimize::volumes,
+            optimize::optimize_schedule,
+            optimize::volume_job,
+            optimize::volume_analysis,
+            optimize::volume_cancel,
+            optimize::volume_analyze,
+            optimize::volume_optimize
         ])
         .run(tauri::generate_context!())
         .expect("error while running DirtyDisk");

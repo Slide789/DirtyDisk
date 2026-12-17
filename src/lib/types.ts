@@ -168,11 +168,13 @@ export interface TestPlan {
   day: number;
   /** Local hour, 0 to 23. */
   hour: number;
+  /** Local minute, 0 to 59. */
+  minute: number;
 }
 
 /** Same defaults as src-tauri/src/settings.rs: planned self-tests off. */
 export function defaultSettings(): Settings {
-  const off = (): TestPlan => ({ every: 'off', weekday: 6, day: 1, hour: 12 });
+  const off = (): TestPlan => ({ every: 'off', weekday: 6, day: 1, hour: 12, minute: 0 });
   return {
     language: 'auto',
     temperatureUnit: 'c',
@@ -258,5 +260,76 @@ export interface BenchResult {
 export interface BenchProgress {
   diskNumber: number;
   phase: 'sequential' | 'random';
+  percent: number;
+}
+
+/** Optimizing volumes (crates/dirtydisk-core/src/optimize.rs). */
+export interface VolumeRun {
+  ts: number;
+  /** `analyze` or an OptimizeAction. */
+  kind: string;
+  fragmentedPercent: number | null;
+  seconds: number;
+  outcome: 'ok' | 'cancelled' | 'failed';
+}
+
+export interface OptimizePolicy {
+  analyze: boolean;
+  defrag: boolean;
+  retrim: boolean;
+  /** fileSystem, badHealth, unknownMedia, multiDisk */
+  blocked: string | null;
+  /** cautionHealth: allowed after the user confirmed a backup. */
+  needsConfirm: string | null;
+}
+
+export interface Volume {
+  letter: string;
+  label: string;
+  fileSystem: string;
+  sizeBytes: number;
+  freeBytes: number;
+  serial: string;
+  diskNumbers: number[];
+  media: Media;
+  health: Health;
+  policy: OptimizePolicy;
+  lastAnalysis: VolumeRun | null;
+  lastOptimized: VolumeRun | null;
+}
+
+export interface FragFile {
+  path: string;
+  sizeBytes: number;
+  fragments: number;
+}
+
+export interface Analysis {
+  ts: number;
+  letter: string;
+  clusterBytes: number;
+  totalClusters: number;
+  freeClusters: number;
+  files: number;
+  fragmentedFiles: number;
+  fragments: number;
+  fragmentedBytes: number;
+  fragmentedPercent: number;
+  skipped: number;
+  /** One character per cell: 0 free, 1 used, 2 fragmented, 3 system. */
+  map: string;
+  worst: FragFile[];
+  seconds: number;
+}
+
+export type OptimizeAction = 'defrag' | 'defragConsolidate' | 'retrim';
+export type OptimizePhase = 'analyze' | 'defrag' | 'consolidate' | 'retrim' | 'other';
+
+/** The running analysis or optimization (one at a time). */
+export interface VolumeJob {
+  letter: string;
+  /** `analyze` or an OptimizeAction. */
+  kind: string;
+  phase: OptimizePhase;
   percent: number;
 }

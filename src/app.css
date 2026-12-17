@@ -24,6 +24,9 @@
   --bad: #e5533d;
   --unknown: #a69c88;
   --on-chip: #16140f;
+  --map-free: #2e2a22;
+  --map-used: #8a7f6a;
+  --map-system: #5d86c4;
   --stripe: repeating-linear-gradient(-45deg, #f2c230 0 8px, #16140f 8px 16px);
   --font: 'Chakra Petch', 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', Consolas, monospace;
