@@ -59,6 +59,19 @@ pub fn civil_from_unix(secs: i64) -> (i64, u32, u32, u32, u32) {
     (y, m, d, (rem / 3600) as u32, ((rem % 3600) / 60) as u32)
 }
 
+/// Days since 1970-01-01 for a civil date (proleptic Gregorian).
+pub fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
+    // Howard Hinnant's civil-to-days algorithm.
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y.rem_euclid(400);
+    let m = i64::from(m);
+    let mp = if m > 2 { m - 3 } else { m + 9 };
+    let doy = (153 * mp + 2) / 5 + i64::from(d) - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
 /// `YYYYMMDD-HHMM` (UTC) for file names.
 pub fn file_stamp(secs: i64) -> String {
     let (y, m, d, h, mi) = civil_from_unix(secs);
@@ -82,5 +95,11 @@ mod date_tests {
         assert_eq!(civil_from_unix(1_765_709_692), (2025, 12, 14, 10, 54));
         assert_eq!(file_stamp(951_782_400), "20000229-0000");
         assert_eq!(iso_utc(1_765_709_692), "2025-12-14T10:54:52Z");
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(2000, 2, 29), 951_782_400 / 86_400);
+        for secs in [0_i64, 951_782_400, 1_765_709_692, -86_400 * 400] {
+            let (y, m, d, _, _) = civil_from_unix(secs);
+            assert_eq!(days_from_civil(y, m, d), secs.div_euclid(86_400));
+        }
     }
 }

@@ -162,8 +162,9 @@ pub fn trigger(app: &AppHandle) {
     }
 }
 
-/// Background loop: scans every `monitor_minutes` unless something else
-/// scanned recently, and right away when triggered.
+/// Background loop: starts planned self-tests when due, scans every
+/// `monitor_minutes` unless something else scanned recently, and right
+/// away when triggered.
 pub fn spawn(app: AppHandle, rx: Receiver<()>) {
     std::thread::Builder::new()
         .name("monitor".into())
@@ -173,6 +174,7 @@ pub fn spawn(app: AppHandle, rx: Receiver<()>) {
                 Err(RecvTimeoutError::Timeout) => false,
                 Err(RecvTimeoutError::Disconnected) => return,
             };
+            crate::schedule::tick(&app);
             let state = app.state::<AppState>();
             let minutes = state
                 .settings

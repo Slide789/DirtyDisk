@@ -213,7 +213,23 @@
     "notifications": "Notify me about new problems",
     "autostart": "Start with Windows (in the notification area)",
     "backgroundHint": "In the background DirtyDisk checks the drives at the chosen interval and tells you when a status gets worse, new bad sectors appear or a drive runs too hot. Autostart uses the Windows Task Scheduler, so there is no administrator prompt at logon.",
-    "autostartFailed": "Could not change autostart: {detail}"
+    "autostartFailed": "Could not change autostart: {detail}",
+    "selfTests": "Plan self-tests",
+    "planShort": "Short test",
+    "planExtended": "Extended test",
+    "every": {
+      "off": "Never",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "monthDay": "on day {n}",
+    "atHour": "at {h}:00",
+    "planDrives": "Test these drives:",
+    "planNoDrives": "No drive supports self-tests.",
+    "planNextShort": "Next short test: {when}",
+    "planNextExtended": "Next extended test: {when}",
+    "planHint": "Nothing is planned out of the box. Tests only run while DirtyDisk is open or running in the notification area. If the PC was off at the planned time, DirtyDisk catches up once as soon as it runs again. When both tests fall on the same time, only the extended one runs. On hard drives the extended test takes several hours."
   },
   "about": {
     "title": "ABOUT DIRTYDISK",
@@ -771,6 +787,16 @@
     "temperature": {
       "title": "{drive} {model}: running hot",
       "body": "The drive reached {celsius} °C; its limit is {limit} °C. Give it more airflow."
+    },
+    "scheduled": {
+      "short": {
+        "title": "Planned short test started",
+        "body": "Testing itself now: {drives}"
+      },
+      "extended": {
+        "title": "Planned extended test started",
+        "body": "Testing itself now: {drives}. On hard drives this can take several hours; the PC stays usable."
+      }
     }
   },
   "selftest": {
