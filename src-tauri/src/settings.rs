@@ -1,5 +1,6 @@
 //! User settings, stored as JSON in %APPDATA%\DirtyDisk\settings.json.
 
+use crate::schedule::TestPlan;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -20,6 +21,12 @@ pub struct Settings {
     pub monitor_minutes: u32,
     /// Desktop notifications for new problems.
     pub notifications: bool,
+    /// Planned short self-test (off by default).
+    pub short_test: TestPlan,
+    /// Planned extended self-test (off by default).
+    pub extended_test: TestPlan,
+    /// Drive identities the planned self-tests leave out.
+    pub self_test_skip: Vec<String>,
 }
 
 impl Default for Settings {
@@ -32,6 +39,9 @@ impl Default for Settings {
             close_to_tray: true,
             monitor_minutes: 10,
             notifications: true,
+            short_test: TestPlan::default(),
+            extended_test: TestPlan::default(),
+            self_test_skip: Vec::new(),
         }
     }
 }
@@ -51,6 +61,10 @@ impl Settings {
         if self.monitor_minutes != 0 {
             self.monitor_minutes = self.monitor_minutes.clamp(1, 1440);
         }
+        self.short_test = self.short_test.sanitized();
+        self.extended_test = self.extended_test.sanitized();
+        self.self_test_skip.retain(|s| !s.is_empty());
+        self.self_test_skip.dedup();
         self
     }
 }
@@ -115,9 +129,15 @@ mod tests {
             close_to_tray: false,
             monitor_minutes: 99_999,
             notifications: true,
+            short_test: TestPlan {
+                every: "yearly".into(),
+                ..TestPlan::default()
+            },
+            ..Settings::default()
         }
         .sanitized();
         assert_eq!(s.monitor_minutes, 1440);
+        assert_eq!(s.short_test.every, "off");
         assert_eq!(s.language, "auto");
         assert_eq!(s.temperature_unit, "c");
         assert_eq!(s.refresh_seconds, 15);
@@ -125,5 +145,7 @@ mod tests {
         assert_eq!(s.refresh_seconds, 60);
         assert_eq!(s.monitor_minutes, 10);
         assert!(s.close_to_tray);
+        assert!(!s.short_test.is_on());
+        assert!(!s.extended_test.is_on());
     }
 }

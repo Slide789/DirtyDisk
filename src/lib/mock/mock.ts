@@ -13,6 +13,7 @@ import type {
   Settings,
   Snapshot,
 } from '../types';
+import { defaultSettings } from '../types';
 import demo from './demo.json';
 
 const SETTINGS_KEY = 'dirtydisk.mock.settings';
@@ -182,6 +183,8 @@ export class MockApi implements Api {
 
   async setNativeStrings(): Promise<void> {}
 
+  async onScheduledSelfTest(): Promise<void> {}
+
   async setTbw(identity: string, tbwTb: number | null): Promise<void> {
     tbw.set(identity, tbwTb);
   }
@@ -244,15 +247,7 @@ export class MockApi implements Api {
 
   async getSettings(): Promise<Settings> {
     const stored = localStorage.getItem(SETTINGS_KEY);
-    const base: Settings = {
-      language: 'auto',
-      temperatureUnit: 'c',
-      refreshSeconds: 60,
-      usbNvmeBridges: false,
-      closeToTray: true,
-      monitorMinutes: 10,
-      notifications: true,
-    };
+    const base: Settings = defaultSettings();
     const lang = params().get('lang');
     const s = stored ? { ...base, ...JSON.parse(stored) } : base;
     if (lang === 'de' || lang === 'en') s.language = lang;

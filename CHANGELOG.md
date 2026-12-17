@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-17
+
+### Added
+
+- Planned self-tests in the settings: a short and an extended test can each run daily, weekly (on a chosen weekday) or monthly (on a chosen day, 1 to 28), at a chosen hour. Both are off by default; nothing runs until you set a plan. You can leave single drives out. If the PC was off at the planned time, DirtyDisk catches up once when it runs again; switching a plan on never starts a test right away. When both fall on the same time, only the extended test runs. Tests only start while DirtyDisk is open or in the notification area, and a notification says which drives started one. The self-test panel follows them like tests started by hand.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added
