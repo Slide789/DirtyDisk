@@ -1,5 +1,6 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
+  import SelfTestPlanner from './SelfTestPlanner.svelte';
   import { app, saveSettings } from '../state.svelte';
   import { t } from '../i18n/index.svelte';
   import { api } from '../api';
@@ -106,6 +107,9 @@
       <p class="hint">{t('settings.backgroundHint')}</p>
       {#if autostartMsg}<p class="hint err" role="alert">{autostartMsg}</p>{/if}
     </div>
+
+    <span class="label">{t('settings.selfTests')}</span>
+    <SelfTestPlanner {draft} {commit} />
 
     <span class="label">{t('settings.usb')}</span>
     <div>

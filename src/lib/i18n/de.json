@@ -216,7 +216,23 @@
     "notifications": "Benachrichtigungen bei neuen Problemen",
     "autostart": "Mit Windows starten (im Infobereich)",
     "backgroundHint": "Im Hintergrund prüft DirtyDisk die Laufwerke im gewählten Abstand und meldet sich, wenn der Zustand schlechter wird, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird. Der Autostart nutzt die Windows-Aufgabenplanung, damit keine Rückfrage zu den Administratorrechten kommt.",
-    "autostartFailed": "Autostart ließ sich nicht ändern: {detail}"
+    "autostartFailed": "Autostart ließ sich nicht ändern: {detail}",
+    "selfTests": "Selbsttests planen",
+    "planShort": "Kurztest",
+    "planExtended": "Erweiterter Test",
+    "every": {
+      "off": "Nie",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich"
+    },
+    "monthDay": "am {n}.",
+    "atHour": "um {h}:00",
+    "planDrives": "Diese Laufwerke testen:",
+    "planNoDrives": "Kein Laufwerk unterstützt Selbsttests.",
+    "planNextShort": "Nächster Kurztest: {when}",
+    "planNextExtended": "Nächster erweiterter Test: {when}",
+    "planHint": "Ab Werk ist nichts geplant. Die Tests laufen nur, solange DirtyDisk offen ist oder im Infobereich läuft. War der PC zur geplanten Zeit aus, holt DirtyDisk den Test einmal nach, sobald es wieder läuft. Fallen beide Tests auf denselben Termin, läuft nur der erweiterte. Der erweiterte Test dauert bei Festplatten mehrere Stunden."
   },
   "about": {
     "title": "ÜBER DIRTYDISK",
@@ -798,6 +814,16 @@
     "update": {
       "title": "DirtyDisk {version} ist da",
       "body": "Öffne DirtyDisk, um das Update zu installieren."
+    },
+    "scheduled": {
+      "short": {
+        "title": "Geplanter Kurztest gestartet",
+        "body": "Prüft sich jetzt selbst: {drives}"
+      },
+      "extended": {
+        "title": "Geplanter erweiterter Test gestartet",
+        "body": "Prüft sich jetzt selbst: {drives}. Das kann bei Festplatten mehrere Stunden dauern, der PC bleibt benutzbar."
+      }
     }
   },
   "selftest": {

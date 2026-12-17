@@ -98,6 +98,48 @@ pub fn now_unix() -> i64 {
         .unwrap_or(0)
 }
 
+/// Local wall-clock time, for schedules the user sets in local time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LocalTime {
+    pub year: i32,
+    /// 1 to 12.
+    pub month: u32,
+    /// 1 to 31.
+    pub day: u32,
+    pub hour: u32,
+    pub minute: u32,
+}
+
+/// The current local time. Outside Windows (demo and tests) this is UTC.
+pub fn local_time() -> LocalTime {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::SYSTEMTIME;
+        use windows_sys::Win32::System::SystemInformation::GetLocalTime;
+        // SAFETY: GetLocalTime only fills the struct it is given.
+        let mut st: SYSTEMTIME = unsafe { std::mem::zeroed() };
+        unsafe { GetLocalTime(&mut st) };
+        LocalTime {
+            year: i32::from(st.wYear),
+            month: u32::from(st.wMonth),
+            day: u32::from(st.wDay),
+            hour: u32::from(st.wHour),
+            minute: u32::from(st.wMinute),
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let (year, month, day, hour, minute) = dirtydisk_core::units::civil_from_unix(now_unix());
+        LocalTime {
+            year: year as i32,
+            month,
+            day,
+            hour,
+            minute,
+        }
+    }
+}
+
 /// Picks the backend: the demo when asked for, otherwise the platform one.
 pub fn create_backend(demo: bool, options: BackendOptions) -> Box<dyn DiskBackend> {
     if demo {
