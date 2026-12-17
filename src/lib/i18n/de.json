@@ -8,7 +8,12 @@
     "lastScanNow": "Letzter Scan: gerade eben",
     "lastScanNever": "Noch kein Scan",
     "demo": "DEMO",
-    "skip": "Zum Inhalt springen"
+    "skip": "Zum Inhalt springen",
+    "views": "Ansicht",
+    "tab": {
+      "health": "Gesundheit",
+      "optimize": "Optimieren"
+    }
   },
   "status": {
     "good": "GUT",
@@ -227,7 +232,7 @@
       "monthly": "Monatlich"
     },
     "monthDay": "am {n}.",
-    "atHour": "um {h}:00",
+    "planTime": "Uhrzeit für {kind}",
     "planDrives": "Diese Laufwerke testen:",
     "planNoDrives": "Kein Laufwerk unterstützt Selbsttests.",
     "planNextShort": "Nächster Kurztest: {when}",
@@ -824,6 +829,16 @@
         "title": "Geplanter erweiterter Test gestartet",
         "body": "Prüft sich jetzt selbst: {drives}. Das kann bei Festplatten mehrere Stunden dauern, der PC bleibt benutzbar."
       }
+    },
+    "optimize": {
+      "done": {
+        "title": "{volume} ist optimiert",
+        "body": "Windows ist fertig. Die Details stehen in DirtyDisk unter Optimieren."
+      },
+      "failed": {
+        "title": "Optimieren von {volume} ging schief",
+        "body": "Windows hat abgebrochen. Öffne DirtyDisk für die Details."
+      }
     }
   },
   "selftest": {
@@ -984,7 +999,7 @@
     "note": "Eine grobe Hochrechnung: Sie geht davon aus, dass das Laufwerk weiter so genutzt wird wie bisher. Die Abnutzung meldet das Laufwerk nur in ganzen Prozent, deshalb ist die Spanne anfangs groß."
   },
   "cli": {
-    "usage": "dirtydisk-cli: Laufwerkszustand auf der Kommandozeile\n\nAufruf:\n  dirtydisk-cli list            Alle Laufwerke mit Status\n  dirtydisk-cli info <Nummer>   Details und SMART-Werte eines Laufwerks\n  dirtydisk-cli health          Kurzer Zustand aller Laufwerke\n\nOptionen:\n  --json        Ausgabe als JSON\n  --serial      Seriennummern zeigen (sonst maskiert)\n  --lang de|en  Sprache der Ausgabe\n  --demo        Erfundene Demo-Laufwerke statt der echten\n\nExit-Codes: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder keine Administratorrechte.\nBraucht eine Eingabeaufforderung mit Administratorrechten.",
+    "usage": "dirtydisk-cli: Laufwerkszustand auf der Kommandozeile\n\nAufruf:\n  dirtydisk-cli list            Alle Laufwerke mit Status\n  dirtydisk-cli info <Nummer>   Details und SMART-Werte eines Laufwerks\n  dirtydisk-cli health          Kurzer Zustand aller Laufwerke\n  dirtydisk-cli optimize        Partitionen und was sich optimieren lässt\n  dirtydisk-cli optimize D: --analyze      Partition analysieren (nur lesend)\n  dirtydisk-cli optimize D: --defrag       Festplatte defragmentieren (Windows)\n  dirtydisk-cli optimize D: --consolidate  Defrag und freien Platz zusammenfassen\n  dirtydisk-cli optimize C: --retrim       SSD: ReTrim (Windows)\n\nOptionen:\n  --json        Ausgabe als JSON\n  --serial      Seriennummern zeigen (sonst maskiert)\n  --lang de|en  Sprache der Ausgabe\n  --demo        Erfundene Demo-Laufwerke statt der echten\n\nExit-Codes: 0 gut, 1 Vorsicht, 2 schlecht, 3 Fehler oder keine Administratorrechte.\nBei optimize: 0 fertig, 3 Fehler, 4 abgelehnt (Zustand, Dateisystem, fehlendes --yes), 5 abgebrochen.\n--yes bestätigt die Sicherung bei Laufwerken auf VORSICHT.\nBraucht eine Eingabeaufforderung mit Administratorrechten.",
     "notElevated": "Ohne Administratorrechte lassen sich die SMART-Werte nicht lesen. Öffne die Eingabeaufforderung oder PowerShell mit „Als Administrator ausführen“ und starte den Befehl dort noch einmal.",
     "noSuchDisk": "Laufwerk {n} gibt es nicht. „dirtydisk-cli list“ zeigt die Nummern.",
     "colDisk": "NR",
@@ -993,6 +1008,111 @@
     "colBus": "BUS",
     "colCapacity": "GRÖSSE",
     "colTemp": "TEMP",
-    "colStatus": "ZUSTAND"
+    "colStatus": "ZUSTAND",
+    "opt": {
+      "colVolume": "PART.",
+      "colMedia": "TYP",
+      "colFs": "FS",
+      "colFree": "FREI",
+      "colAdvice": "EMPFEHLUNG",
+      "adviceDefrag": "defragmentieren möglich",
+      "adviceRetrim": "ReTrim möglich",
+      "adviceAnalyze": "nur Analyse",
+      "adviceNone": "nicht möglich",
+      "noSuchVolume": "Partition {v} gibt es nicht oder sie ist nicht optimierbar. „dirtydisk-cli optimize“ zeigt die Liste.",
+      "refused": "Abgelehnt: {why}",
+      "needsYes": "Das Laufwerk steht auf VORSICHT. Mach zuerst eine Sicherung und bestätige dann mit --yes.",
+      "cancelled": "Abgebrochen.",
+      "done": "{v} ist fertig (etwa {min} Min.)."
+    }
+  },
+  "optimize": {
+    "scheduleOn": "Windows optimiert wöchentlich: an",
+    "scheduleOff": "Windows optimiert wöchentlich: aus",
+    "loading": "Partitionen werden gelesen …",
+    "noVolumes": "Auf diesem Laufwerk gibt es keine Partition mit Laufwerksbuchstaben.",
+    "col": {
+      "volume": "PARTITION",
+      "fs": "DATEISYSTEM",
+      "size": "GRÖSSE",
+      "free": "FREI",
+      "fragmented": "FRAGMENTIERT",
+      "last": "ZULETZT OPTIMIERT"
+    },
+    "noLabel": "ohne Namen",
+    "panel": "Partition {v}",
+    "analyzing": "Analyse läuft …",
+    "progress": "Fortschritt",
+    "analyzeHint": "DirtyDisk liest nur, wo die Dateien liegen. Dabei wird nichts verändert.",
+    "runningHint": "Windows verschiebt jetzt die Daten. Du kannst weiterarbeiten, der PC geht so lange nicht in den Ruhezustand.",
+    "stop": "ANALYSE STOPPEN",
+    "cancel": "ABBRECHEN",
+    "retrimDone": "Windows hat der SSD die freien Bereiche gemeldet (ReTrim).",
+    "doneBeforeAfter": "Fertig. Fragmentiert vorher {before}, jetzt {after}.",
+    "done": "Fertig.",
+    "fragmented": "Fragmentiert",
+    "files": "Dateien",
+    "fragmentedFiles": "Zerstückelte Dateien",
+    "fragments": "Fragmente",
+    "free": "Frei",
+    "skipped": "Übersprungen",
+    "advice": "Empfehlung",
+    "recommend": {
+      "defrag": "Defragmentieren lohnt sich.",
+      "optional": "Leicht fragmentiert. Defragmentieren ist kein Muss.",
+      "fine": "Alles ordentlich, nichts zu tun."
+    },
+    "analyzedAt": "Analysiert {when}",
+    "mapLabel": "Belegungskarte von {v}, {pct} fragmentiert",
+    "legend": {
+      "free": "Frei",
+      "used": "Belegt",
+      "fragmented": "Fragmentiert",
+      "system": "System (MFT)"
+    },
+    "worstTitle": "Am stärksten zerstückelte Dateien",
+    "pieces": "{n} Teile",
+    "skippedHint": "{n} Dateien waren gesperrt oder nicht lesbar und fehlen in der Analyse.",
+    "notAnalyzed": "Noch nicht analysiert. Die Analyse liest nur und dauert meist ein bis drei Minuten.",
+    "confirmBackup": "Ich habe eine aktuelle Sicherung meiner wichtigen Daten.",
+    "reanalyze": "NEU ANALYSIEREN",
+    "analyze": "ANALYSIEREN",
+    "retrim": "RETRIM STARTEN",
+    "defrag": "DEFRAGMENTIEREN",
+    "consolidate": "Freien Platz zusammenfassen",
+    "busy": {
+      "otherVolume": "Gerade läuft schon etwas auf {v}. Es geht immer nur eine Partition auf einmal.",
+      "benchmark": "Gerade läuft ein Lesetest. Warte, bis er fertig ist.",
+      "self_test": "Auf diesem Laufwerk läuft ein Selbsttest. Optimieren geht erst danach.",
+      "volume": "Gerade wird eine Partition analysiert oder optimiert.",
+      "on_battery": "Der PC läuft auf Akku. Schließ das Netzteil an, dann geht es los."
+    },
+    "why": {
+      "fileSystem": "Dieses Dateisystem kann Windows nicht optimieren. Das geht nur mit NTFS oder ReFS.",
+      "badHealth": "Der Zustand des Laufwerks ist SCHLECHT. Defragmentieren würde die Platte stark belasten. Sichere zuerst deine Daten.",
+      "unknownMedia": "Ob das eine Festplatte oder SSD ist, lässt sich nicht feststellen. Deshalb bietet DirtyDisk hier nur die Analyse an.",
+      "multiDisk": "Diese Partition liegt auf mehreren Laufwerken. Das überlässt DirtyDisk lieber Windows.",
+      "cautionHealth": "Das Laufwerk steht auf VORSICHT. Defragmentieren belastet die Platte, mach vorher eine Sicherung."
+    },
+    "ssdHint": "SSDs werden nicht defragmentiert. Windows meldet der SSD stattdessen die freien Bereiche (ReTrim), damit sie schnell bleibt.",
+    "cancelled": "Abgebrochen. Was schon verschoben war, bleibt so, das ist unbedenklich.",
+    "failed": "Das hat nicht geklappt: {detail}",
+    "today": "heute",
+    "daysAgo": "vor {n} Tagen",
+    "notForSsd": "SSD",
+    "never": "noch nie",
+    "kind": {
+      "analyze": "Analyse",
+      "defrag": "Defrag",
+      "defragConsolidate": "Defrag + Platz",
+      "retrim": "ReTrim"
+    },
+    "phase": {
+      "analyze": "Windows analysiert",
+      "defrag": "Defragmentiert",
+      "consolidate": "Fasst freien Platz zusammen",
+      "retrim": "ReTrim",
+      "other": "Arbeitet"
+    }
   }
 }
