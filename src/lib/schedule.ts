@@ -7,7 +7,7 @@ import type { TestPlan } from "./types";
 export function nextRun(plan: TestPlan, now: Date = new Date()): Date | null {
   const at = (d: Date) => {
     const x = new Date(d);
-    x.setHours(plan.hour, 0, 0, 0);
+    x.setHours(plan.hour, plan.minute ?? 0, 0, 0);
     return x;
   };
   switch (plan.every) {

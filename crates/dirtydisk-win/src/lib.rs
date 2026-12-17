@@ -8,10 +8,12 @@
 pub mod collect;
 pub mod demo;
 pub mod demo_history;
+pub mod demo_volumes;
 #[cfg(windows)]
 mod windows;
 
 use dirtydisk_core::benchmark::{BenchResult, Progress};
+use dirtydisk_core::optimize::{self, Action, Analysis, VolumeInfo};
 use dirtydisk_core::{RawDrive, RawScan};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::AtomicBool;
@@ -78,6 +80,47 @@ pub trait DiskBackend: Send + Sync {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(Progress),
     ) -> Result<BenchResult, BackendError>;
+
+    /// Volumes with a drive letter on fixed disks.
+    fn volumes(&self) -> Result<Vec<VolumeInfo>, BackendError>;
+
+    /// Reads where the files of a volume lie and builds a block map with
+    /// `cells` cells. Reads only the file system's bookkeeping.
+    fn analyze_volume(
+        &self,
+        letter: &str,
+        cells: usize,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(u8),
+    ) -> Result<Analysis, BackendError>;
+
+    /// Lets Windows optimize a volume (`defrag.exe`). The caller checks
+    /// [`optimize::policy`] first. Only called after an explicit user
+    /// action. Cancelling stops Windows between two file moves.
+    fn optimize_volume(
+        &self,
+        letter: &str,
+        action: Action,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(optimize::Progress),
+    ) -> Result<(), BackendError>;
+
+    /// Whether Windows' own weekly "Optimize drives" task is on.
+    fn windows_optimize_schedule(&self) -> Option<bool> {
+        None
+    }
+}
+
+/// `D:`, `d` or `D:\` to `D:`; `None` for anything else.
+pub fn normalize_letter(s: &str) -> Option<String> {
+    let t = s.trim().trim_end_matches(['\\', '/']);
+    let t = t.strip_suffix(':').unwrap_or(t);
+    let mut chars = t.chars();
+    let c = chars.next()?;
+    if chars.next().is_some() || !c.is_ascii_alphabetic() {
+        return None;
+    }
+    Some(format!("{}:", c.to_ascii_uppercase()))
 }
 
 /// Maps a read test error to a backend error.
@@ -87,6 +130,21 @@ pub fn bench_error(e: dirtydisk_core::benchmark::BenchError) -> BackendError {
         BenchError::Cancelled => BackendError::Cancelled,
         BenchError::TooSmall => BackendError::Unsupported("too_small".into()),
         e @ BenchError::Read { .. } => BackendError::Other(e.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_letters() {
+        assert_eq!(normalize_letter("d").as_deref(), Some("D:"));
+        assert_eq!(normalize_letter("D:").as_deref(), Some("D:"));
+        assert_eq!(normalize_letter(" c:\\ ").as_deref(), Some("C:"));
+        assert_eq!(normalize_letter("DD:"), None);
+        assert_eq!(normalize_letter("1:"), None);
+        assert_eq!(normalize_letter(""), None);
     }
 }
 

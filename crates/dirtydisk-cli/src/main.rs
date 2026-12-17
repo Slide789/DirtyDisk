@@ -4,6 +4,7 @@
 //! administrator rights). Unknown drives (no SMART data) count as good.
 
 mod i18n;
+mod optimize;
 
 use dirtydisk_core::mask::mask_serial;
 use dirtydisk_core::model::{DriveReport, Health, Interface, ScanReport, SmartState, Value};
@@ -21,6 +22,7 @@ enum Command {
     List,
     Info(u32),
     Health,
+    Optimize(optimize::OptArgs),
     Help,
     Version,
 }
@@ -43,7 +45,14 @@ fn parse(args: &[String]) -> Result<Args, String> {
         lang: None,
     };
     let mut cmd: Option<Command> = None;
-    let mut it = args.iter();
+    // `optimize` takes its own words; what it leaves are global options.
+    let mut globals: Vec<String> = args.to_vec();
+    if let Some(i) = args.iter().position(|w| w == "optimize") {
+        let (oa, rest) = optimize::parse(&args[i + 1..])?;
+        cmd = Some(Command::Optimize(oa));
+        globals = args[..i].iter().cloned().chain(rest).collect();
+    }
+    let mut it = globals.iter();
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--json" => a.json = true,
@@ -389,7 +398,7 @@ fn run(a: &Args, tr: &Tr, backend: &dyn DiskBackend) -> Result<(String, Health),
             };
             Ok((out, d.assessment.health))
         }
-        Command::Help | Command::Version => unreachable!(),
+        Command::Optimize(_) | Command::Help | Command::Version => unreachable!(),
     }
 }
 
@@ -416,6 +425,18 @@ fn main() -> ExitCode {
         _ => {}
     }
     let backend = create_backend(a.demo, BackendOptions::default());
+    if let Command::Optimize(oa) = &a.cmd {
+        let (out, code) = optimize::run(&tr, oa, a.json, a.demo, backend.as_ref());
+        if code == optimize::EXIT_OK {
+            print!("{out}");
+            if !out.ends_with('\n') {
+                println!();
+            }
+        } else {
+            eprintln!("dirtydisk-cli: {out}");
+        }
+        return ExitCode::from(code);
+    }
     match run(&a, &tr, backend.as_ref()) {
         Ok((out, health)) => {
             print!("{out}");
@@ -449,6 +470,11 @@ mod tests {
         assert_eq!(parse(&args("")).unwrap().cmd, Command::Help);
         assert!(parse(&args("info")).is_err());
         assert!(parse(&args("frobnicate")).is_err());
+        let a = parse(&args("--lang de optimize D: --analyze --json")).unwrap();
+        assert!(a.json);
+        assert_eq!(a.lang.as_deref(), Some("de"));
+        assert!(matches!(a.cmd, Command::Optimize(ref o) if o.letter.as_deref() == Some("D:")));
+        assert!(parse(&args("optimize D: --bogus")).is_err());
         assert_eq!(
             parse(&args("--lang de health")).unwrap().lang.as_deref(),
             Some("de")

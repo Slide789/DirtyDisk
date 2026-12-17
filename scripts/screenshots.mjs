@@ -41,6 +41,9 @@ const shots = [
   { name: 'forecast-de', lang: 'de', select: 0, scrollTo: 'section.forecast' },
   { name: 'report-de', lang: 'de', select: 0, report: true },
   { name: 'history-temperature-en', lang: 'en', select: 0, history: { metric: 'Temperature', range: '7 d' } },
+  { name: 'optimize-hdd-de', lang: 'de', select: 1, optimize: 'analyze' },
+  { name: 'optimize-done-de', lang: 'de', select: 1, optimize: 'defrag' },
+  { name: 'optimize-ssd-en', lang: 'en', select: 0, optimize: 'view' },
 ];
 
 try {
@@ -48,10 +51,24 @@ try {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1200, height: 820 }, deviceScaleFactor: 2 });
   for (const s of shots) {
-    await page.goto(`http://localhost:${port}/?lang=${s.lang}`);
+    await page.goto(`http://localhost:${port}/?lang=${s.lang}${s.optimize ? '&fast' : ''}`);
     await page.waitForSelector('.card');
     await page.locator('aside .card').nth(s.select).click();
     if (s.details) await page.locator('button.toggle').click();
+    if (s.optimize) {
+      await page.locator('header nav.tabs button').nth(1).click();
+      if (s.optimize !== 'view') {
+        await page.locator('section.panel button.btn').first().click();
+        await page.locator('section.panel .grid').waitFor({ timeout: 30000 });
+      }
+      if (s.optimize === 'defrag') {
+        await page.locator('label.backup input').check();
+        await page.locator('section.panel button.primary').click();
+        await page.locator('section.panel .note.good').waitFor({ timeout: 30000 });
+        await page.locator('section.panel .grid').waitFor();
+      }
+      await page.mouse.move(0, 0);
+    }
     if (s.settings) await page.locator('header button.icon').last().click();
     if (s.selftest) {
       const p = page.locator('section.selftest');
