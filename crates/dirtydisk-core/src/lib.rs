@@ -18,6 +18,7 @@ pub mod mask;
 pub mod model;
 pub mod notify;
 pub mod nvme;
+pub mod optimize;
 pub mod synth;
 pub mod trend;
 pub mod units;

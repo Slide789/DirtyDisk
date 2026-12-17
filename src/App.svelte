@@ -3,6 +3,7 @@
   import Header from './lib/components/Header.svelte';
   import DriveList from './lib/components/DriveList.svelte';
   import DriveView from './lib/components/DriveView.svelte';
+  import OptimizeView from './lib/components/OptimizeView.svelte';
   import StateScreen from './lib/components/StateScreen.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import AboutDialog from './lib/components/AboutDialog.svelte';
@@ -35,7 +36,11 @@
         <StateScreen kind="empty" />
       {:else if drive}
         {#key drive.id}
-          <DriveView {drive} />
+          {#if app.view === 'optimize'}
+            <OptimizeView {drive} />
+          {:else}
+            <DriveView {drive} />
+          {/if}
         {/key}
       {/if}
     </main>

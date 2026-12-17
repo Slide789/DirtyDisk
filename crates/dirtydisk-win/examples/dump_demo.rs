@@ -5,9 +5,11 @@
 use dirtydisk_core::analyze_scan;
 use dirtydisk_core::forecast::forecast;
 use dirtydisk_core::model::Media;
+use dirtydisk_core::optimize::volume_policy;
 use dirtydisk_core::trend::trends;
 use dirtydisk_win::demo::DemoBackend;
 use dirtydisk_win::demo_history::{demo_series, demo_tbw};
+use dirtydisk_win::demo_volumes;
 use dirtydisk_win::DiskBackend;
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -34,6 +36,34 @@ fn main() {
         }
         history.insert(d.identity.clone(), series);
     }
-    let out = json!({ "scan": report, "history": history });
+    // Volumes as the app's `volumes` command returns them, and the demo
+    // analyses before and after optimizing (1600 cells, like the app).
+    let volumes: Vec<_> = demo_volumes::volumes()
+        .into_iter()
+        .map(|v| {
+            let (media, health, policy) = volume_policy(&v, &report.drives);
+            let mut j = serde_json::to_value(&v).expect("serialise");
+            j["media"] = json!(media);
+            j["health"] = json!(health);
+            j["policy"] = json!(policy);
+            j["lastAnalysis"] = json!(null);
+            j["lastOptimized"] = json!(null);
+            j
+        })
+        .collect();
+    let mut analyses = BTreeMap::new();
+    for v in demo_volumes::volumes() {
+        if let (Some(before), Some(after)) = (
+            demo_volumes::analysis(&v.letter, 1600, false, 0),
+            demo_volumes::analysis(&v.letter, 1600, true, 0),
+        ) {
+            analyses.insert(
+                v.letter.clone(),
+                json!({ "before": before, "after": after }),
+            );
+        }
+    }
+    let out =
+        json!({ "scan": report, "history": history, "volumes": volumes, "analyses": analyses });
     println!("{}", serde_json::to_string(&out).expect("serialise"));
 }

@@ -8,7 +8,12 @@
     "lastScanNow": "Last scan: just now",
     "lastScanNever": "No scan yet",
     "demo": "DEMO",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "views": "View",
+    "tab": {
+      "health": "Health",
+      "optimize": "Optimize"
+    }
   },
   "status": {
     "good": "GOOD",
@@ -224,7 +229,7 @@
       "monthly": "Monthly"
     },
     "monthDay": "on day {n}",
-    "atHour": "at {h}:00",
+    "planTime": "Time for {kind}",
     "planDrives": "Test these drives:",
     "planNoDrives": "No drive supports self-tests.",
     "planNextShort": "Next short test: {when}",
@@ -797,6 +802,16 @@
         "title": "Planned extended test started",
         "body": "Testing itself now: {drives}. On hard drives this can take several hours; the PC stays usable."
       }
+    },
+    "optimize": {
+      "done": {
+        "title": "{volume} is optimized",
+        "body": "Windows is done. See Optimize in DirtyDisk for details."
+      },
+      "failed": {
+        "title": "Optimizing {volume} failed",
+        "body": "Windows stopped. Open DirtyDisk for details."
+      }
     }
   },
   "selftest": {
@@ -957,7 +972,7 @@
     "note": "A rough projection: it assumes the drive keeps being used the way it has been. Drives report wear in whole percent only, so the range starts out wide."
   },
   "cli": {
-    "usage": "dirtydisk-cli: drive health on the command line\n\nUsage:\n  dirtydisk-cli list            All drives with their status\n  dirtydisk-cli info <number>   Details and SMART values of one drive\n  dirtydisk-cli health          Short status of all drives\n\nOptions:\n  --json        Print JSON\n  --serial      Show serial numbers (masked otherwise)\n  --lang de|en  Output language\n  --demo        Invented demo drives instead of the real ones\n\nExit codes: 0 good, 1 caution, 2 bad, 3 error or no administrator rights.\nNeeds a terminal with administrator rights.",
+    "usage": "dirtydisk-cli: drive health on the command line\n\nUsage:\n  dirtydisk-cli list            All drives with their status\n  dirtydisk-cli info <number>   Details and SMART values of one drive\n  dirtydisk-cli health          Short status of all drives\n  dirtydisk-cli optimize        Partitions and what can be optimized\n  dirtydisk-cli optimize D: --analyze      Analyze a partition (read-only)\n  dirtydisk-cli optimize D: --defrag       Defragment a hard drive (Windows)\n  dirtydisk-cli optimize D: --consolidate  Defrag and consolidate free space\n  dirtydisk-cli optimize C: --retrim       SSD: ReTrim (Windows)\n\nOptions:\n  --json        Print JSON\n  --serial      Show serial numbers (masked otherwise)\n  --lang de|en  Output language\n  --demo        Invented demo drives instead of the real ones\n\nExit codes: 0 good, 1 caution, 2 bad, 3 error or no administrator rights.\nFor optimize: 0 done, 3 error, 4 refused (health, file system, missing --yes), 5 cancelled.\n--yes confirms the backup for drives at CAUTION.\nNeeds a terminal with administrator rights.",
     "notElevated": "Reading SMART values needs administrator rights. Open Command Prompt or PowerShell with \"Run as administrator\" and run the command there again.",
     "noSuchDisk": "There is no disk {n}. \"dirtydisk-cli list\" shows the numbers.",
     "colDisk": "DISK",
@@ -966,6 +981,111 @@
     "colBus": "BUS",
     "colCapacity": "SIZE",
     "colTemp": "TEMP",
-    "colStatus": "STATUS"
+    "colStatus": "STATUS",
+    "opt": {
+      "colVolume": "PART.",
+      "colMedia": "TYPE",
+      "colFs": "FS",
+      "colFree": "FREE",
+      "colAdvice": "ADVICE",
+      "adviceDefrag": "can defragment",
+      "adviceRetrim": "can retrim",
+      "adviceAnalyze": "analysis only",
+      "adviceNone": "not possible",
+      "noSuchVolume": "Partition {v} doesn't exist or can't be optimized. \"dirtydisk-cli optimize\" shows the list.",
+      "refused": "Refused: {why}",
+      "needsYes": "This drive is at CAUTION. Make a backup first, then confirm with --yes.",
+      "cancelled": "Cancelled.",
+      "done": "{v} is done (about {min} min)."
+    }
+  },
+  "optimize": {
+    "scheduleOn": "Windows weekly optimization: on",
+    "scheduleOff": "Windows weekly optimization: off",
+    "loading": "Reading partitions …",
+    "noVolumes": "This drive has no partition with a drive letter.",
+    "col": {
+      "volume": "PARTITION",
+      "fs": "FILE SYSTEM",
+      "size": "SIZE",
+      "free": "FREE",
+      "fragmented": "FRAGMENTED",
+      "last": "LAST OPTIMIZED"
+    },
+    "noLabel": "no name",
+    "panel": "Partition {v}",
+    "analyzing": "Analyzing …",
+    "progress": "Progress",
+    "analyzeHint": "DirtyDisk only reads where the files are. Nothing is changed.",
+    "runningHint": "Windows is moving the data now. You can keep working; the PC stays awake until it is done.",
+    "stop": "STOP ANALYSIS",
+    "cancel": "CANCEL",
+    "retrimDone": "Windows told the SSD which areas are free (ReTrim).",
+    "doneBeforeAfter": "Done. Fragmented before {before}, now {after}.",
+    "done": "Done.",
+    "fragmented": "Fragmented",
+    "files": "Files",
+    "fragmentedFiles": "Fragmented files",
+    "fragments": "Fragments",
+    "free": "Free",
+    "skipped": "Skipped",
+    "advice": "Advice",
+    "recommend": {
+      "defrag": "Defragmenting is worth it.",
+      "optional": "Slightly fragmented. Defragmenting is optional.",
+      "fine": "All tidy, nothing to do."
+    },
+    "analyzedAt": "Analyzed {when}",
+    "mapLabel": "Block map of {v}, {pct} fragmented",
+    "legend": {
+      "free": "Free",
+      "used": "Used",
+      "fragmented": "Fragmented",
+      "system": "System (MFT)"
+    },
+    "worstTitle": "Most fragmented files",
+    "pieces": "{n} pieces",
+    "skippedHint": "{n} files were locked or unreadable and are missing from the analysis.",
+    "notAnalyzed": "Not analyzed yet. The analysis only reads and usually takes one to three minutes.",
+    "confirmBackup": "I have a recent backup of my important data.",
+    "reanalyze": "ANALYZE AGAIN",
+    "analyze": "ANALYZE",
+    "retrim": "START RETRIM",
+    "defrag": "DEFRAGMENT",
+    "consolidate": "Consolidate free space",
+    "busy": {
+      "otherVolume": "Something is already running on {v}. Only one partition at a time.",
+      "benchmark": "A read test is running. Wait until it is done.",
+      "self_test": "A self-test is running on this drive. Optimizing has to wait until it is done.",
+      "volume": "A partition is being analyzed or optimized right now.",
+      "on_battery": "The PC is on battery. Plug in the charger, then start again."
+    },
+    "why": {
+      "fileSystem": "Windows can't optimize this file system. Only NTFS and ReFS work.",
+      "badHealth": "This drive's health is BAD. Defragmenting would put heavy load on it. Back up your data first.",
+      "unknownMedia": "DirtyDisk can't tell whether this is a hard drive or an SSD, so it only offers the analysis here.",
+      "multiDisk": "This partition spans several drives. DirtyDisk leaves that to Windows.",
+      "cautionHealth": "This drive is at CAUTION. Defragmenting puts load on it, so make a backup first."
+    },
+    "ssdHint": "SSDs are not defragmented. Instead, Windows tells the SSD which areas are free (ReTrim) so it stays fast.",
+    "cancelled": "Cancelled. Whatever was already moved stays where it is, which is fine.",
+    "failed": "That didn't work: {detail}",
+    "today": "today",
+    "daysAgo": "{n} days ago",
+    "notForSsd": "SSD",
+    "never": "never",
+    "kind": {
+      "analyze": "Analysis",
+      "defrag": "Defrag",
+      "defragConsolidate": "Defrag + space",
+      "retrim": "ReTrim"
+    },
+    "phase": {
+      "analyze": "Windows is analyzing",
+      "defrag": "Defragmenting",
+      "consolidate": "Consolidating free space",
+      "retrim": "ReTrim",
+      "other": "Working"
+    }
   }
 }
