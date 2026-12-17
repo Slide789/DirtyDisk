@@ -159,6 +159,40 @@ export interface AppInfo {
   backend: string;
 }
 
+/** When one kind of self-test runs (src-tauri/src/schedule.rs). */
+export interface TestPlan {
+  every: 'off' | 'daily' | 'weekly' | 'monthly';
+  /** For weekly: 0 = Monday to 6 = Sunday. */
+  weekday: number;
+  /** For monthly: 1 to 28. */
+  day: number;
+  /** Local hour, 0 to 23. */
+  hour: number;
+}
+
+/** Same defaults as src-tauri/src/settings.rs: planned self-tests off. */
+export function defaultSettings(): Settings {
+  const off = (): TestPlan => ({ every: 'off', weekday: 6, day: 1, hour: 12 });
+  return {
+    language: 'auto',
+    temperatureUnit: 'c',
+    refreshSeconds: 60,
+    usbNvmeBridges: false,
+    closeToTray: true,
+    monitorMinutes: 10,
+    notifications: true,
+    shortTest: off(),
+    extendedTest: off(),
+    selfTestSkip: [],
+  };
+}
+
+/** Sent when DirtyDisk started planned self-tests on its own. */
+export interface ScheduledSelfTest {
+  kind: 'short' | 'extended';
+  drives: { diskNumber: number; identity: string }[];
+}
+
 export interface Settings {
   language: 'auto' | 'de' | 'en';
   temperatureUnit: 'c' | 'f';
@@ -167,6 +201,10 @@ export interface Settings {
   closeToTray: boolean;
   monitorMinutes: number;
   notifications: boolean;
+  shortTest: TestPlan;
+  extendedTest: TestPlan;
+  /** Drive identities the planned self-tests leave out. */
+  selfTestSkip: string[];
 }
 
 export interface CmdError {

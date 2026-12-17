@@ -19,7 +19,7 @@ DirtyDisk zeigt den Zustand der Festplatten und SSDs in einem Windows-PC. Es lie
 - Hinweise, wenn sich seit gestern etwas verändert hat, etwa neue schwebende Sektoren.
 - Ein Symbol im Infobereich in der Farbe des schlechtesten Laufwerks, Prüfung im Hintergrund alle 10 Minuten (einstellbar) und Benachrichtigungen, wenn sich ein Zustand verschlechtert, neue defekte Sektoren auftauchen oder eine Platte zu heiß wird.
 - Auf Wunsch Start mit Windows, direkt in den Infobereich.
-- Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks.
+- Kurzer und erweiterter Selbsttest mit Fortschritt, Abbruch und dem Testprotokoll des Laufwerks, per Klick oder nach einem Plan, den du selbst festlegst (ab Werk aus).
 - Ein Lesetest (etwa 15 Sekunden, nur lesend): Geschwindigkeit am Stück an fünf Stellen vom Anfang bis zum Ende der Platte und Zugriffszeit bei zufälligen 4K-Lesezugriffen. Die Ergebnisse bleiben gespeichert, so siehst du, ob ein Laufwerk mit der Zeit langsamer wird.
 - Eine Lebensdauer-Prognose für SSDs aus dem Verlauf: wann die Abnutzung 100 % erreicht und, wenn du die TBW-Angabe einträgst, wann diese erreicht ist.
 - Berichte als eigenständige HTML-Seite (druckbar), als JSON oder als Text für Foren, mit maskierten Seriennummern.
@@ -85,7 +85,7 @@ Den Prozentwert gibt es nur bei SSDs: 100 minus die Abnutzung, die das Laufwerk 
 
 ### Schreibt DirtyDisk etwas auf meine Laufwerke?
 
-Nein. Es schickt nur lesende Befehle. Einzige Ausnahme ist der Selbsttest, und auch der nur, wenn du ihn anklickst. Ein Selbsttest verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
+Nein. Es schickt nur lesende Befehle. Einzige Ausnahme ist der Selbsttest, und auch der nur, wenn du ihn anklickst oder in den Einstellungen einplanst. Ein Selbsttest verändert keine Daten: Das Laufwerk liest seine eigene Oberfläche und trägt das Ergebnis in sein Protokoll ein.
 
 Auch der Lesetest liest nur. Er öffnet das Laufwerk ausschließlich mit Lesezugriff, Windows selbst würde also jeden Schreibversuch darüber ablehnen.
 
