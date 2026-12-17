@@ -2,6 +2,7 @@
 
 mod autostart;
 mod monitor;
+mod schedule;
 mod settings;
 mod strings;
 mod tray;
@@ -47,6 +48,8 @@ pub(crate) struct AppState {
     bench_running: AtomicBool,
     /// Set to stop the running read test.
     bench_cancel: Arc<AtomicBool>,
+    /// When the planned self-tests last ran.
+    schedule_runs: Mutex<schedule::Runs>,
 }
 
 impl AppState {
@@ -152,7 +155,8 @@ fn test_kind(kind: &str) -> Result<SelfTestKind, CmdError> {
 }
 
 /// Starts a self-test. The only command that asks a drive to do something
-/// other than report data, and only ever after the user clicked for it.
+/// other than report data, and only ever after the user clicked for it
+/// (or set a plan for it in the settings, see `schedule`).
 #[tauri::command]
 async fn self_test_start(
     app: tauri::AppHandle,
@@ -360,6 +364,20 @@ fn set_settings(state: State<'_, AppState>, settings: Settings) -> Result<Settin
         }
     }
     settings::save(&s).map_err(|e| CmdError::new("io", e))?;
+    if let Ok(mut runs) = state.schedule_runs.lock() {
+        let before = runs.clone();
+        schedule::rearm(
+            &old.short_test,
+            &old.extended_test,
+            &s.short_test,
+            &s.extended_test,
+            &mut runs,
+            dirtydisk_win::local_time(),
+        );
+        if *runs != before {
+            schedule::save_runs(state.demo, &runs);
+        }
+    }
     if let Ok(mut cur) = state.settings.lock() {
         *cur = s.clone();
     }
@@ -441,6 +459,7 @@ pub fn run() {
         pending_update: Mutex::new(None),
         bench_running: AtomicBool::new(false),
         bench_cancel: Arc::new(AtomicBool::new(false)),
+        schedule_runs: Mutex::new(schedule::load_runs(demo)),
     };
     tauri::Builder::default()
         // A second start (autostart plus a click on the shortcut) only

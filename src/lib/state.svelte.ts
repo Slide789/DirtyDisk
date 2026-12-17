@@ -2,7 +2,8 @@
 
 import { api } from './api';
 import { resolveLang, setLang, t } from './i18n/index.svelte';
-import type { AppInfo, CmdError, DriveReport, ScanReport, Settings, UpdateInfo } from './types';
+import { noteStarted } from './selftestMemory';
+import { defaultSettings, type AppInfo, type CmdError, type DriveReport, type ScanReport, type Settings, type UpdateInfo } from './types';
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -10,16 +11,7 @@ export const app = $state({
   phase: 'loading' as Phase,
   scanning: false,
   info: null as AppInfo | null,
-  settings: {
-    language: 'auto',
-    temperatureUnit: 'c',
-    refreshSeconds: 60,
-    usbNvmeBridges: false,
-    closeToTray: true,
-    monitorMinutes: 10,
-    notifications: true,
-    updateCheck: true,
-  } as Settings,
+  settings: defaultSettings(),
   report: null as ScanReport | null,
   selectedId: null as string | null,
   error: null as CmdError | null,
@@ -96,6 +88,8 @@ const NATIVE_KEYS = [
   'notify.mediaErrors.title', 'notify.mediaErrors.body',
   'notify.temperature.title', 'notify.temperature.body',
   'notify.update.title', 'notify.update.body',
+  'notify.scheduled.short.title', 'notify.scheduled.short.body',
+  'notify.scheduled.extended.title', 'notify.scheduled.extended.body',
 ];
 
 /** Sends the texts the tray and the notifications need in the current language. */
@@ -153,6 +147,15 @@ export async function init() {
   await sendNativeStrings().catch(() => {});
   await a.onReport((r) => apply(r)).catch(() => {});
   await a.onUpdate((u) => (app.update = u)).catch(() => {});
+  // Planned self-tests: follow their progress like the ones started here.
+  await a
+    .onScheduledSelfTest((e) => {
+      for (const d of e.drives) {
+        noteStarted(d.identity, e.kind);
+        selfTestWatch[d.diskNumber] = { kind: e.kind, progress: 0, silentSince: null };
+      }
+    })
+    .catch(() => {});
   document.addEventListener('visibilitychange', () => {
     // Coming back after a long time: refresh right away.
     const secs = app.settings.refreshSeconds;

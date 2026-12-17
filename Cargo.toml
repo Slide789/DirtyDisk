@@ -4,7 +4,7 @@ members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "crates/dirtydisk-cl
 default-members = ["crates/dirtydisk-core", "crates/dirtydisk-win", "crates/dirtydisk-cli", "src-tauri"]
 
 [workspace.package]
-version = "0.5.1"
+version = "0.5.2"
 edition = "2021"
 license = "MIT"
 authors = ["DirtyDisk contributors"]

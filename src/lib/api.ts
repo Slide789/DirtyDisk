@@ -7,6 +7,7 @@ import type {
   BenchResult,
   DriveReport,
   ScanReport,
+  ScheduledSelfTest,
   Settings,
   Snapshot,
   UpdateInfo,
@@ -41,6 +42,8 @@ export interface Api {
   /** Found by the daily check in the background. */
   onUpdate(cb: (u: UpdateInfo) => void): Promise<void>;
   onUpdateProgress(cb: (p: UpdateProgress) => void): Promise<void>;
+  /** Self-tests DirtyDisk started on its own, from the plans in the settings. */
+  onScheduledSelfTest(cb: (e: ScheduledSelfTest) => void): Promise<void>;
   /** Runs the read test (reads only) and stores the result. */
   benchmarkRun(diskNumber: number, identity: string, model: string): Promise<BenchResult>;
   benchmarkCancel(): Promise<void>;
@@ -120,6 +123,10 @@ class TauriApi implements Api {
   async onUpdateProgress(cb: (p: UpdateProgress) => void) {
     const { listen } = await import('@tauri-apps/api/event');
     await listen<UpdateProgress>('update-progress', (e) => cb(e.payload));
+  }
+  async onScheduledSelfTest(cb: (e: ScheduledSelfTest) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<ScheduledSelfTest>('scheduled-selftest', (e) => cb(e.payload));
   }
   benchmarkRun(diskNumber: number, identity: string, model: string) {
     return this.call<BenchResult>('benchmark_run', { diskNumber, identity, model });
