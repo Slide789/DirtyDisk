@@ -36,6 +36,19 @@
     commit({ selfTestSkip: skip });
   }
 
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const hhmm = (p: TestPlan) => `${pad(p.hour)}:${pad(p.minute ?? 0)}`;
+
+  /** "15:15" or "9:5" to hour and minute; null when it is not a time. */
+  function parseTime(v: string): { hour: number; minute: number } | null {
+    const m = /^(\d{1,2}):(\d{1,2})/.exec(v.trim());
+    if (!m) return null;
+    const hour = Number(m[1]);
+    const minute = Number(m[2]);
+    if (hour > 23 || minute > 59) return null;
+    return { hour, minute };
+  }
+
   function when(d: Date): string {
     return d.toLocaleString(locale, {
       weekday: 'short',
@@ -84,15 +97,16 @@
         </select>
       {/if}
       {#if plan.every !== 'off'}
-        <select
-          aria-label={t(k.label)}
-          value={String(plan.hour)}
-          onchange={(e) => set(k.key, { hour: Number(e.currentTarget.value) })}
-        >
-          {#each Array.from({ length: 24 }, (_, i) => i) as h (h)}
-            <option value={String(h)}>{t('settings.atHour', { h: String(h).padStart(2, '0') })}</option>
-          {/each}
-        </select>
+        <input
+          type="time"
+          step="60"
+          aria-label={t('settings.planTime', { kind: t(k.label) })}
+          value={hhmm(plan)}
+          onchange={(e) => {
+            const parsed = parseTime(e.currentTarget.value);
+            if (parsed) set(k.key, parsed);
+          }}
+        />
       {/if}
       </div>
     </div>
@@ -146,13 +160,18 @@
     gap: 6px;
     flex-wrap: wrap;
   }
-  select {
+  select,
+  input[type='time'] {
     font: inherit;
     font-size: 14px;
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--line);
     padding: 5px 6px;
+  }
+  input[type='time'] {
+    color-scheme: dark;
+    font-family: var(--mono);
   }
   .check {
     display: flex;
