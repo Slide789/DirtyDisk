@@ -19,6 +19,8 @@ export const app = $state({
   /** Bumped after each scan so open charts reload. */
   scanCount: 0,
   dialog: null as null | 'settings' | 'about' | 'report',
+  /** Which tab of the header is open. */
+  view: 'health' as 'health' | 'optimize',
 });
 
 export function selected(): DriveReport | null {
@@ -87,6 +89,8 @@ const NATIVE_KEYS = [
   'notify.temperature.title', 'notify.temperature.body',
   'notify.scheduled.short.title', 'notify.scheduled.short.body',
   'notify.scheduled.extended.title', 'notify.scheduled.extended.body',
+  'notify.optimize.done.title', 'notify.optimize.done.body',
+  'notify.optimize.failed.title', 'notify.optimize.failed.body',
 ];
 
 /** Sends the texts the tray and the notifications need in the current language. */

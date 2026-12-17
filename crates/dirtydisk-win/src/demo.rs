@@ -2,16 +2,18 @@
 //! buffers. Model names are made up on purpose.
 //!
 //! * C: NVMe SSD, good
-//! * D: SATA HDD, caution (pending sectors)
+//! * D: and H: SATA HDD, caution (pending sectors)
 //! * E: SATA SSD, bad (attribute below threshold)
 //! * F: USB SSD via SAT, good
 //! * G: USB flash drive without SMART
 
-use crate::{bench_error, now_unix, BackendError, DiskBackend, SelfTestKind};
+use crate::{bench_error, demo_volumes, now_unix, BackendError, DiskBackend, SelfTestKind};
 use dirtydisk_core::ata::smart::SmartStatus;
 use dirtydisk_core::benchmark::{self, BenchResult, Plan, Progress, SimulatedReader};
 use dirtydisk_core::model::{AtaRaw, NvmeRaw, PcieLink, RawDrive, RawScan, UsbIds, RAW_FORMAT};
+use dirtydisk_core::optimize::{self, Action, Analysis, VolumeInfo};
 use dirtydisk_core::synth::*;
+use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -30,6 +32,8 @@ pub struct DemoBackend {
     running: Mutex<Option<RunningTest>>,
     /// Completed tests: (disk, kind, ok).
     finished: Mutex<Vec<(u32, SelfTestKind, bool)>>,
+    /// Volumes defragmented in this session.
+    tidy: Mutex<HashSet<String>>,
 }
 
 impl Default for DemoBackend {
@@ -47,6 +51,7 @@ impl DemoBackend {
         DemoBackend {
             running: Mutex::new(None),
             finished: Mutex::new(Vec::new()),
+            tidy: Mutex::new(HashSet::new()),
         }
     }
 
@@ -193,6 +198,50 @@ impl DiskBackend for DemoBackend {
             progress,
         )
         .map_err(bench_error)
+    }
+
+    fn volumes(&self) -> Result<Vec<VolumeInfo>, BackendError> {
+        Ok(demo_volumes::volumes())
+    }
+
+    fn analyze_volume(
+        &self,
+        letter: &str,
+        cells: usize,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(u8),
+    ) -> Result<Analysis, BackendError> {
+        let tidy = self.tidy.lock().is_ok_and(|t| t.contains(letter));
+        let a = demo_volumes::analysis(letter, cells, tidy, now_unix())
+            .ok_or_else(|| BackendError::Unsupported("file_system".into()))?;
+        for p in (0..=100).step_by(5) {
+            if cancel.load(std::sync::atomic::Ordering::SeqCst) {
+                return Err(BackendError::Cancelled);
+            }
+            progress(p as u8);
+            std::thread::sleep(Duration::from_millis(60));
+        }
+        Ok(a)
+    }
+
+    fn optimize_volume(
+        &self,
+        letter: &str,
+        action: Action,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(optimize::Progress),
+    ) -> Result<(), BackendError> {
+        demo_volumes::simulate(action, true, cancel, progress)?;
+        if action != Action::Retrim {
+            if let Ok(mut t) = self.tidy.lock() {
+                t.insert(letter.to_string());
+            }
+        }
+        Ok(())
+    }
+
+    fn windows_optimize_schedule(&self) -> Option<bool> {
+        Some(true)
     }
 }
 
@@ -354,7 +403,7 @@ fn hdd_caution() -> RawDrive {
         )),
         seek_penalty: Some(true),
         size_bytes: Some(4_000_787_030_016),
-        letters: vec!["D:".into()],
+        letters: vec!["D:".into(), "H:".into()],
         ata: Some(AtaRaw {
             transport: "ata_pass_through".into(),
             identify: Some(identify),

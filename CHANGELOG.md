@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- New tab "Optimize" next to "Health" in the header. It lists the partitions of the selected drive with file system, size, free space, fragmentation and when they were last optimized.
+- Fragmentation analysis for NTFS partitions on hard drives: DirtyDisk reads the volume bitmap (`FSCTL_GET_VOLUME_BITMAP`) and the extents of every file (`FSCTL_GET_RETRIEVAL_POINTERS`) and draws a block map of free, used, fragmented and system (MFT) areas. It shows the fragmented share, fragmented files, fragments, free space, the 15 most fragmented files and a recommendation. Read-only; can be stopped.
+- Defragmentation (optionally with free space consolidation) for hard drives and ReTrim for SSDs. The data is moved by Windows' own optimizer (`defrag.exe /U /V`), which DirtyDisk starts, follows and can cancel. After a defrag it analyses again and shows before and after. SSDs are never defragmented.
+- Safety rules: drives at BAD are not optimized, drives at CAUTION only after you confirm a backup. FAT32, exFAT and partitions spanning several disks are left out; for an unknown drive type only the analysis is offered. Only one partition runs at a time, never during a self-test or read test, and not on battery. The PC stays awake while it runs.
+- Shows whether Windows' weekly optimization is switched on. DirtyDisk has no schedule of its own for this.
+- Analyses and optimizations are stored in the history (new `volume_runs` table) and a notification tells you when an optimization has finished or failed.
+- `dirtydisk-cli optimize`: list partitions, `--analyze`, `--defrag`, `--consolidate`, `--retrim`, `--yes` for drives at CAUTION, `--json`. Ctrl+C cancels. New exit codes 4 (refused) and 5 (cancelled).
+
+### Changed
+
+- Planned self-tests can start at any time of day (for example 15:15), not only on the full hour.
+- README rewritten for the two tabs. DirtyDisk still sends only reading commands to the drives; defragmenting and ReTrim are done by Windows and only when you start them.
+
 ## [0.5.1] - 2026-12-17
 
 ### Added

@@ -101,32 +101,47 @@ pub fn disk_interfaces() -> Vec<DiskInterface> {
     out
 }
 
+/// Disk numbers a volume (`D`) lives on; empty when it cannot be opened.
+pub fn disks_of_volume(letter: char) -> Vec<u32> {
+    let Ok(h) = Handle::open_query(&format!(r"\\.\{letter}:")) else {
+        return Vec::new();
+    };
+    // VOLUME_DISK_EXTENTS: NumberOfDiskExtents, then DISK_EXTENT[] at
+    // offset 8, each { DiskNumber u32, pad, StartingOffset, ExtentLength }.
+    let mut out = vec![0u8; 8 + 24 * 32];
+    let Ok(n) = h.ioctl(IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, &[], &mut out) else {
+        return Vec::new();
+    };
+    let count = le_u32(&out, 0) as usize;
+    let mut disks = Vec::new();
+    for e in 0..count.min(32) {
+        let off = 8 + e * 24;
+        if off + 4 > n {
+            break;
+        }
+        let disk = le_u32(&out, off);
+        if !disks.contains(&disk) {
+            disks.push(disk);
+        }
+    }
+    disks
+}
+
+/// Drive letters in use, `A` to `Z`.
+pub fn logical_letters() -> Vec<char> {
+    // SAFETY: no arguments.
+    let mask = unsafe { GetLogicalDrives() };
+    (0..26u32)
+        .filter(|i| mask & (1 << i) != 0)
+        .map(|i| char::from(b'A' + i as u8))
+        .collect()
+}
+
 /// Maps disk numbers to the drive letters of volumes that live on them.
 pub fn letters_by_disk() -> BTreeMap<u32, Vec<String>> {
     let mut map: BTreeMap<u32, Vec<String>> = BTreeMap::new();
-    // SAFETY: no arguments.
-    let mask = unsafe { GetLogicalDrives() };
-    for i in 0..26u32 {
-        if mask & (1 << i) == 0 {
-            continue;
-        }
-        let letter = char::from(b'A' + i as u8);
-        let Ok(h) = Handle::open_query(&format!(r"\\.\{letter}:")) else {
-            continue;
-        };
-        // VOLUME_DISK_EXTENTS: NumberOfDiskExtents, then DISK_EXTENT[] at
-        // offset 8, each { DiskNumber u32, pad, StartingOffset, ExtentLength }.
-        let mut out = vec![0u8; 8 + 24 * 32];
-        let Ok(n) = h.ioctl(IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, &[], &mut out) else {
-            continue;
-        };
-        let count = le_u32(&out, 0) as usize;
-        for e in 0..count.min(32) {
-            let off = 8 + e * 24;
-            if off + 4 > n {
-                break;
-            }
-            let disk = le_u32(&out, off);
+    for letter in logical_letters() {
+        for disk in disks_of_volume(letter) {
             let entry = map.entry(disk).or_default();
             let l = format!("{letter}:");
             if !entry.contains(&l) {

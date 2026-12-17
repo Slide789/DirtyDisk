@@ -29,6 +29,8 @@ pub struct TestPlan {
     pub day: u32,
     /// Hour of the day, local time.
     pub hour: u32,
+    /// Minute of the hour, local time.
+    pub minute: u32,
 }
 
 impl Default for TestPlan {
@@ -38,6 +40,7 @@ impl Default for TestPlan {
             weekday: 6,
             day: 1,
             hour: 12,
+            minute: 0,
         }
     }
 }
@@ -50,6 +53,7 @@ impl TestPlan {
         self.weekday = self.weekday.min(6);
         self.day = self.day.clamp(1, 28);
         self.hour = self.hour.min(23);
+        self.minute = self.minute.min(59);
         self
     }
 
@@ -61,7 +65,7 @@ impl TestPlan {
     pub fn last_occurrence(&self, now: LocalTime) -> Option<i64> {
         let today = days_from_civil(i64::from(now.year), now.month, now.day);
         let now_min = stamp(now);
-        let at = |days: i64| days * 1440 + i64::from(self.hour) * 60;
+        let at = |days: i64| days * 1440 + i64::from(self.hour) * 60 + i64::from(self.minute);
         let occ = match self.every.as_str() {
             "daily" => {
                 let t = at(today);
@@ -330,6 +334,7 @@ mod tests {
             weekday,
             day,
             hour,
+            minute: 0,
         }
     }
 
@@ -450,5 +455,24 @@ mod tests {
     fn sanitizes() {
         let p = plan("hourly", 9, 31, 25).sanitized();
         assert_eq!(p, plan("off", 6, 28, 23));
+        let p = TestPlan {
+            minute: 75,
+            ..plan("daily", 0, 1, 9)
+        }
+        .sanitized();
+        assert_eq!(p.minute, 59);
+    }
+
+    #[test]
+    fn minutes_count() {
+        // Daily at 15:15: at 15:10 the last run was yesterday, at 15:20 today.
+        let p = TestPlan {
+            minute: 15,
+            ..plan("daily", 0, 1, 15)
+        };
+        let today = p.last_occurrence(at(2026, 12, 17, 15, 20)).unwrap();
+        assert_eq!(today, stamp(at(2026, 12, 17, 15, 15)));
+        let yesterday = p.last_occurrence(at(2026, 12, 17, 15, 10)).unwrap();
+        assert_eq!(yesterday, stamp(at(2026, 12, 16, 15, 15)));
     }
 }

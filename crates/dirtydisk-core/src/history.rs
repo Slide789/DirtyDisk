@@ -2,6 +2,7 @@
 
 use crate::benchmark::{BenchResult, ZoneSpeed};
 use crate::model::{Health, ScanReport};
+use crate::optimize::VolumeRun;
 use crate::trend::{should_record, Snapshot};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
@@ -51,7 +52,17 @@ CREATE TABLE IF NOT EXISTS benchmarks (
     random_max_ms      REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS benchmarks_identity_ts ON benchmarks(identity, ts);
-PRAGMA user_version = 2;
+CREATE TABLE IF NOT EXISTS volume_runs (
+    serial             TEXT NOT NULL,
+    letter             TEXT NOT NULL,
+    ts                 INTEGER NOT NULL,
+    kind               TEXT NOT NULL,
+    fragmented_percent REAL,
+    seconds            REAL NOT NULL,
+    outcome            TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS volume_runs_serial_ts ON volume_runs(serial, ts);
+PRAGMA user_version = 3;
 ";
 
 /// Temperature samples are kept this long (for "max today").
@@ -259,6 +270,49 @@ impl HistoryStore {
     }
 }
 
+impl HistoryStore {
+    /// Stores an analysis or optimization of a volume.
+    pub fn add_volume_run(
+        &self,
+        serial: &str,
+        letter: &str,
+        r: &VolumeRun,
+    ) -> rusqlite::Result<()> {
+        self.conn.execute(
+            "INSERT INTO volume_runs(serial, letter, ts, kind, fragmented_percent, seconds, outcome)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                serial,
+                letter,
+                r.ts,
+                r.kind,
+                r.fragmented_percent,
+                r.seconds,
+                r.outcome
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// The last runs on a volume, newest first.
+    pub fn volume_runs(&self, serial: &str, limit: u32) -> rusqlite::Result<Vec<VolumeRun>> {
+        let mut st = self.conn.prepare(
+            "SELECT ts, kind, fragmented_percent, seconds, outcome
+             FROM volume_runs WHERE serial = ?1 ORDER BY ts DESC LIMIT ?2",
+        )?;
+        let rows = st.query_map(params![serial, limit], |r| {
+            Ok(VolumeRun {
+                ts: r.get(0)?,
+                kind: r.get(1)?,
+                fragmented_percent: r.get(2)?,
+                seconds: r.get(3)?,
+                outcome: r.get(4)?,
+            })
+        })?;
+        rows.collect()
+    }
+}
+
 fn insert_snapshot(conn: &Connection, identity: &str, s: &Snapshot) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT INTO snapshots(identity, ts, health, percent, temperature, wear, reallocated, pending,
@@ -387,5 +441,28 @@ mod tests {
         assert_eq!(got[0].ts, 400);
         assert_eq!(got[1], r);
         assert!(h.benchmarks("none").unwrap().is_empty());
+    }
+
+    #[test]
+    fn stores_volume_runs() {
+        let h = HistoryStore::in_memory().unwrap();
+        let run = |ts, kind: &str, pct| VolumeRun {
+            ts,
+            kind: kind.into(),
+            fragmented_percent: pct,
+            seconds: 12.5,
+            outcome: "ok".into(),
+        };
+        h.add_volume_run("ABCD", "D:", &run(100, "analyze", Some(14.2)))
+            .unwrap();
+        h.add_volume_run("ABCD", "D:", &run(200, "defrag", Some(1.0)))
+            .unwrap();
+        h.add_volume_run("EF01", "C:", &run(300, "retrim", None))
+            .unwrap();
+        let got = h.volume_runs("ABCD", 10).unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0], run(200, "defrag", Some(1.0)));
+        assert_eq!(h.volume_runs("ABCD", 1).unwrap().len(), 1);
+        assert!(h.volume_runs("none", 10).unwrap().is_empty());
     }
 }

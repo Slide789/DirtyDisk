@@ -4,6 +4,7 @@
 
 import type { Api } from '../api';
 import type {
+  Analysis,
   AppInfo,
   BenchProgress,
   BenchResult,
@@ -12,6 +13,10 @@ import type {
   ScanReport,
   Settings,
   Snapshot,
+  Volume,
+  VolumeJob,
+  OptimizeAction,
+  OptimizePhase,
 } from '../types';
 import { defaultSettings } from '../types';
 import demo from './demo.json';
@@ -133,6 +138,37 @@ function driveByIdentity(identity: string): DriveReport | undefined {
   return (demo.scan as unknown as ScanReport).drives.find((d) => d.identity === identity);
 }
 
+// Optimizing, simulated like the Rust DemoBackend.
+const tidy = new Set<string>();
+const analyses = new Map<string, Analysis>();
+const volumeListeners = new Set<(j: VolumeJob) => void>();
+let volumeJob: VolumeJob | null = null;
+let volumeCancel = false;
+const optimized = new Map<string, number>();
+
+function demoAnalysis(letter: string): Analysis | null {
+  const a = (demo as unknown as { analyses: Record<string, { before: Analysis; after: Analysis }> }).analyses[letter];
+  if (!a) return null;
+  const r = structuredClone(tidy.has(letter) ? a.after : a.before);
+  r.ts = Math.floor(Date.now() / 1000);
+  return r;
+}
+
+function setJob(j: VolumeJob | null) {
+  volumeJob = j;
+  if (j) for (const cb of volumeListeners) cb({ ...j });
+}
+
+async function steps(letter: string, kind: string, phases: [OptimizePhase, number][], ms: number) {
+  for (const [phase, n] of phases) {
+    for (let i = 0; i <= n; i++) {
+      if (volumeCancel) throw { code: 'cancelled', detail: '' };
+      setJob({ letter, kind, phase, percent: Math.round((i / n) * 100) });
+      await new Promise((r) => setTimeout(r, ms));
+    }
+  }
+}
+
 function params(): URLSearchParams {
   return new URLSearchParams(window.location.search);
 }
@@ -243,6 +279,78 @@ export class MockApi implements Api {
   async onBenchmarkProgress(cb: (p: BenchProgress) => void): Promise<() => void> {
     benchListeners.add(cb);
     return () => benchListeners.delete(cb);
+  }
+
+  async volumes(): Promise<Volume[]> {
+    const vols = structuredClone((demo as unknown as { volumes: Volume[] }).volumes);
+    const now = Math.floor(Date.now() / 1000);
+    for (const v of vols) {
+      const a = analyses.get(v.letter);
+      if (a) v.lastAnalysis = { ts: a.ts, kind: 'analyze', fragmentedPercent: a.fragmentedPercent, seconds: a.seconds, outcome: 'ok' };
+      const o = optimized.get(v.letter);
+      if (o) v.lastOptimized = { ts: o, kind: v.media === 'ssd' ? 'retrim' : 'defrag', fragmentedPercent: null, seconds: 60, outcome: 'ok' };
+      else if (v.letter === 'C:') v.lastOptimized = { ts: now - 3 * 86_400, kind: 'retrim', fragmentedPercent: null, seconds: 38, outcome: 'ok' };
+      else if (v.letter === 'H:') v.lastOptimized = { ts: now - 41 * 86_400, kind: 'defrag', fragmentedPercent: null, seconds: 3000, outcome: 'ok' };
+    }
+    return vols;
+  }
+
+  async optimizeSchedule(): Promise<boolean | null> {
+    return params().get('schedule') === 'off' ? false : true;
+  }
+
+  async volumeJob(): Promise<VolumeJob | null> {
+    return volumeJob ? { ...volumeJob } : null;
+  }
+
+  async volumeAnalysis(letter: string): Promise<Analysis | null> {
+    return structuredClone(analyses.get(letter) ?? null);
+  }
+
+  async volumeAnalyze(letter: string): Promise<Analysis> {
+    if (volumeJob) throw { code: 'busy', detail: 'volume' };
+    const a = demoAnalysis(letter);
+    if (!a) throw { code: 'blocked', detail: 'fileSystem' };
+    volumeCancel = false;
+    try {
+      await steps(letter, 'analyze', [['analyze', 20]], 60);
+    } finally {
+      volumeJob = null;
+    }
+    analyses.set(letter, a);
+    return structuredClone(a);
+  }
+
+  async volumeOptimize(letter: string, action: OptimizeAction, confirmed: boolean): Promise<void> {
+    if (volumeJob) throw { code: 'busy', detail: 'volume' };
+    const v = (await this.volumes()).find((x) => x.letter === letter);
+    if (!v) throw { code: 'notFound', detail: letter };
+    const allowed = action === 'retrim' ? v.policy.retrim : v.policy.defrag;
+    if (!allowed) throw { code: 'blocked', detail: v.policy.blocked ?? action };
+    if (v.policy.needsConfirm && !confirmed) throw { code: 'needsConfirm', detail: 'backup' };
+    volumeCancel = false;
+    const phases: [OptimizePhase, number][] =
+      action === 'retrim'
+        ? [['retrim', 25]]
+        : action === 'defrag'
+          ? [['analyze', 10], ['defrag', 60]]
+          : [['analyze', 10], ['defrag', 60], ['consolidate', 30]];
+    try {
+      await steps(letter, action, phases, params().get('fast') ? 20 : 150);
+    } finally {
+      volumeJob = null;
+    }
+    if (action !== 'retrim') tidy.add(letter);
+    optimized.set(letter, Math.floor(Date.now() / 1000));
+  }
+
+  async volumeCancel(): Promise<void> {
+    volumeCancel = true;
+  }
+
+  async onVolumeProgress(cb: (j: VolumeJob) => void): Promise<() => void> {
+    volumeListeners.add(cb);
+    return () => volumeListeners.delete(cb);
   }
 
   async getSettings(): Promise<Settings> {
