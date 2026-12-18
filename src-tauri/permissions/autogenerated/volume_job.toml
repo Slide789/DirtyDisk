@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-volume-job"
+description = "Enables the volume_job command without any pre-configured scope."
+commands.allow = ["volume_job"]
+
+[[permission]]
+identifier = "deny-volume-job"
+description = "Denies the volume_job command without any pre-configured scope."
+commands.deny = ["volume_job"]

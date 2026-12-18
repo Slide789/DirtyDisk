@@ -115,6 +115,8 @@
 
   {#if !opt.loaded}
     <p class="muted">{t('optimize.loading')}</p>
+  {:else if vols.length === 0 && opt.errors['*']}
+    <p class="note bad">{errText(opt.errors['*'].code, opt.errors['*'].detail)}</p>
   {:else if vols.length === 0}
     <p class="muted">{t('optimize.noVolumes')}</p>
   {:else}
