@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - unreleased
+
+### Added
+
+- Auto-update. Once a day (Settings → Updates, on by default) the installed app asks GitHub for `latest.json` of the newest release. A new version shows an "Update" button in the header and a notification; installing downloads the NSIS installer, verifies its minisign signature against the public key in `tauri.conf.json` and runs it in passive mode. Settings → About has "Check for updates". The portable exe only points to the download page. See `docs/updates.md`.
+- The release workflow signs the installer with the `TAURI_SIGNING_PRIVATE_KEY` secret and attaches the `.sig` and `latest.json`. It stops if the secret or the public key is missing.
+
+### Changed
+
+- DirtyDisk is no longer fully offline: the update check is its only network request, and it can be switched off.
+
 ## [1.0.1] - 2026-12-18
 
 ### Fixed

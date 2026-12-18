@@ -7,6 +7,7 @@ mod schedule;
 mod settings;
 mod strings;
 mod tray;
+mod update;
 
 use dirtydisk_core::benchmark::BenchResult;
 use dirtydisk_core::history::HistoryStore;
@@ -42,6 +43,8 @@ pub(crate) struct AppState {
     tray_health: Mutex<Health>,
     monitor_tx: Mutex<mpsc::Sender<()>>,
     demo_autostart: AtomicBool,
+    /// The release found by the last update check, ready to install.
+    pending_update: Mutex<Option<tauri_plugin_updater::Update>>,
     /// A read test is running (only one at a time).
     bench_running: AtomicBool,
     /// Set to stop the running read test.
@@ -426,6 +429,23 @@ async fn export_raw(app: tauri::AppHandle, mask: bool) -> Result<Option<String>,
     .map_err(|e| CmdError::new("internal", e))?
 }
 
+/// Looks for a newer release. `None` means up to date.
+#[tauri::command]
+async fn check_update(app: tauri::AppHandle) -> Result<Option<update::UpdateInfo>, CmdError> {
+    update::check(&app).await
+}
+
+/// Downloads, verifies and runs the installer of the release found last.
+#[tauri::command]
+async fn install_update(app: tauri::AppHandle) -> Result<(), CmdError> {
+    update::install(&app).await
+}
+
+#[tauri::command]
+fn open_release_page() -> Result<(), CmdError> {
+    update::open_release_page()
+}
+
 pub fn run() {
     let demo = std::env::args().any(|a| a == "--demo");
     let minimized = std::env::args().any(|a| a == "--minimized");
@@ -446,6 +466,7 @@ pub fn run() {
         tray_health: Mutex::new(Health::Unknown),
         monitor_tx: Mutex::new(tx),
         demo_autostart: AtomicBool::new(false),
+        pending_update: Mutex::new(None),
         bench_running: AtomicBool::new(false),
         bench_cancel: Arc::new(AtomicBool::new(false)),
         schedule_runs: Mutex::new(schedule::load_runs(demo)),
@@ -461,10 +482,12 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(state)
         .setup(move |app| {
             tray::create(app.handle())?;
             monitor::spawn(app.handle().clone(), rx);
+            update::spawn(app.handle().clone());
             if !minimized {
                 tray::show_window(app.handle());
             }
@@ -501,6 +524,9 @@ pub fn run() {
             set_autostart,
             set_tbw,
             save_report,
+            check_update,
+            install_update,
+            open_release_page,
             benchmark_run,
             benchmark_cancel,
             benchmarks,

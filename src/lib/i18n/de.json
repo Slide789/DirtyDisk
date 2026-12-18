@@ -204,6 +204,9 @@
     "usb": "USB",
     "usbBridges": "NVMe-USB-Adapter abfragen (experimentell)",
     "usbBridgesHint": "Sendet an bekannte ASMedia- und Realtek-Chips ihren Lesebefehl für NVMe-Daten. Nur einschalten, wenn ein NVMe-Gehäuse sonst keine Werte zeigt.",
+    "updates": "Updates",
+    "updateCheck": "Einmal am Tag nach Updates suchen",
+    "updateCheckHint": "Fragt dafür bei github.com nach der neuesten Version. Laufwerksdaten werden dabei nicht gesendet. Installiert wird nur, was du bestätigst, und nur mit gültiger Signatur.",
     "diagnostics": "Diagnose",
     "export": "Rohdaten exportieren",
     "exportMask": "Seriennummern maskieren",
@@ -239,13 +242,33 @@
   "about": {
     "title": "ÜBER DIRTYDISK",
     "version": "Version {v}",
-    "text": "DirtyDisk liest den Zustand von Festplatten und SSDs aus. Es arbeitet komplett offline, sendet keine Daten und prüft nicht auf Updates.",
+    "text": "DirtyDisk liest den Zustand von Festplatten und SSDs aus. Es sendet keine Daten. Nur die Suche nach Updates fragt einmal am Tag bei GitHub nach, und die lässt sich in den Einstellungen abschalten.",
     "license": "Lizenz",
     "fonts": "Schriften",
     "icons": "Icons",
     "fontLicense": "Chakra Petch und JetBrains Mono, SIL Open Font License 1.1",
     "iconLicense": "Lucide, ISC-Lizenz",
-    "showLicense": "Lizenztext anzeigen"
+    "showLicense": "Lizenztext anzeigen",
+    "check": "Nach Updates suchen",
+    "checking": "Suche …",
+    "upToDate": "DirtyDisk ist aktuell.",
+    "checkFailed": "Die Suche nach Updates ist fehlgeschlagen: {detail}",
+    "notConfigured": "Diese Version wurde ohne Update-Schlüssel gebaut und kann sich nicht selbst aktualisieren."
+  },
+  "update": {
+    "title": "UPDATE VERFÜGBAR",
+    "badge": "Update {version}",
+    "available": "Version {version} ist da. Installiert ist {current}.",
+    "notes": "Was ist neu",
+    "install": "Jetzt installieren",
+    "installHint": "DirtyDisk lädt den Installer, prüft seine Signatur und startet ihn. Das Programm schließt sich dabei und startet danach in der neuen Version. Deine Einstellungen und der Verlauf bleiben erhalten.",
+    "downloading": "Wird geladen …",
+    "downloadingPct": "Wird geladen … {pct} %",
+    "portable": "Du nutzt die portable Version. Sie aktualisiert sich nicht selbst: Lade die neue Datei von der Download-Seite.",
+    "openPage": "Download-Seite öffnen",
+    "later": "Später",
+    "failed": "Das Update ist fehlgeschlagen: {detail}",
+    "progress": "Fortschritt des Downloads"
   },
   "smart": {
     "ata.1": {
@@ -792,6 +815,10 @@
     "temperature": {
       "title": "{drive} {model}: zu warm",
       "body": "Das Laufwerk hat {celsius} °C erreicht, die Grenze liegt bei {limit} °C. Für mehr Luft sorgen."
+    },
+    "update": {
+      "title": "DirtyDisk {version} ist da",
+      "body": "Öffne DirtyDisk, um das Update zu installieren."
     },
     "scheduled": {
       "short": {

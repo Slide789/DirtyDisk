@@ -3,7 +3,7 @@
 import { api } from './api';
 import { resolveLang, setLang, t } from './i18n/index.svelte';
 import { noteStarted } from './selftestMemory';
-import { defaultSettings, type AppInfo, type CmdError, type DriveReport, type ScanReport, type Settings } from './types';
+import { defaultSettings, type AppInfo, type CmdError, type DriveReport, type ScanReport, type Settings, type UpdateInfo } from './types';
 
 type Phase = 'loading' | 'ready' | 'error';
 
@@ -18,7 +18,9 @@ export const app = $state({
   lastScanAt: 0,
   /** Bumped after each scan so open charts reload. */
   scanCount: 0,
-  dialog: null as null | 'settings' | 'about' | 'report',
+  dialog: null as null | 'settings' | 'about' | 'report' | 'update',
+  /** A newer release, once the update check found one. */
+  update: null as UpdateInfo | null,
   /** Which tab of the header is open. */
   view: 'health' as 'health' | 'optimize',
 });
@@ -87,6 +89,7 @@ const NATIVE_KEYS = [
   'notify.reallocated.title', 'notify.reallocated.body',
   'notify.mediaErrors.title', 'notify.mediaErrors.body',
   'notify.temperature.title', 'notify.temperature.body',
+  'notify.update.title', 'notify.update.body',
   'notify.scheduled.short.title', 'notify.scheduled.short.body',
   'notify.scheduled.extended.title', 'notify.scheduled.extended.body',
   'notify.optimize.done.title', 'notify.optimize.done.body',
@@ -147,6 +150,7 @@ export async function init() {
   setLang(resolveLang(settings.language));
   await sendNativeStrings().catch(() => {});
   await a.onReport((r) => apply(r)).catch(() => {});
+  await a.onUpdate((u) => (app.update = u)).catch(() => {});
   // Planned self-tests: follow their progress like the ones started here.
   await a
     .onScheduledSelfTest((e) => {
