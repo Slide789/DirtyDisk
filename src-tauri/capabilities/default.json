@@ -24,6 +24,13 @@
     "allow-benchmark-run",
     "allow-benchmark-cancel",
     "allow-benchmarks",
+    "allow-volumes",
+    "allow-optimize-schedule",
+    "allow-volume-job",
+    "allow-volume-analysis",
+    "allow-volume-analyze",
+    "allow-volume-optimize",
+    "allow-volume-cancel",
     "core:event:allow-listen",
     "core:event:allow-unlisten"
   ]

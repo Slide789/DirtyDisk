@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-volume-optimize"
+description = "Enables the volume_optimize command without any pre-configured scope."
+commands.allow = ["volume_optimize"]
+
+[[permission]]
+identifier = "deny-volume-optimize"
+description = "Denies the volume_optimize command without any pre-configured scope."
+commands.deny = ["volume_optimize"]
