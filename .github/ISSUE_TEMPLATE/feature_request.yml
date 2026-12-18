@@ -1,0 +1,11 @@
+name: Idea / Idee
+description: Something DirtyDisk should do. / Etwas, das DirtyDisk können sollte.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / Was wünschst du dir?
+      description: And what would it help you with? / Und wobei würde es dir helfen?
+    validations:
+      required: true
