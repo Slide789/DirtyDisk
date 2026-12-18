@@ -45,6 +45,8 @@ jobs:
       - run: npm ci
       - name: Versions in sync
         run: node scripts/check-versions.mjs
+      - name: Commands allowed
+        run: node scripts/check-commands.mjs
       - name: cargo fmt
         run: cargo fmt --all --check
       - name: cargo clippy
