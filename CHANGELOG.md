@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-18
+
+### Fixed
+
+- The Optimize tab showed "no partition with a drive letter" for every drive. The new commands of 1.0.0 were missing from the app's list of allowed commands, so Windows' app shell refused them. They are allowed now, and if loading the partitions fails, the tab shows the error instead.
+- CI now checks that every registered command is also allowed.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added
