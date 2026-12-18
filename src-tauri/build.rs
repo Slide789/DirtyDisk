@@ -19,6 +19,13 @@ fn main() {
         "benchmark_run",
         "benchmark_cancel",
         "benchmarks",
+        "volumes",
+        "optimize_schedule",
+        "volume_job",
+        "volume_analysis",
+        "volume_analyze",
+        "volume_optimize",
+        "volume_cancel",
     ]);
     tauri_build::try_build(
         tauri_build::Attributes::new()

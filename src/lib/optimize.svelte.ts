@@ -44,6 +44,7 @@ export async function loadVolumes() {
   }
   try {
     opt.volumes = await a.volumes();
+    delete opt.errors['*'];
     for (const v of opt.volumes) {
       if (opt.analyses[v.letter]) continue;
       const known = await a.volumeAnalysis(v.letter).catch(() => null);

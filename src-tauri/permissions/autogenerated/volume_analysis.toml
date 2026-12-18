@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-volume-analysis"
+description = "Enables the volume_analysis command without any pre-configured scope."
+commands.allow = ["volume_analysis"]
+
+[[permission]]
+identifier = "deny-volume-analysis"
+description = "Denies the volume_analysis command without any pre-configured scope."
+commands.deny = ["volume_analysis"]
