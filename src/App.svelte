@@ -8,6 +8,7 @@
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import AboutDialog from './lib/components/AboutDialog.svelte';
   import ReportDialog from './lib/components/ReportDialog.svelte';
+  import UpdateDialog from './lib/components/UpdateDialog.svelte';
   import { app, init, selected } from './lib/state.svelte';
   import { t } from './lib/i18n/index.svelte';
 
@@ -53,6 +54,8 @@
   <AboutDialog />
 {:else if app.dialog === 'report'}
   <ReportDialog />
+{:else if app.dialog === 'update'}
+  <UpdateDialog />
 {/if}
 
 <style>

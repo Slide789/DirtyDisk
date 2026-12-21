@@ -107,8 +107,31 @@ jobs:
       - name: Tag matches versions
         run: node scripts/check-versions.mjs $env:TAG
 
+      # Versions with the auto-updater sign their installer. The private key
+      # lives only in the repository secrets; tauri.conf.json carries the
+      # public key the app checks the signature against.
+      - name: Updater signing key
+        id: signing
+        shell: pwsh
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          $conf = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $signed = [bool]$conf.bundle.createUpdaterArtifacts
+          "signed=$($signed.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          if (-not $signed) { "$env:TAG has no updater, nothing to sign"; exit 0 }
+          if ([string]::IsNullOrWhiteSpace($conf.plugins.updater.pubkey)) {
+            "::error::plugins.updater.pubkey in src-tauri/tauri.conf.json is empty"; exit 1
+          }
+          if ([string]::IsNullOrWhiteSpace($env:KEY)) {
+            "::error::Repository secret TAURI_SIGNING_PRIVATE_KEY is missing"; exit 1
+          }
+
       - name: Build installer and app
         uses: tauri-apps/tauri-action@v0
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           args: --bundles nsis
 
@@ -118,10 +141,34 @@ jobs:
 
       - name: Collect assets
         shell: pwsh
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           $v = $env:TAG.TrimStart('v')
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item "target/release/bundle/nsis/DirtyDisk_${v}_x64-setup.exe" "out/DirtyDisk_${v}_x64-setup.exe"
+          $setup = "DirtyDisk_${v}_x64-setup.exe"
+          Copy-Item "target/release/bundle/nsis/$setup" "out/$setup"
+          if ($env:SIGNED -eq 'true') {
+            # latest.json is what the app asks for at
+            # releases/latest/download/latest.json.
+            $sig = (Get-Content "target/release/bundle/nsis/$setup.sig" -Raw).Trim()
+            Copy-Item "target/release/bundle/nsis/$setup.sig" "out/$setup.sig"
+            $entry = [ordered]@{
+              signature = $sig
+              url = "https://github.com/$env:GH_REPO/releases/download/$env:TAG/$setup"
+            }
+            $manifest = [ordered]@{
+              version = $v
+              notes = (Get-Content "docs/release-notes/$env:TAG.md" -Raw).Trim()
+              pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = [ordered]@{
+                'windows-x86_64' = $entry
+                'windows-x86_64-nsis' = $entry
+              }
+            }
+            [IO.File]::WriteAllText("$PWD/out/latest.json", ($manifest | ConvertTo-Json -Depth 5))
+            Get-Content out/latest.json
+          }
           Copy-Item "target/release/dirtydisk.exe" "out/DirtyDisk_${v}_portable.exe"
           if (Test-Path "target/release/dirtydisk-cli.exe") {
             Copy-Item "target/release/dirtydisk-cli.exe" "out/dirtydisk-cli.exe"

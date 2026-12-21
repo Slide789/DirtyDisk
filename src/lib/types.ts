@@ -183,6 +183,7 @@ export function defaultSettings(): Settings {
     closeToTray: true,
     monitorMinutes: 10,
     notifications: true,
+    updateCheck: true,
     shortTest: off(),
     extendedTest: off(),
     selfTestSkip: [],
@@ -203,10 +204,25 @@ export interface Settings {
   closeToTray: boolean;
   monitorMinutes: number;
   notifications: boolean;
+  updateCheck: boolean;
   shortTest: TestPlan;
   extendedTest: TestPlan;
   /** Drive identities the planned self-tests leave out. */
   selfTestSkip: string[];
+}
+
+/** A newer release, found by the update check. */
+export interface UpdateInfo {
+  version: string;
+  current: string;
+  notes: string | null;
+  /** The portable exe cannot update itself; offer the download page. */
+  portable: boolean;
+}
+
+export interface UpdateProgress {
+  downloaded: number;
+  total: number | null;
 }
 
 export interface CmdError {

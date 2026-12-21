@@ -2,6 +2,7 @@
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
   import { app } from '../state.svelte';
+  import { api } from '../api';
   import { t } from '../i18n/index.svelte';
   import mit from '../../../LICENSE?raw';
   import oflChakra from '../../../licenses/OFL-ChakraPetch.txt?raw';
@@ -15,6 +16,27 @@
     { name: 'Lucide (ISC)', text: iscLucide },
   ];
   let open = $state<string | null>(null);
+  let checking = $state(false);
+  let checkMsg = $state('');
+
+  async function checkUpdate() {
+    checking = true;
+    checkMsg = '';
+    try {
+      const u = await (await api()).checkUpdate();
+      app.update = u;
+      if (u) app.dialog = 'update';
+      else checkMsg = t('about.upToDate');
+    } catch (e) {
+      const err = e as { code?: string; detail?: string };
+      checkMsg =
+        err.code === 'updateNotConfigured'
+          ? t('about.notConfigured')
+          : t('about.checkFailed', { detail: String(err.detail ?? e) });
+    } finally {
+      checking = false;
+    }
+  }
 </script>
 
 <Dialog title={t('about.title')} onclose={() => (app.dialog = null)}>
@@ -23,6 +45,12 @@
     <span class="mono ver">{t('about.version', { v: app.info?.version ?? __APP_VERSION__ })}</span>
   </div>
   <p>{t('about.text')}</p>
+  <div class="upcheck">
+    <button class="btn" onclick={checkUpdate} disabled={checking}>
+      {checking ? t('about.checking') : t('about.check')}
+    </button>
+    {#if checkMsg}<span class="hint" role="status">{checkMsg}</span>{/if}
+  </div>
   <dl>
     <dt class="label">{t('about.license')}</dt>
     <dd>MIT</dd>
@@ -57,6 +85,20 @@
   p {
     color: var(--table);
     margin: 0 0 12px;
+  }
+  .upcheck {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+  }
+  .upcheck .btn {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .hint {
+    font-size: 12.5px;
+    color: var(--muted);
   }
   dl {
     display: grid;

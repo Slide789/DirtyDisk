@@ -13,6 +13,8 @@ import type {
   ScanReport,
   Settings,
   Snapshot,
+  UpdateInfo,
+  UpdateProgress,
   Volume,
   VolumeJob,
   OptimizeAction,
@@ -245,6 +247,50 @@ export class MockApi implements Api {
   }
 
   async onReport(): Promise<void> {}
+
+  // ?update=1 announces a new version, ?update=portable the same for the
+  // portable exe, ?update=fail lets the install fail halfway.
+  private mockUpdate(): UpdateInfo | null {
+    const u = params().get('update');
+    if (!u) return null;
+    return {
+      version: '9.9.9',
+      current: __APP_VERSION__,
+      notes: '## Neu\n\n- Ein Update, das es nur in der Vorschau gibt.\n- Der Hausmeister hat einen neuen Besen.',
+      portable: u === 'portable',
+    };
+  }
+
+  private progressCb: ((p: UpdateProgress) => void) | null = null;
+
+  async checkUpdate(): Promise<UpdateInfo | null> {
+    await new Promise((r) => setTimeout(r, 600));
+    return this.mockUpdate();
+  }
+
+  async installUpdate(): Promise<void> {
+    const total = 9_400_000;
+    for (let done = 0; done <= total; done += 470_000) {
+      await new Promise((r) => setTimeout(r, 120));
+      this.progressCb?.({ downloaded: done, total });
+      if (params().get('update') === 'fail' && done > total / 2) {
+        throw { code: 'update', detail: 'signature mismatch (mock)' };
+      }
+    }
+  }
+
+  async openReleasePage(): Promise<void> {
+    window.open('https://github.com/Slide789/DirtyDisk/releases/latest', '_blank');
+  }
+
+  async onUpdate(cb: (u: UpdateInfo) => void): Promise<void> {
+    const u = this.mockUpdate();
+    if (u) setTimeout(() => cb(u), 1500);
+  }
+
+  async onUpdateProgress(cb: (p: UpdateProgress) => void): Promise<void> {
+    this.progressCb = cb;
+  }
 
   async benchmarks(identity: string): Promise<BenchResult[]> {
     if (!benchRuns.has(identity)) {

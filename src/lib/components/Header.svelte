@@ -2,6 +2,7 @@
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Settings from '@lucide/svelte/icons/settings';
   import FileText from '@lucide/svelte/icons/file-text';
+  import Download from '@lucide/svelte/icons/download';
   import HeartPulse from '@lucide/svelte/icons/heart-pulse';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import Logo from './Logo.svelte';
@@ -25,6 +26,12 @@
       <span>{t('app.tab.optimize')}</span>
     </button>
   </nav>
+  {#if app.update}
+    <button class="upd" onclick={() => (app.dialog = 'update')}>
+      <Download size={13} strokeWidth={2.25} aria-hidden="true" />
+      <span>{t('update.badge', { version: app.update.version })}</span>
+    </button>
+  {/if}
   <span class="grow"></span>
   <button class="rescan" onclick={() => scan()} disabled={app.scanning} aria-busy={app.scanning}>
     <RefreshCw size={15} strokeWidth={2.25} class={app.scanning ? 'spin' : ''} aria-hidden="true" />
@@ -65,6 +72,24 @@
     border: 1px solid var(--accent);
     color: var(--accent);
     padding: 1px 6px;
+  }
+  .upd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 9px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .upd:hover {
+    background: var(--accent);
+    color: var(--on-chip);
   }
   .grow {
     flex: 1;

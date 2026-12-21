@@ -269,7 +269,7 @@ Exit codes for `optimize`: 0 done, 3 error, 4 refused (drive health, file system
 
 ## History and privacy
 
-DirtyDisk works fully offline. It opens no network connections, has no telemetry and does not check for updates. Settings live in `%APPDATA%\DirtyDisk\settings.json`.
+DirtyDisk has no telemetry and sends no data about your drives. Its only network request is the update check: once a day it asks GitHub for `latest.json` of the newest release (switch it off under Settings → Updates). Updates are only installed after you click, and only if the installer's signature matches the key built into the app ([details](docs/updates.md)). Settings live in `%APPDATA%\DirtyDisk\settings.json`.
 
 The history is kept in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite): SMART values (whenever one changes, otherwise at most once an hour while the app runs), read tests, and the analyses and optimizations of each partition. Delete the file to start over.
 

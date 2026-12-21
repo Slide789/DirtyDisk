@@ -21,6 +21,8 @@ pub struct Settings {
     pub monitor_minutes: u32,
     /// Desktop notifications for new problems.
     pub notifications: bool,
+    /// Looks for a new release on GitHub once a day.
+    pub update_check: bool,
     /// Planned short self-test (off by default).
     pub short_test: TestPlan,
     /// Planned extended self-test (off by default).
@@ -39,6 +41,7 @@ impl Default for Settings {
             close_to_tray: true,
             monitor_minutes: 10,
             notifications: true,
+            update_check: true,
             short_test: TestPlan::default(),
             extended_test: TestPlan::default(),
             self_test_skip: Vec::new(),
@@ -133,6 +136,7 @@ mod tests {
                 every: "yearly".into(),
                 ..TestPlan::default()
             },
+            update_check: false,
             ..Settings::default()
         }
         .sanitized();
@@ -145,6 +149,7 @@ mod tests {
         assert_eq!(s.refresh_seconds, 60);
         assert_eq!(s.monitor_minutes, 10);
         assert!(s.close_to_tray);
+        assert!(s.update_check);
         assert!(!s.short_test.is_on());
         assert!(!s.extended_test.is_on());
     }

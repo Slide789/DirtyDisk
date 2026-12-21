@@ -11,6 +11,8 @@ import type {
   ScheduledSelfTest,
   Settings,
   Snapshot,
+  UpdateInfo,
+  UpdateProgress,
   Volume,
   VolumeJob,
   OptimizeAction,
@@ -36,6 +38,14 @@ export interface Api {
   setAutostart(enabled: boolean): Promise<boolean>;
   /** Scans the background monitor made on its own. */
   onReport(cb: (r: ScanReport) => void): Promise<void>;
+  /** Asks GitHub for a newer release; null when up to date. */
+  checkUpdate(): Promise<UpdateInfo | null>;
+  /** Downloads, verifies and runs the installer. DirtyDisk closes on success. */
+  installUpdate(): Promise<void>;
+  openReleasePage(): Promise<void>;
+  /** Found by the daily check in the background. */
+  onUpdate(cb: (u: UpdateInfo) => void): Promise<void>;
+  onUpdateProgress(cb: (p: UpdateProgress) => void): Promise<void>;
   /** Self-tests DirtyDisk started on its own, from the plans in the settings. */
   onScheduledSelfTest(cb: (e: ScheduledSelfTest) => void): Promise<void>;
   /** Runs the read test (reads only) and stores the result. */
@@ -114,6 +124,23 @@ class TauriApi implements Api {
   async onReport(cb: (r: ScanReport) => void) {
     const { listen } = await import('@tauri-apps/api/event');
     await listen<ScanReport>('report', (e) => cb(e.payload));
+  }
+  checkUpdate() {
+    return this.call<UpdateInfo | null>('check_update');
+  }
+  installUpdate() {
+    return this.call<void>('install_update');
+  }
+  openReleasePage() {
+    return this.call<void>('open_release_page');
+  }
+  async onUpdate(cb: (u: UpdateInfo) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<UpdateInfo>('update', (e) => cb(e.payload));
+  }
+  async onUpdateProgress(cb: (p: UpdateProgress) => void) {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<UpdateProgress>('update-progress', (e) => cb(e.payload));
   }
   async onScheduledSelfTest(cb: (e: ScheduledSelfTest) => void) {
     const { listen } = await import('@tauri-apps/api/event');

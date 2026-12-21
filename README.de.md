@@ -269,7 +269,7 @@ Exit-Codes bei `optimize`: 0 fertig, 3 Fehler, 4 abgelehnt (Zustand, Dateisystem
 
 ## Verlauf und Datenschutz
 
-DirtyDisk arbeitet komplett offline. Es baut keine Netzwerkverbindungen auf, sammelt keine Telemetrie und sucht nicht nach Updates. Die Einstellungen liegen in `%APPDATA%\DirtyDisk\settings.json`.
+DirtyDisk sammelt keine Telemetrie und sendet keine Daten über deine Laufwerke. Die einzige Netzwerkanfrage ist die Update-Suche: Einmal am Tag fragt es bei GitHub die `latest.json` der neuesten Version ab (abschaltbar unter Einstellungen → Updates). Installiert wird ein Update nur nach deinem Klick und nur, wenn die Signatur des Installers zum eingebauten Schlüssel passt ([Details](docs/updates.md)). Die Einstellungen liegen in `%APPDATA%\DirtyDisk\settings.json`.
 
 Den Verlauf speichert DirtyDisk in `%LOCALAPPDATA%\DirtyDisk\history.db` (SQLite): SMART-Werte (bei jeder Änderung, sonst höchstens einmal pro Stunde, solange die App läuft), Lesetests sowie die Analysen und Optimierungen jeder Partition. Wer neu anfangen will, löscht die Datei.
 
