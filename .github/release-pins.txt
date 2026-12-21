@@ -1,4 +1,4 @@
 # Releases built from an earlier commit than the head of main.
 # Format: <tag> <full commit hash>. The commit needs a successful CI run.
-v0.1.0 3eb0e1077a6587fae1a30fa156b40643b95edd171dbb6df5d3ecdc8062efe409
-v0.2.0 e4048b8bc383fe1f054d7428398117c6399296d96b46fe7a6fb587d2f5c73f63
+v0.1.0 6dc54061ca0e4a0799751fa1e3fc708c29afa39013e4411e69991ac7af94a5d2
+v0.2.0 6e7091be5cdf0b260ed33ed46847736dd0332f16541240044cbb4b8757f63fa3
